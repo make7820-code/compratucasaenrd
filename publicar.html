@@ -1603,23 +1603,23 @@
 
           <!-- GESTIÓN Y SUBIDA DE VIDEO PROPIO (se reproduce dentro de la página) -->
           <div class="publish-form-group form-group-full">
-            <label>Video Actual Subido (se reproduce directamente en tu página)</label>
+            <label>Videos Actuales Subidos (se reproducen directamente en tu página)</label>
             <div id="contenedorVideoActual" class="thumbnails-edit-container">
               <!-- Se carga dinámicamente al editar -->
             </div>
 
-            <label style="margin-top: 10px;">Subir Video Propio (archivo, opcional — reemplaza el video actual si subes uno nuevo)</label>
+            <label style="margin-top: 10px;">Subir Videos Propios (archivos, opcional — puedes elegir varios; se añaden a los que ya tiene)</label>
             <div class="file-upload-zone" id="zonaSubidaVideo">
               <div class="file-upload-icon">🎬</div>
               <div class="file-upload-text">
-                <span class="file-upload-title">Arrastra tu video aquí o haz clic</span>
+                <span class="file-upload-title">Arrastra tus videos aquí o haz clic</span>
                 <span class="file-upload-subtitle" id="textoArchivoVideo">Ningún video seleccionado</span>
               </div>
-              <span class="file-upload-btn">Elegir video</span>
-              <input type="file" id="propArchivoVideo" accept="video/*">
+              <span class="file-upload-btn">Elegir videos</span>
+              <input type="file" id="propArchivoVideo" multiple accept="video/*">
             </div>
             <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-              Este video se reproduce dentro de la página (en la tarjeta y en el detalle). El link de arriba es opcional y se usa como alternativa/enlace externo.
+              Los videos se reproducen dentro de la página (en la tarjeta y en el detalle, se pasan como las fotos). Para quitar uno ya subido, pulsa la × de su miniatura. El link de arriba es opcional y se usa como alternativa/enlace externo.
             </p>
           </div>
 
@@ -1757,7 +1757,11 @@
       async function borrarArchivosDeStorage(prop) {
         const urls = [];
         if (prop && Array.isArray(prop.imagenes)) urls.push(...prop.imagenes);
-        if (prop && prop.videoArchivo) urls.push(prop.videoArchivo);
+        if (prop && Array.isArray(prop.videosArchivo) && prop.videosArchivo.length) {
+          urls.push(...prop.videosArchivo);
+        } else if (prop && prop.videoArchivo) {
+          urls.push(prop.videoArchivo);
+        }
 
         for (const url of urls) {
           if (!url) continue;
@@ -1775,8 +1779,7 @@
       let mostrandoArchivadas = false;
       let imagenesEditandoActuales = []; 
       let cachePropiedadesActuales = {};
-      let videoArchivoActualUrl = '';   // URL del video ya subido a Storage (si existe) al editar
-      let videoArchivoEliminado = false; // true si el usuario borró el video actual sin subir uno nuevo
+      let videosEditandoActuales = [];   // URLs de los videos ya subidos a Storage (si existen) al editar
 
       // NOTA: antes existía aquí una lista "UIDS_AUTORIZADOS" que daba acceso total
       // (ver/editar/borrar TODO) a ciertos UIDs fijos, sin importar su rol real en
@@ -3336,13 +3339,14 @@
             renderizarMiniaturasEdicion();
           }
 
-          videoArchivoActualUrl = editarObj.videoArchivo || '';
-          videoArchivoEliminado = false;
+          // Compatibilidad: publicaciones antiguas solo tienen "videoArchivo" (un video).
+          videosEditandoActuales = Array.isArray(editarObj.videosArchivo) && editarObj.videosArchivo.length
+            ? [...editarObj.videosArchivo]
+            : (editarObj.videoArchivo ? [editarObj.videoArchivo] : []);
           renderizarVideoActual();
         } else {
           document.getElementById('modalTituloTexto').innerText = '🏠 Registrar Nueva Propiedad';
-          videoArchivoActualUrl = '';
-          videoArchivoEliminado = false;
+          videosEditandoActuales = [];
           renderizarVideoActual();
           document.getElementById('propUnidadesDisponibles').value = 1;
           document.getElementById('propPrecioAlquiler').value = '';
@@ -3383,21 +3387,21 @@
         const contenedor = document.getElementById('contenedorVideoActual');
         if (!contenedor) return;
 
-        if (!videoArchivoActualUrl || videoArchivoEliminado) {
-          contenedor.innerHTML = `<p style="font-size: 12px; color: var(--text-muted);">No hay video propio subido actualmente.</p>`;
+        if (videosEditandoActuales.length === 0) {
+          contenedor.innerHTML = `<p style="font-size: 12px; color: var(--text-muted);">No hay videos propios subidos actualmente.</p>`;
           return;
         }
 
-        contenedor.innerHTML = `
+        contenedor.innerHTML = videosEditandoActuales.map((url, index) => `
           <div class="thumbnail-item" style="width: 160px;">
-            <video src="${videoArchivoActualUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;" muted></video>
-            <button type="button" class="thumbnail-delete-btn" onclick="eliminarVideoEdicion()" title="Borrar video">×</button>
+            <video src="${url}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;" muted preload="metadata"></video>
+            <button type="button" class="thumbnail-delete-btn" onclick="eliminarVideoEdicion(${index})" title="Borrar video">×</button>
           </div>
-        `;
+        `).join('');
       }
 
-      window.eliminarVideoEdicion = function() {
-        videoArchivoEliminado = true;
+      window.eliminarVideoEdicion = function(index) {
+        videosEditandoActuales.splice(index, 1);
         renderizarVideoActual();
       }
 
@@ -3495,16 +3499,17 @@
             }
           }
 
-          // Video propio (archivo subido): si el usuario eligió un archivo nuevo, se sube a Storage
-          // y reemplaza cualquier video anterior. Si no eligió uno nuevo, se conserva el actual
-          // (a menos que el usuario lo haya borrado con el botón ×).
+          // Videos propios (archivos subidos): los ya existentes que el usuario no borró con la ×
+          // se conservan, y los archivos nuevos que elija se suben a Storage y se añaden al final.
           const archivoVideoInput = document.getElementById('propArchivoVideo');
-          let videoArchivoUrlFinal = videoArchivoEliminado ? '' : videoArchivoActualUrl;
+          const videosUrlsFinal = [...videosEditandoActuales];
           if (archivoVideoInput && archivoVideoInput.files && archivoVideoInput.files.length > 0) {
-            const videoFile = archivoVideoInput.files[0];
-            const videoRef = storageRefFn(storage, `propiedades_videos/${Date.now()}_${videoFile.name}`);
-            const videoSnapshot = await uploadBytes(videoRef, videoFile);
-            videoArchivoUrlFinal = await getDownloadURL(videoSnapshot.ref);
+            for (let i = 0; i < archivoVideoInput.files.length; i++) {
+              const videoFile = archivoVideoInput.files[i];
+              const videoRef = storageRefFn(storage, `propiedades_videos/${Date.now()}_${i}_${videoFile.name}`);
+              const videoSnapshot = await uploadBytes(videoRef, videoFile);
+              videosUrlsFinal.push(await getDownloadURL(videoSnapshot.ref));
+            }
           }
 
           const provincia = document.getElementById('propProvincia').value;
@@ -3637,7 +3642,8 @@
             ubicacionExacta,
             linkUbicacion: document.getElementById('propLinkUbicacion').value || '',
             linkVideo: document.getElementById('propLinkVideo').value || '',
-            videoArchivo: videoArchivoUrlFinal || '',
+            videoArchivo: videosUrlsFinal[0] || '',   // primer video (compatibilidad con tarjetas y páginas anteriores)
+            videosArchivo: videosUrlsFinal,           // todos los videos, en orden
             descripcion: document.getElementById('propDescripcion').value,
             requisitos: (document.getElementById('propRequisitos').value || '').trim() || REQUISITOS_POR_DEFECTO,
             imagenes: imagenesUrls,
@@ -3774,7 +3780,7 @@
         const totalFotos = imagenesEditandoActuales.length + nuevas;
         // Si no hay fotos pero sí un video propio (nuevo o ya subido y no borrado), el video hace de principal.
         const videoNuevo = !!(rvEl('propArchivoVideo') && rvEl('propArchivoVideo').files && rvEl('propArchivoVideo').files.length > 0);
-        const videoActual = !!videoArchivoActualUrl && !videoArchivoEliminado;
+        const videoActual = videosEditandoActuales.length > 0;
         const hayVideoPropio = videoNuevo || videoActual;
         const hayLinkVideo = !!rvVal('propLinkVideo');
         if (totalFotos < 1 && hayVideoPropio) add(avisos, 'No tienes fotos: se usará el video como principal. Se recomienda agregar fotos para que se venda más rápido.', 'zonaSubidaFotos');
