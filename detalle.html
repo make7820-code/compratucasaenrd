@@ -149,6 +149,12 @@
         overflow: visible;
       }
 
+      /* Carrusel de varios videos (flechas + contador, igual que las fotos) */
+      .video-carousel { position: relative; width: 100%; }
+      .video-carousel .gallery-nav-btn { top: 42%; }
+      .property-gallery.gallery-video-mode .video-carousel { height: 100%; }
+      .property-gallery.gallery-video-mode .video-carousel video { height: 100%; border-radius: 0 !important; object-fit: cover; }
+
       .gallery-nav-btn {
         position: absolute;
         top: 50%;
@@ -1355,8 +1361,12 @@
                </div>` 
             : '';
 
-          const videoArchivo = selectedProperty.videoArchivo || null;
-          const embedVideoHtml = generarEmbedVideo(videoArchivo, videoUrl);
+          // Videos propios: lista nueva (videosArchivo) o, en publicaciones antiguas, el único videoArchivo.
+          const videosArchivo = (Array.isArray(selectedProperty.videosArchivo) && selectedProperty.videosArchivo.length)
+            ? selectedProperty.videosArchivo.filter(Boolean)
+            : (selectedProperty.videoArchivo ? [selectedProperty.videoArchivo] : []);
+          const videoArchivo = videosArchivo[0] || null;
+          const embedVideoHtml = generarEmbedVideo(videosArchivo, videoUrl);
 
           // Botón que lleva directamente al link de video original (el mismo que se
           // guardó en "Link de Video" al publicar). Va separado del embed para que
@@ -1380,7 +1390,7 @@
           // Botón para descargar el video (solo si es un archivo propio; los links de
           // YouTube/Instagram/TikTok no se pueden descargar). Siempre sale con marca de agua.
           const botonDescargarVideoHtml = videoArchivo
-            ? `<button type="button" id="btnDescargarVideo" class="video-link-btn video-dl-btn" style="margin-top:10px;"><span>⬇️</span> Descargar video</button>`
+            ? `<button type="button" id="btnDescargarVideo" class="video-link-btn video-dl-btn" style="margin-top:10px;"><span>⬇️</span> Descargar video${videosArchivo.length > 1 ? ' (el que estás viendo)' : ''}</button>`
             : '';
           const botonesVideoHtml = botonVerVideoHtml + botonDescargarVideoHtml;
 
@@ -1641,13 +1651,31 @@
               descargarFotoMarcada(imgs[i], `${baseNombre}-foto-${i + 1}`, b, marcaAg);
             });
           });
+          // Carrusel de videos (cuando hay más de uno): flechas para pasar de uno a otro.
+          let videoIndex = 0;
+          const carouselVideo = document.getElementById('carouselVideo');
+          const vidCounter = document.getElementById('currentVideoIndex');
+          function goToVideo(i) {
+            if (!carouselVideo) return;
+            videoIndex = (i + videosArchivo.length) % videosArchivo.length;
+            carouselVideo.pause();
+            carouselVideo.src = videosArchivo[videoIndex];
+            carouselVideo.load();
+            if (vidCounter) vidCounter.textContent = videoIndex + 1;
+          }
+          const prevVid = document.getElementById('prevVideoBtn');
+          const nextVid = document.getElementById('nextVideoBtn');
+          if (prevVid) prevVid.addEventListener('click', (e) => { e.stopPropagation(); goToVideo(videoIndex - 1); });
+          if (nextVid) nextVid.addEventListener('click', (e) => { e.stopPropagation(); goToVideo(videoIndex + 1); });
+
           const btnDlVideo = document.getElementById('btnDescargarVideo');
           if (btnDlVideo && videoArchivo) {
             btnDlVideo.addEventListener('click', async (e) => {
               e.preventDefault();
               e.stopPropagation();
               const marcaAg = await marcaDelAgente();
-              descargarVideoMarcado(videoArchivo, `${baseNombre}-video`, btnDlVideo, marcaAg);
+              const sufijo = videosArchivo.length > 1 ? `-${videoIndex + 1}` : '';
+              descargarVideoMarcado(videosArchivo[videoIndex], `${baseNombre}-video${sufijo}`, btnDlVideo, marcaAg);
             });
           }
 
@@ -1731,9 +1759,18 @@
       //    (YouTube = iframe directo; Instagram = su script de embed oficial;
       //    TikTok = carga bajo demanda, solo cuando el usuario hace clic).
       // Si no se puede embeber (plataforma no reconocida), se deja el botón de enlace como respaldo.
-      function generarEmbedVideo(videoArchivo, videoUrl) {
-        if (videoArchivo) {
-          return `<video controls style="width:100%; border-radius:12px; display:block; background:#000;" src="${videoArchivo}"></video>`;
+      function generarEmbedVideo(videosArchivo, videoUrl) {
+        if (videosArchivo && videosArchivo.length === 1) {
+          return `<video controls style="width:100%; border-radius:12px; display:block; background:#000;" src="${videosArchivo[0]}"></video>`;
+        }
+        if (videosArchivo && videosArchivo.length > 1) {
+          return `
+            <div class="video-carousel" id="videoCarousel">
+              <video controls id="carouselVideo" preload="metadata" style="width:100%; border-radius:12px; display:block; background:#000;" src="${videosArchivo[0]}"></video>
+              <button type="button" class="gallery-nav-btn gallery-prev" id="prevVideoBtn" title="Video anterior">&#10094;</button>
+              <button type="button" class="gallery-nav-btn gallery-next" id="nextVideoBtn" title="Video siguiente">&#10095;</button>
+              <div class="gallery-counter" style="bottom:auto; top:12px;">🎥 <span id="currentVideoIndex">1</span> / ${videosArchivo.length}</div>
+            </div>`;
         }
         if (!videoUrl) return '';
 
