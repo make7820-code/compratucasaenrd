@@ -1780,6 +1780,9 @@
           const nivelInvalido = rawNivel === '' || rawNivel === '0' || rawNivel.toLowerCase() === 'n/d';
           const propNivel = nivelInvalido ? '' : rawNivel;
           const propParqueos = prop.parqueos || prop.parking || prop.parqueo || '0';
+          const propTipoParqueo = ['carros', 'motor', 'ambos'].includes(prop.tipoParqueo) ? prop.tipoParqueo : '';
+          const etiquetaTipoParqueo = ({ carros: '🚗 ', motor: '🏍️ ', ambos: '🚗🏍️ ' })[propTipoParqueo] || '🅿️ ';
+          const sufijoTipoParqueo = ({ carros: ' (carros)', motor: ' (motor)', ambos: ' (carros y motor)' })[propTipoParqueo] || '';
           const propDescripcion = prop.descripcion || prop.description || '';
 
           // Datos del agente que publicó esta propiedad, para poder buscar por su
@@ -2022,6 +2025,7 @@
                  data-habs="${propHabs}"
                  data-banos="${propBanos}"
                  data-parqueos="${propParqueos}"
+                 data-tipo-parqueo="${propTipoParqueo}"
                  data-nivel="${propNivel.toLowerCase()}"
                  data-desc="${propDescLower}"
                  data-extranjeros="${aceptaExtranjero ? '1' : '0'}"
@@ -2072,7 +2076,7 @@
                 <div class="footer-info property-footer-info">
                   ${(propType !== 'Condominio' && numHabs >= 1) ? `<span>🛏️ ${numHabs} Hab</span>` : ''}
                   ${(propType !== 'Condominio' && numBanos >= 1) ? `<span>🛁 ${numBanos} Baños</span>` : ''}
-                  ${numParqueos >= 1 ? `<span>🅿️ ${numParqueos} Parq</span>` : ''}
+                  ${numParqueos >= 1 ? `<span>${etiquetaTipoParqueo}${numParqueos} Parq${sufijoTipoParqueo}</span>` : ''}
                   ${propNivel ? `<span>🏢 ${propNivel}</span>` : ''}
                 </div>
                 ${condoPillHtml}
@@ -2460,6 +2464,9 @@
             const habs = card.getAttribute('data-habs');
             const banos = card.getAttribute('data-banos');
             const parqueos = card.getAttribute('data-parqueos');
+            // Para que el buscador encuentre "motor", "moto", "carro", etc.
+            const tipoParq = card.getAttribute('data-tipo-parqueo') || '';
+            const palabrasTipoParq = ({ carros: 'carro carros', motor: 'motor motores moto motocicleta', ambos: 'carro carros motor motores moto motocicleta' })[tipoParq] || '';
             const nivel = card.getAttribute('data-nivel') || '';
             const desc = card.getAttribute('data-desc') || '';
             const extranjeros = card.getAttribute('data-extranjeros') === '1';
@@ -2470,7 +2477,7 @@
             let cumpleFavoritos = !soloFavoritosActivo || favoritos.includes(cardId);
             let cumplePremium = !soloPremiumActivo || premium;
             let cumpleTexto = cumpleBusquedaInteligente(tokensBusqueda, {
-              haystack: `${title} ${location} ${(type || '').toLowerCase()} ${(offer || '').toLowerCase()} ${nivel} ${desc} ${agentName}`,
+              haystack: `${title} ${location} ${(type || '').toLowerCase()} ${(offer || '').toLowerCase()} ${nivel} ${desc} ${agentName} ${palabrasTipoParq}`,
               type: (type || '').toLowerCase(),
               offer: (offer || '').toLowerCase(),
               habs,
