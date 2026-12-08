@@ -1238,10 +1238,17 @@
                </div>`
             : '';
 
+          // Tipo de parqueo guardado al publicar: carros, motor o ambos (propiedades antiguas: sin especificar).
+          const tipoParqueo = selectedProperty.tipoParqueo || '';
+          const infoParqueo = {
+            carros: { icono: '🚗', texto: 'para carros' },
+            motor:  { icono: '🏍️', texto: 'para motor' },
+            ambos:  { icono: '🚗🏍️', texto: 'para carros y motor' }
+          }[tipoParqueo] || { icono: '🚗', texto: '' };
           const parqueosHtml = (parqueos && parqueos.toString() !== '0' && parqueos.toString().toUpperCase() !== 'N/D')
             ? `<div class="spec-card">
-                 <span>Parqueos</span>
-                 <strong>🚗 ${parqueos} Parqueos</strong>
+                 <span>Parqueos${infoParqueo.texto ? ' (' + infoParqueo.texto + ')' : ''}</span>
+                 <strong>${infoParqueo.icono} ${parqueos} Parqueos</strong>
                </div>`
             : '';
 
