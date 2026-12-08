@@ -1585,6 +1585,14 @@
               <label>Número de Parqueos</label>
               <input type="number" id="propParqueos" class="publish-control" placeholder="Ej. 2" min="0">
             </div>
+            <div class="publish-form-group">
+              <label>Parqueo para</label>
+              <select id="propTipoParqueo" class="publish-control">
+                <option value="carros">🚗 Carros</option>
+                <option value="motor">🏍️ Motor (motocicletas)</option>
+                <option value="ambos">🚗🏍️ Ambos (carros y motor)</option>
+              </select>
+            </div>
           </div>
 
           <div class="form-grid-2">
@@ -2176,6 +2184,15 @@
       }
 
       // Texto que se muestra como etiqueta de tipo: "Casa", o "Casa · Dúplex" si no es Normal.
+      // Tipo de parqueo: "carros", "motor" o "ambos". Devuelve el texto corto para las tarjetas.
+      function etiquetaParqueos(cantidad, tipo) {
+        const iconos = { carros: '🚗', motor: '🏍️', ambos: '🚗🏍️' };
+        const textos = { carros: 'carros', motor: 'motor', ambos: 'carros y motor' };
+        const icono = iconos[tipo] || '🅿️';
+        const texto = textos[tipo] ? ` (${textos[tipo]})` : '';
+        return `${icono} ${cantidad} Parq${texto}`;
+      }
+
       function etiquetaTipoConDistribucion(tipo, distribucion) {
         const d = (distribucion || '').toString().trim();
         return (d && d.toLowerCase() !== 'normal') ? `${tipo} · ${d}` : tipo;
@@ -2403,6 +2420,7 @@
         const banos = document.getElementById('propBanos').value || '0';
         const nivel = document.getElementById('propNivel').value;
         const parqueos = document.getElementById('propParqueos').value || '0';
+        const tipoParqueo = (document.getElementById('propTipoParqueo') || {}).value || '';
         const extranjeros = document.getElementById('propExtranjeros').checked;
         const amueblado = document.getElementById('propAmueblado').checked;
         const premium = document.getElementById('propPremium').checked;
@@ -2469,7 +2487,7 @@
 
         document.getElementById('previewHabs').textContent = `🛏️ ${habs} Hab`;
         document.getElementById('previewBanos').textContent = `🛁 ${banos} Baños`;
-        document.getElementById('previewParqueos').textContent = `🅿️ ${parqueos} Parq`;
+        document.getElementById('previewParqueos').textContent = etiquetaParqueos(parqueos, Number(parqueos) > 0 ? tipoParqueo : '');
         const previewNivel = document.getElementById('previewNivel');
         if (nivel) {
           previewNivel.style.display = 'inline';
@@ -2571,7 +2589,7 @@
 
       function inicializarVistaPreviaListeners() {
         const idsInputEvent = ['propTitulo', 'propPrecio', 'propPrecioAlquiler', 'propPrecioSinAmueblar', 'propPrecioAlquilerSinAmueblar', 'propUnidadesDisponibles', 'propHabitaciones', 'propBanos', 'propNivel', 'propParqueos', 'propDescripcion'];
-        const idsChangeEvent = ['propTipoPropiedad', 'propDistribucion', 'propOperacion', 'propMoneda', 'propMonedaAlquiler', 'propMonedaSinAmueblar', 'propMonedaAlquilerSinAmueblar', 'propExtranjeros', 'propPremium', 'propNegociable'];
+        const idsChangeEvent = ['propTipoPropiedad', 'propDistribucion', 'propTipoParqueo', 'propOperacion', 'propMoneda', 'propMonedaAlquiler', 'propMonedaSinAmueblar', 'propMonedaAlquilerSinAmueblar', 'propExtranjeros', 'propPremium', 'propNegociable'];
 
         idsInputEvent.forEach(id => {
           const el = document.getElementById(id);
@@ -3071,6 +3089,7 @@
               'Habitaciones': prop.habitaciones ?? 'N/D',
               'Baños': prop.banos ?? 'N/D',
               'Parqueos': prop.parqueos ?? 'N/D',
+              'Parqueo para': ({ carros: 'Carros', motor: 'Motor', ambos: 'Carros y motor' })[prop.tipoParqueo] || 'N/D',
               'Precio': prop.precio || 'N/D',
               'Precio Alquiler': prop.precioAlquiler || 'N/D',
               'Precio Sin Amueblar': prop.precioSinAmueblar || 'N/D',
@@ -3364,6 +3383,8 @@
             condoRender();
           }
           document.getElementById('propParqueos').value = editarObj.parqueos || '';
+          // Publicaciones antiguas no tienen este dato: se asume "carros".
+          document.getElementById('propTipoParqueo').value = editarObj.tipoParqueo || 'carros';
           document.getElementById('propMetros').value = editarObj.metros || '';
           document.getElementById('propLinkUbicacion').value = editarObj.linkUbicacion || '';
           {
@@ -3684,6 +3705,7 @@
             banos: document.getElementById('propBanos').value || '0',
             nivel: document.getElementById('propNivel').value || 'N/D',
             parqueos: document.getElementById('propParqueos').value || '0',
+            tipoParqueo: document.getElementById('propTipoParqueo').value || 'carros',
             metros: document.getElementById('propMetros').value || 'N/D',
             lat: latGuardar,
             lng: lngGuardar,
@@ -4302,7 +4324,7 @@
                   <span>🛏️ ${prop.habitaciones} hab</span>
                   <span>🚿 ${prop.banos} baños</span>
                   <span>🏢 ${prop.nivel || 'N/D'}</span>
-                  <span>🅿️ ${prop.parqueos} parq</span>
+                  <span>${etiquetaParqueos(prop.parqueos, Number(prop.parqueos) > 0 ? prop.tipoParqueo : '').replace(' Parq', ' parq')}</span>
                   <span>📐 ${prop.metros}</span>
                 </div>
 
