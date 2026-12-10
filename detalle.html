@@ -503,6 +503,18 @@
       .distancia-resultado .dist-error { color: #fca5a5; }
       .distancia-resultado .dist-nota { font-size: 12px; color: #a1a1aa; margin-top: 4px; }
       .distancia-resultado a { color: #f59e0b; font-weight: 700; }
+      .pin-panel { margin-top: 12px; }
+      .pin-ayuda { margin: 0 0 8px; font-size: 13px; color: #d4d4d8; line-height: 1.5; }
+      .pin-mapa {
+        position: relative;
+        isolation: isolate;
+        height: 340px;
+        width: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #18181b;
+      }
       .ub-etiqueta-calle {
         background: rgba(17, 17, 20, 0.92);
         color: #fff;
@@ -1598,6 +1610,15 @@
                   <h4>📏 Distancia desde tu dirección</h4>
                   <p class="distancia-sub">Calcula cuánto hay de tu ubicación a esta propiedad.</p>
                   <button type="button" class="distancia-btn primario" id="btnDistGPS">📍 Usar mi ubicación actual</button>
+                  <button type="button" class="distancia-btn" id="btnDistPin" aria-expanded="false" style="margin-top:8px;">📌 Marcar mi ubicación con un pin</button>
+                  <div class="pin-panel" id="pinPanel" style="display:none;">
+                    <p class="pin-ayuda">Toca el mapa donde estás, o arrastra el pin azul hasta el punto exacto. Acerca el mapa para mayor precisión.</p>
+                    <div class="pin-mapa" id="pinMapa"></div>
+                    <div class="distancia-fila">
+                      <button type="button" class="distancia-btn" id="btnPinGPS">🎯 Acercar a donde estoy</button>
+                      <button type="button" class="distancia-btn primario" id="btnPinCalcular" disabled>📏 Calcular desde el pin</button>
+                    </div>
+                  </div>
                   <div class="distancia-fila">
                     <input type="text" id="inpDistDireccion" placeholder="O escribe tu dirección (calle, sector, ciudad)" autocomplete="street-address">
                     <button type="button" class="distancia-btn" id="btnDistBuscar">Calcular</button>
@@ -1848,6 +1869,9 @@
         const btnBuscar = document.getElementById('btnDistBuscar');
         const inp = document.getElementById('inpDistDireccion');
         btnGPS.addEventListener('click', usarMiUbicacion);
+        document.getElementById('btnDistPin').addEventListener('click', alternarMapaPin);
+        document.getElementById('btnPinGPS').addEventListener('click', acercarPinConGPS);
+        document.getElementById('btnPinCalcular').addEventListener('click', calcularDesdePin);
         btnBuscar.addEventListener('click', buscarDireccionEscrita);
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); buscarDireccionEscrita(); } });
       }
@@ -1867,6 +1891,8 @@
 
       function setCargandoDist(cargando, texto) {
         ['btnDistGPS', 'btnDistBuscar'].forEach((id) => { const b = document.getElementById(id); if (b) b.disabled = cargando; });
+        const btnPin = document.getElementById('btnPinCalcular');
+        if (btnPin) btnPin.disabled = cargando || !marcadorOrigen;
         const res = document.getElementById('distanciaResultado');
         if (cargando && res) res.textContent = texto || 'Calculando…';
       }
@@ -1889,6 +1915,121 @@
           },
           { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
         );
+      }
+
+      // ===== Pin manual: el visitante marca su punto exacto en un mapa =====
+      let mapaPin = null;
+      let marcadorOrigen = null;
+      let cargaLeaflet = null;
+
+      // Usa Leaflet si la página ya lo cargó; si no, lo descarga una sola vez.
+      function cargarLeaflet() {
+        if (window.L && window.L.map) return Promise.resolve(window.L);
+        if (cargaLeaflet) return cargaLeaflet;
+        if (!document.querySelector('link[href*="leaflet"]')) {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          document.head.appendChild(css);
+        }
+        cargaLeaflet = new Promise((resolve, reject) => {
+          const js = document.createElement('script');
+          js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+          js.onload = () => resolve(window.L);
+          js.onerror = () => { js.remove(); cargaLeaflet = null; reject(new Error('Leaflet no cargó')); };
+          document.head.appendChild(js);
+        });
+        return cargaLeaflet;
+      }
+
+      // La punta inferior del pin cae exactamente sobre el punto marcado.
+      function iconoPin(L, color) {
+        return L.divIcon({
+          className: 'ub-pin',
+          html: `<svg width="32" height="44" viewBox="0 0 32 44"><path d="M16 1C7.7 1 1 7.7 1 16c0 11 15 27 15 27s15-16 15-27C31 7.7 24.3 1 16 1z" fill="${color}" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="5.5" fill="#fff"/></svg>`,
+          iconSize: [32, 44],
+          iconAnchor: [16, 43]
+        });
+      }
+
+      function leerPinGuardado() {
+        try { return coordsDe(JSON.parse(localStorage.getItem('miPinDistancia'))); } catch (e) { return null; }
+      }
+
+      function ponerPinOrigen(latlng) {
+        const L = window.L;
+        if (!marcadorOrigen) {
+          marcadorOrigen = L.marker(latlng, { icon: iconoPin(L, '#3b82f6'), draggable: true, autoPan: true, zIndexOffset: 1000 }).addTo(mapaPin);
+          marcadorOrigen.on('dragend', () => ponerPinOrigen(marcadorOrigen.getLatLng()));
+        } else {
+          marcadorOrigen.setLatLng(latlng);
+        }
+        document.getElementById('btnPinCalcular').disabled = false;
+        // El resultado anterior ya no corresponde al punto nuevo
+        document.getElementById('distanciaResultado').textContent = '';
+      }
+
+      async function alternarMapaPin() {
+        const panel = document.getElementById('pinPanel');
+        const boton = document.getElementById('btnDistPin');
+        const abrir = panel.style.display === 'none';
+        panel.style.display = abrir ? '' : 'none';
+        boton.setAttribute('aria-expanded', String(abrir));
+        if (!abrir) return;
+        if (mapaPin) { mapaPin.invalidateSize(); return; }
+
+        boton.disabled = true;
+        try {
+          const L = await cargarLeaflet();
+          const guardado = leerPinGuardado();
+          const centro = guardado || destinoDist;
+          mapaPin = L.map('pinMapa').setView([centro.lat, centro.lng], guardado ? 17 : 13);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+          }).addTo(mapaPin);
+          L.marker([destinoDist.lat, destinoDist.lng], { icon: iconoPin(L, '#ef4444'), interactive: false })
+            .addTo(mapaPin)
+            .bindTooltip(destinoDist.exacta ? 'Propiedad' : 'Zona de la propiedad', { permanent: true, direction: 'top', offset: [0, -42] });
+          mapaPin.on('click', (e) => ponerPinOrigen(e.latlng));
+          if (guardado) ponerPinOrigen([guardado.lat, guardado.lng]);
+        } catch (e) {
+          console.warn('Mapa del pin:', e);
+          panel.style.display = 'none';
+          boton.setAttribute('aria-expanded', 'false');
+          errorDist('No se pudo cargar el mapa. Revisa tu conexión e inténtalo otra vez.');
+        } finally {
+          boton.disabled = false;
+        }
+      }
+
+      // El GPS solo acerca el mapa y coloca el pin; el visitante lo ajusta si quedó corrido.
+      function acercarPinConGPS() {
+        if (!mapaPin) return;
+        if (!navigator.geolocation) { errorDist('Tu navegador no permite obtener la ubicación. Toca el mapa para marcarla.'); return; }
+        const btn = document.getElementById('btnPinGPS');
+        btn.disabled = true;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            btn.disabled = false;
+            const punto = [pos.coords.latitude, pos.coords.longitude];
+            mapaPin.setView(punto, 18);
+            ponerPinOrigen(punto);
+          },
+          () => {
+            btn.disabled = false;
+            errorDist('No se pudo obtener tu ubicación. Toca el mapa para marcarla.');
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      }
+
+      async function calcularDesdePin() {
+        if (!destinoDist || !marcadorOrigen) return;
+        const { lat, lng } = marcadorOrigen.getLatLng().wrap();
+        // Se recuerda en este navegador para las próximas propiedades
+        try { localStorage.setItem('miPinDistancia', JSON.stringify({ lat, lng })); } catch (e) {}
+        await mostrarDistancia({ lat, lng }, 'el pin que marcaste');
       }
 
       async function buscarDireccionEscrita() {
