@@ -461,6 +461,48 @@
         transition: transform 0.2s, background 0.2s;
       }
       .map-open-btn:hover { background: #d97706; transform: translateY(-2px); }
+      /* ===== Distancia desde tu dirección ===== */
+      .distancia-box {
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .distancia-box h4 { margin: 0 0 4px; font-size: 16px; color: #fff; }
+      .distancia-box .distancia-sub { margin: 0 0 12px; font-size: 13px; color: #a1a1aa; }
+      .distancia-fila { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+      .distancia-fila input {
+        flex: 1 1 200px;
+        min-width: 0;
+        padding: 11px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: #18181b;
+        color: #fff;
+        font-size: 14px;
+      }
+      .distancia-fila input:focus { outline: 2px solid #f59e0b; outline-offset: 1px; }
+      .distancia-btn {
+        padding: 11px 16px;
+        border-radius: 10px;
+        border: 1px solid rgba(245, 158, 11, 0.6);
+        background: transparent;
+        color: #f59e0b;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+      }
+      .distancia-btn:hover { background: #f59e0b; color: #111; }
+      .distancia-btn.primario { background: #f59e0b; color: #111; }
+      .distancia-btn.primario:hover { background: #d97706; }
+      .distancia-btn:disabled { opacity: 0.55; cursor: wait; }
+      .distancia-resultado { margin-top: 14px; font-size: 14px; line-height: 1.6; color: #d4d4d8; }
+      .distancia-resultado .dist-grande { font-size: 26px; font-weight: 800; color: #fff; }
+      .distancia-resultado .dist-error { color: #fca5a5; }
+      .distancia-resultado .dist-nota { font-size: 12px; color: #a1a1aa; margin-top: 4px; }
+      .distancia-resultado a { color: #f59e0b; font-weight: 700; }
       .ub-etiqueta-calle {
         background: rgba(17, 17, 20, 0.92);
         color: #fff;
@@ -1551,6 +1593,17 @@
                 <div class="mini-mapa" id="miniMapaUbicacion"><div class="mini-mapa-cargando">Cargando mapa…</div></div>
                 <p class="mini-mapa-nota" id="miniMapaNota"></p>
                 <a href="#" id="btnAbrirUbicacion" class="map-open-btn" target="_blank" rel="noopener noreferrer" style="display:none;">🗺️ Abrir ubicación en el mapa</a>
+
+                <div class="distancia-box" id="distanciaBox" style="display:none;">
+                  <h4>📏 Distancia desde tu dirección</h4>
+                  <p class="distancia-sub">Calcula cuánto hay de tu ubicación a esta propiedad.</p>
+                  <button type="button" class="distancia-btn primario" id="btnDistGPS">📍 Usar mi ubicación actual</button>
+                  <div class="distancia-fila">
+                    <input type="text" id="inpDistDireccion" placeholder="O escribe tu dirección (calle, sector, ciudad)" autocomplete="street-address">
+                    <button type="button" class="distancia-btn" id="btnDistBuscar">Calcular</button>
+                  </div>
+                  <div class="distancia-resultado" id="distanciaResultado" aria-live="polite"></div>
+                </div>
               </div>
 
               ${extrasSectionHtml}
@@ -1736,12 +1789,14 @@
         try { ubi = await resolverUbicacion(prop); } catch (e) { console.warn('Ubicación:', e); }
 
         if (!ubi) {
+          prepararDistancia(prop, null);
           cont.style.display = 'none';
           nota.textContent = 'No se pudo mostrar el mapa de esta propiedad.';
           if (!urlAbrirUbicacion(prop, null)) seccion.style.display = 'none';
           return;
         }
         ponerBoton(urlAbrirUbicacion(prop, ubi));
+        prepararDistancia(prop, ubi);
 
         try {
           const calles = await montarMapa(cont, ubi);
@@ -1757,6 +1812,140 @@
         } catch (e) {
           console.warn('No se pudo cargar el mapa:', e);
           cont.style.display = 'none';
+        }
+      }
+
+      // ===== Distancia desde la dirección del visitante hasta la propiedad =====
+      // Destino: coordenadas de la ubicación resuelta (o las guardadas al publicar). Origen: GPS del
+      // visitante o una dirección escrita (geocodificada con Nominatim, limitada a República Dominicana).
+      // Distancia por carretera y tiempo: OSRM público; si falla, se muestra la distancia en línea recta.
+      let destinoDist = null;
+
+      function numeroValido(v) {
+        const n = typeof v === 'string' ? parseFloat(v) : v;
+        return (typeof n === 'number' && isFinite(n)) ? n : null;
+      }
+      function coordsDe(o) {
+        if (!o) return null;
+        const lat = numeroValido(o.lat ?? o.latitude ?? o.latitud);
+        const lng = numeroValido(o.lng ?? o.lon ?? o.long ?? o.longitude ?? o.longitud);
+        if (lat === null || lng === null) return null;
+        if (Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) return null;
+        return { lat, lng };
+      }
+      function prepararDistancia(prop, ubi) {
+        const box = document.getElementById('distanciaBox');
+        if (!box) return;
+        const c = coordsDe(ubi) || coordsDe(prop);
+        if (!c) { box.style.display = 'none'; return; }
+        const exacta = ubi ? !!ubi.exacta : !!(prop && prop.ubicacionExacta);
+        destinoDist = { lat: c.lat, lng: c.lng, exacta };
+        box.style.display = '';
+        if (box.dataset.listo) return;
+        box.dataset.listo = '1';
+
+        const btnGPS = document.getElementById('btnDistGPS');
+        const btnBuscar = document.getElementById('btnDistBuscar');
+        const inp = document.getElementById('inpDistDireccion');
+        btnGPS.addEventListener('click', usarMiUbicacion);
+        btnBuscar.addEventListener('click', buscarDireccionEscrita);
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); buscarDireccionEscrita(); } });
+      }
+
+      function distanciaEnLineaRecta(a, b) {
+        const R = 6371, rad = (x) => x * Math.PI / 180;
+        const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+        const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.asin(Math.sqrt(h));
+      }
+      function formatoKm(km) { return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(km < 10 ? 1 : 0)} km`; }
+      function formatoMin(seg) {
+        const m = Math.max(1, Math.round(seg / 60));
+        return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+      }
+      function escapeHtmlDist(t) { return String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+
+      function setCargandoDist(cargando, texto) {
+        ['btnDistGPS', 'btnDistBuscar'].forEach((id) => { const b = document.getElementById(id); if (b) b.disabled = cargando; });
+        const res = document.getElementById('distanciaResultado');
+        if (cargando && res) res.textContent = texto || 'Calculando…';
+      }
+      function errorDist(msg) {
+        const res = document.getElementById('distanciaResultado');
+        if (res) res.innerHTML = `<span class="dist-error">${escapeHtmlDist(msg)}</span>`;
+      }
+
+      function usarMiUbicacion() {
+        if (!destinoDist) return;
+        if (!navigator.geolocation) { errorDist('Tu navegador no permite obtener la ubicación. Escribe tu dirección.'); return; }
+        setCargandoDist(true, 'Obteniendo tu ubicación…');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => mostrarDistancia({ lat: pos.coords.latitude, lng: pos.coords.longitude }, 'tu ubicación actual'),
+          (err) => {
+            setCargandoDist(false);
+            errorDist(err && err.code === 1
+              ? 'No diste permiso para usar tu ubicación. Actívalo en el navegador o escribe tu dirección.'
+              : 'No se pudo obtener tu ubicación. Escribe tu dirección.');
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+        );
+      }
+
+      async function buscarDireccionEscrita() {
+        if (!destinoDist) return;
+        const texto = (document.getElementById('inpDistDireccion').value || '').trim();
+        if (texto.length < 3) { errorDist('Escribe tu dirección (calle, sector y ciudad).'); return; }
+        setCargandoDist(true, 'Buscando tu dirección…');
+        try {
+          const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=do&accept-language=es&q='
+            + encodeURIComponent(texto);
+          const r = await fetch(url);
+          const arr = await r.json();
+          if (!Array.isArray(arr) || !arr.length) {
+            setCargandoDist(false);
+            errorDist('No encontré esa dirección. Prueba con el sector y la ciudad, o usa tu ubicación actual.');
+            return;
+          }
+          await mostrarDistancia({ lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon) }, texto);
+        } catch (e) {
+          console.warn('Geocodificación:', e);
+          setCargandoDist(false);
+          errorDist('No se pudo buscar la dirección ahora. Revisa tu conexión o usa tu ubicación actual.');
+        }
+      }
+
+      async function mostrarDistancia(origen, etiquetaOrigen) {
+        const res = document.getElementById('distanciaResultado');
+        const dest = destinoDist;
+        setCargandoDist(true, 'Calculando la ruta…');
+        const recta = distanciaEnLineaRecta(origen, dest);
+        let ruta = null;
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 9000);
+          const u = `https://router.project-osrm.org/route/v1/driving/${origen.lng},${origen.lat};${dest.lng},${dest.lat}?overview=false`;
+          const r = await fetch(u, { signal: ctrl.signal });
+          clearTimeout(t);
+          const j = await r.json();
+          if (j && j.code === 'Ok' && j.routes && j.routes[0]) ruta = j.routes[0];
+        } catch (e) { console.warn('Ruta:', e); }
+        setCargandoDist(false);
+
+        const linkRuta = `https://www.google.com/maps/dir/?api=1&origin=${origen.lat},${origen.lng}&destination=${dest.lat},${dest.lng}&travelmode=driving`;
+        const aprox = dest.exacta ? '' : '<div class="dist-nota">La ubicación de la propiedad es aproximada (zona del sector), así que la distancia también lo es.</div>';
+        if (ruta) {
+          res.innerHTML = `
+            <div class="dist-grande">🚗 ${formatoKm(ruta.distance / 1000)} <span style="font-size:15px;font-weight:600;color:#d4d4d8;">· unos ${formatoMin(ruta.duration)} en carro</span></div>
+            <div>En línea recta: ${formatoKm(recta)}. Desde: ${escapeHtmlDist(etiquetaOrigen)}.</div>
+            ${aprox}
+            <div class="dist-nota">Tiempo estimado sin tráfico; puede variar.</div>
+            <div style="margin-top:8px;"><a href="${linkRuta}" target="_blank" rel="noopener noreferrer">Ver la ruta en Google Maps →</a></div>`;
+        } else {
+          res.innerHTML = `
+            <div class="dist-grande">📏 ${formatoKm(recta)} <span style="font-size:15px;font-weight:600;color:#d4d4d8;">en línea recta</span></div>
+            <div>Desde: ${escapeHtmlDist(etiquetaOrigen)}. No se pudo calcular la ruta por carretera ahora.</div>
+            ${aprox}
+            <div style="margin-top:8px;"><a href="${linkRuta}" target="_blank" rel="noopener noreferrer">Ver la ruta en Google Maps →</a></div>`;
         }
       }
 
