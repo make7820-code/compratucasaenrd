@@ -1707,6 +1707,7 @@
             return [
               `🏡 *${title}*`,
               `📍 ${location}`,
+              enlaceUbicacion() ? `🗺️ Ubicación: ${enlaceUbicacion()}` : '',
               `💰 ${leer('.property-price-main-wrap').join(' ')}`,
               caracteristicas.length ? '\n' + caracteristicas.map(c => `• ${c}`).join('\n') : '',
               `\n${description}`,
@@ -1741,13 +1742,36 @@
 
           // Los videos se envían tal cual están guardados (sin marca de agua).
           async function prepararVideo(url, i) {
-            const resp = await fetch(url);
-            if (!resp.ok) throw new Error('Video no disponible');
+            let resp;
+            try {
+              resp = await fetch(url, { mode: 'cors' });
+              if (!resp.ok) throw new Error('Video no disponible');
+            } catch (e) {
+              // Un reintento (redes móviles inestables) antes de mandarlo como enlace
+              resp = await fetch(url, { mode: 'cors', cache: 'no-store' });
+              if (!resp.ok) throw new Error('Video no disponible');
+            }
             const blob = await resp.blob();
             const tipo = (blob.type && blob.type.startsWith('video/')) ? blob.type : 'video/mp4';
             const ext = tipo.includes('quicktime') ? 'mov' : (tipo.split('/')[1] || 'mp4').split(';')[0];
             const sufijo = videosArchivo.length > 1 ? `-${i + 1}` : '';
             return new File([blob], `${limpiarNombre(title)}-video${sufijo}.${ext}`, { type: tipo });
+          }
+
+          // Ejecuta las tareas con un máximo de tareas simultáneas (evita saturar la memoria del teléfono
+          // con muchas fotos/videos a la vez). Devuelve resultados en el mismo orden, como Promise.allSettled.
+          async function ejecutarConLimite(tareas, limite) {
+            const res = new Array(tareas.length);
+            let sig = 0;
+            const worker = async () => {
+              while (sig < tareas.length) {
+                const k = sig++;
+                try { res[k] = { status: 'fulfilled', value: await tareas[k]() }; }
+                catch (err) { res[k] = { status: 'rejected', reason: err }; }
+              }
+            };
+            await Promise.all(Array.from({ length: Math.min(limite, tareas.length) }, worker));
+            return res;
           }
 
           const puedeEnviarArchivos = () => {
@@ -1760,9 +1784,9 @@
           };
 
           // Mensaje aparte con la ubicación y los enlaces de video (WhatsApp suele ignorar el texto cuando va con varios archivos).
-          function textoExtra(listaVideos) {
+          function textoExtra(listaVideos, sinUbicacion) {
             const l = [];
-            const u = enlaceUbicacion();
+            const u = sinUbicacion ? '' : enlaceUbicacion();
             if (u) l.push(`🗺️ Ubicación: ${u}`);
             if (videoUrl) l.push(`🎥 Video: ${videoUrl}`);
             if (listaVideos && listaVideos.length) l.push('🎥 Videos:\n' + listaVideos.map((v, k) => `${k + 1}. ${v}`).join('\n'));
@@ -1776,20 +1800,21 @@
 
           function enviarSoloTexto(texto, motivo) {
             avisoCompartir(motivo);
-            const extra = textoExtra(videosArchivo);
+            const extra = textoExtra(videosArchivo, true);
             abrirWhatsappTexto(extra ? texto + '\n\n' + extra : texto);
           }
 
-          // Se envía TODO, pero en tandas (máx. 10 archivos y ~80 MB cada una) para que el teléfono
-          // no falle con publicaciones grandes. Cada tanda requiere un toque nuevo en el botón.
-          // Al final hay un paso extra con la ubicación y los enlaces de los videos que no se pudieron adjuntar.
+          // Se envía TODO (todas las fotos y todos los videos). WhatsApp acepta hasta 30 archivos por envío,
+          // así que si hay más, se divide automáticamente en partes (sin perder ninguno).
+          // Cada parte requiere un toque nuevo en el botón. Al final hay un paso extra con la ubicación
+          // y los enlaces de los videos que no se pudieron adjuntar.
           const ETIQUETA_BOTON = 'Enviar fotos, videos y ubicación';
           let tandas = [];
           let tandaActual = 0;
           let videosFallidos = [];
 
           function armarTandas(archivos) {
-            const MAX_ARCHIVOS = 10, MAX_BYTES = 80 * 1024 * 1024;
+            const MAX_ARCHIVOS = 30, MAX_BYTES = 250 * 1024 * 1024;
             const grupos = [];
             let grupo = [], bytes = 0;
             archivos.forEach(f => {
@@ -1875,10 +1900,10 @@
 
             btnCompartir.disabled = true;
             txtCompartir.textContent = videosArchivo.length ? 'Preparando fotos y videos…' : 'Preparando fotos…';
-            const resultados = await Promise.allSettled([
-              ...imgs.map(prepararFoto),
-              ...videosArchivo.map(prepararVideo)
-            ]);
+            const resultados = await ejecutarConLimite([
+              ...imgs.map((u, i) => () => prepararFoto(u, i)),
+              ...videosArchivo.map((u, i) => () => prepararVideo(u, i))
+            ], 3);
             const listas = resultados.filter(r => r.status === 'fulfilled').map(r => r.value);
             // Videos que no se pudieron descargar (p. ej. el servidor no permite copiarlos): van como enlace
             videosFallidos = videosArchivo.filter((v, k) => resultados[imgs.length + k].status === 'rejected');
