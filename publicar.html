@@ -3128,9 +3128,11 @@
 
           if (puedeCompartir) {
             try {
-              // Abre el panel de compartir del teléfono: elige WhatsApp y el contacto/chat.
-              await navigator.share({ files: archivos, text: TEXTO_CITAS_WHATSAPP });
-              mostrarAvisoDescarga('Se abrió el panel para enviar la información de citas por WhatsApp.', false);
+              // Se copia el texto ANTES de abrir el panel, y se comparten solo las 2 imágenes.
+              // Después el texto se pega en el chat con "Pegar".
+              try { await navigator.clipboard.writeText(TEXTO_CITAS_WHATSAPP); } catch (e) { /* sin portapapeles */ }
+              await navigator.share({ files: archivos });
+              mostrarAvisoDescarga('Imágenes enviadas. El texto de citas ya está copiado: pégalo en el chat.', false);
               return;
             } catch (error) {
               if (error && error.name === 'AbortError') return; // el usuario cerró el panel
@@ -3147,8 +3149,8 @@
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 5000);
           });
-          window.open('https://wa.me/?text=' + encodeURIComponent(TEXTO_CITAS_WHATSAPP), '_blank');
-          mostrarAvisoDescarga('Plan B: se descargaron las 2 imágenes y se abrió WhatsApp con el texto (también copiado). Adjunta las imágenes en el chat.', false);
+          window.open('https://web.whatsapp.com/', '_blank');
+          mostrarAvisoDescarga('Se descargaron las 2 imágenes y el texto quedó copiado. Adjunta las imágenes en el chat y pega el texto.', false);
         } catch (error) {
           console.error('Error al preparar la info de citas:', error);
           mostrarAvisoDescarga('No se pudieron cargar las imágenes de citas: ' + (error && error.message || 'error desconocido') + '. Verifica que assets/nocitas.jpeg y assets/cuentas.jpeg existan.', true);
