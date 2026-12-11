@@ -1652,7 +1652,7 @@
                   <span>📱</span> Contactar por WhatsApp
                 </a>
                 <button type="button" id="btnCompartirWhatsapp" class="contact-btn whatsapp-btn" style="display:none; width:100%; border:none; cursor:pointer; font-family:inherit;">
-                  <span>📤</span> <span id="txtCompartirWhatsapp">Enviar fotos y descripción</span>
+                  <span>📤</span> <span id="txtCompartirWhatsapp">Enviar fotos, videos y ubicación</span>
                 </button>
                 <p id="notaCompartir" aria-live="polite" style="display:none; font-size:13px; margin:6px 0; line-height:1.4;"></p>
                 <p class="cita-costo-nota">(*Costo para agendar una cita: 500 DOP)</p>
@@ -1676,13 +1676,21 @@
             });
           }
 
-          // ===== Enviar fotos + descripción por WhatsApp =====
+          // ===== Enviar fotos + videos + ubicación + descripción por WhatsApp =====
           const btnCompartir = document.getElementById('btnCompartirWhatsapp');
           const txtCompartir = document.getElementById('txtCompartirWhatsapp');
           const notaCompartir = document.getElementById('notaCompartir');
-          let fotosListas = null;
+          let archivosListos = null;
 
           const avisoCompartir = (t) => { notaCompartir.textContent = t; notaCompartir.style.display = t ? '' : 'none'; };
+
+          // Enlace de ubicación: el del botón del mapa (ya resuelto con el pin) o, si aún no cargó, el de la propiedad.
+          function enlaceUbicacion() {
+            const b = document.getElementById('btnAbrirUbicacion');
+            const h = b && b.style.display !== 'none' ? b.getAttribute('href') : '';
+            if (h && h !== '#') return b.href;
+            try { return urlAbrirUbicacion(selectedProperty, null) || ''; } catch (e) { return ''; }
+          }
 
           function textoParaCompartir() {
             const leer = (sel) => Array.from(document.querySelectorAll(sel))
@@ -1693,6 +1701,8 @@
               `📍 ${location}`,
               `💰 ${leer('.property-price-main-wrap').join(' ')}`,
               caracteristicas.length ? '\n' + caracteristicas.map(c => `• ${c}`).join('\n') : '',
+              enlaceUbicacion() ? `🗺️ Ubicación: ${enlaceUbicacion()}` : '',
+              videoUrl ? `🎥 Video: ${videoUrl}` : '',
               `\n${description}`,
               `\n📋 *Requisitos:*\n${requisitosLineas.map(l => `• ${l}`).join('\n')}`,
               `\n📞 ${agente}: https://wa.me/${agenteWhatsappNumero}`,
@@ -1723,38 +1733,103 @@
             return new File([blob], `${limpiarNombre(title)}-${i + 1}.jpg`, { type: 'image/jpeg' });
           }
 
+          // Los videos se envían tal cual están guardados (sin marca de agua).
+          async function prepararVideo(url, i) {
+            const resp = await fetch(url);
+            if (!resp.ok) throw new Error('Video no disponible');
+            const blob = await resp.blob();
+            const tipo = (blob.type && blob.type.startsWith('video/')) ? blob.type : 'video/mp4';
+            const ext = tipo.includes('quicktime') ? 'mov' : (tipo.split('/')[1] || 'mp4').split(';')[0];
+            const sufijo = videosArchivo.length > 1 ? `-${i + 1}` : '';
+            return new File([blob], `${limpiarNombre(title)}-video${sufijo}.${ext}`, { type: tipo });
+          }
+
           const puedeEnviarArchivos = () => {
             try {
-              return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'a.jpg', { type: 'image/jpeg' })] });
+              const prueba = [];
+              if (imgs.length) prueba.push(new File([''], 'a.jpg', { type: 'image/jpeg' }));
+              if (videosArchivo.length) prueba.push(new File([''], 'a.mp4', { type: 'video/mp4' }));
+              return !!navigator.canShare && navigator.canShare({ files: prueba });
             } catch (e) { return false; }
           };
 
           function enviarSoloTexto(texto, motivo) {
             avisoCompartir(motivo);
+            if (videosArchivo.length) {
+              texto += '\n\n🎥 Videos:\n' + videosArchivo.map((v, i) => `${i + 1}. ${v}`).join('\n');
+            }
             const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
             if (!window.open(url, '_blank')) window.location.href = url;
           }
 
+          // Se envía TODO, pero en tandas (máx. 10 archivos y ~80 MB cada una) para que el teléfono
+          // no falle con publicaciones grandes. Cada tanda requiere un toque nuevo en el botón.
+          const ETIQUETA_BOTON = 'Enviar fotos, videos y ubicación';
+          let tandas = [];
+          let tandaActual = 0;
+
+          function armarTandas(archivos) {
+            const MAX_ARCHIVOS = 10, MAX_BYTES = 80 * 1024 * 1024;
+            const grupos = [];
+            let grupo = [], bytes = 0;
+            archivos.forEach(f => {
+              if (grupo.length && (grupo.length >= MAX_ARCHIVOS || bytes + f.size > MAX_BYTES)) {
+                grupos.push(grupo); grupo = []; bytes = 0;
+              }
+              grupo.push(f); bytes += f.size;
+            });
+            if (grupo.length) grupos.push(grupo);
+            return grupos;
+          }
+
+          const textoBotonTanda = () => tandas.length > 1
+            ? `Enviar parte ${tandaActual + 1} de ${tandas.length}`
+            : ETIQUETA_BOTON;
+
           async function compartirFotos(texto) {
+            const primera = tandaActual === 0;
             try {
-              await navigator.share({ files: fotosListas, text: texto });
-              txtCompartir.textContent = 'Enviar fotos y descripción';
+              // El texto (descripción, ubicación, enlaces) va solo en la primera tanda
+              const datos = primera ? { files: tandas[tandaActual], text: texto } : { files: tandas[tandaActual] };
+              await navigator.share(datos);
+              tandaActual++;
+              if (tandaActual >= tandas.length) {
+                tandaActual = 0;
+                txtCompartir.textContent = ETIQUETA_BOTON;
+                avisoCompartir(tandas.length > 1 ? 'Listo: se enviaron todas las partes.' : '');
+              } else {
+                txtCompartir.textContent = textoBotonTanda();
+                avisoCompartir(`Parte ${tandaActual} de ${tandas.length} enviada. Toca el botón para enviar la siguiente.`);
+              }
             } catch (e) {
-              if (e.name === 'AbortError') return;
+              if (e.name === 'AbortError') { txtCompartir.textContent = textoBotonTanda(); return; }
               if (e.name === 'NotAllowedError') {
-                // El teléfono exige un toque nuevo después de preparar las fotos
-                txtCompartir.textContent = 'Fotos listas: toca para enviar';
+                // El teléfono exige un toque nuevo después de preparar los archivos
+                txtCompartir.textContent = 'Archivos listos: toca para enviar';
                 return;
               }
               console.warn('Compartir:', e);
-              enviarSoloTexto(texto, 'No se pudieron adjuntar las fotos; se envía la descripción con el enlace.');
+              enviarSoloTexto(texto, 'No se pudieron adjuntar los archivos; se envía la descripción con los enlaces.');
             }
           }
 
           btnCompartir.addEventListener('click', async () => {
             const texto = textoParaCompartir();
-            if (!imgs.length || !puedeEnviarArchivos()) {
-              enviarSoloTexto(texto, imgs.length ? 'Este dispositivo no permite adjuntar fotos desde aquí; se envía la descripción con el enlace.' : '');
+            const hayArchivos = imgs.length || videosArchivo.length;
+            if (!hayArchivos || !puedeEnviarArchivos()) {
+              enviarSoloTexto(texto, hayArchivos ? 'Este dispositivo no permite adjuntar fotos y videos desde aquí; se envía la descripción con los enlaces.' : '');
+              return;
+            }
+            if (archivosListos) {
+              // Ya preparados: solo se comparte la tanda que toca
+              if (tandaActual === 0) {
+                try {
+                  navigator.clipboard.writeText(texto).then(
+                    () => avisoCompartir('Descripción copiada. Si no aparece en WhatsApp, pégala en el chat.'),
+                    () => {});
+                } catch (e) {}
+              }
+              await compartirFotos(texto);
               return;
             }
             // WhatsApp a veces omite el texto al recibir fotos: queda copiado para pegarlo
@@ -1763,19 +1838,24 @@
                 () => avisoCompartir('Descripción copiada. Si no aparece en WhatsApp, pégala en el chat.'),
                 () => {});
             } catch (e) {}
-            if (fotosListas) { await compartirFotos(texto); return; }
 
             btnCompartir.disabled = true;
-            txtCompartir.textContent = 'Preparando fotos…';
-            const resultados = await Promise.allSettled(imgs.slice(0, 10).map(prepararFoto));
+            txtCompartir.textContent = videosArchivo.length ? 'Preparando fotos y videos…' : 'Preparando fotos…';
+            const resultados = await Promise.allSettled([
+              ...imgs.map(prepararFoto),
+              ...videosArchivo.map(prepararVideo)
+            ]);
             const listas = resultados.filter(r => r.status === 'fulfilled').map(r => r.value);
             btnCompartir.disabled = false;
-            txtCompartir.textContent = 'Enviar fotos y descripción';
+            txtCompartir.textContent = ETIQUETA_BOTON;
             if (!listas.length) {
-              enviarSoloTexto(texto, 'No se pudieron cargar las fotos; se envía la descripción con el enlace.');
+              enviarSoloTexto(texto, 'No se pudieron cargar las fotos y videos; se envía la descripción con los enlaces.');
               return;
             }
-            fotosListas = listas;
+            archivosListos = listas;
+            tandas = armarTandas(listas);
+            tandaActual = 0;
+            txtCompartir.textContent = textoBotonTanda();
             await compartirFotos(texto);
           });
 
