@@ -1251,6 +1251,10 @@
           <button type="button" class="btn-view-archived" onclick="window.location.href='contabilidad.html'" id="btnContabilidad">
             <span>📒</span> Mi Contabilidad
           </button>
+          <!-- Enviar info de citas por WhatsApp: solo admin/superadmin -->
+          <button type="button" class="btn-view-archived" onclick="enviarInfoCitasWhatsapp()" id="btnEnviarCitas" style="display:none; border-color:#22c55e; color:#22c55e;">
+            <span>📅</span> Enviar info de citas
+          </button>
           <div id="controlesSeleccionMasiva">
             <label class="bulk-select-toggle">
               <input type="checkbox" id="checkboxSeleccionarTodas" onchange="alternarSeleccionarTodas(this)">
@@ -2688,6 +2692,10 @@
             esModoAdmin = rolUsuarioActual === 'admin' || rolUsuarioActual === 'superadmin';
             const esAgenteAutorizado = esModoAdmin || rolUsuarioActual === 'agente' || rolUsuarioActual === 'agentepro';
 
+            const btnEnviarCitas = document.getElementById('btnEnviarCitas');
+            if (btnEnviarCitas) btnEnviarCitas.style.display = esModoAdmin ? 'inline-flex' : 'none';
+            if (esModoAdmin) { try { prepararArchivosCitas().catch(() => {}); } catch (e) {} }
+
             if (!esAgenteAutorizado) {
               alert("Acceso denegado. No tienes permiso para publicar propiedades. Contacta a un administrador para que te asigne el rol de agente.");
               window.location.href = 'index.html';
@@ -3024,6 +3032,82 @@
             entregarPorDescarga();
           });
       }
+
+      // ===== Enviar info de citas (imágenes + texto) a WhatsApp =====
+      const TEXTO_CITAS_WHATSAPP =
+'Proceso de Reserva de Citas 📅\n\n' +
+'Para coordinar su visita a la propiedad, es necesario programar la cita previamente siguiendo estos pasos:\n\n' +
+'Depósito de reserva: Realizar un pago de RD$ 500 a cualquiera de nuestras cuentas bancarias.\n\n' +
+'Confirmación: Enviar el comprobante de pago por esta vía.\n\n' +
+'Agendamiento: Una vez recibido, su espacio quedará confirmado en nuestra agenda.\n\n' +
+'⏳ Nota importante: Las citas deben solicitarse con un mínimo de 2 a 24 horas de anticipación. ¡Estamos listos para atenderle!';
+
+      // Las imágenes se descargan y se preparan UNA vez (en segundo plano) para que el
+      // share se pueda llamar enseguida tras el toque del botón (igual que con el Excel).
+      let archivosCitasPromesa = null;
+      function prepararArchivosCitas() {
+        if (!archivosCitasPromesa) {
+          archivosCitasPromesa = (async () => {
+            const nombres = ['nocitas.jpeg', 'cuentas.jpeg']; // primero el aviso, luego las cuentas
+            const archivos = [];
+            for (const nombre of nombres) {
+              const resp = await fetch(`assets/${nombre}`);
+              if (!resp.ok) throw new Error(`No se encontró assets/${nombre}`);
+              const blob = await resp.blob();
+              archivos.push(new File([blob], nombre, { type: blob.type || 'image/jpeg' }));
+            }
+            return archivos;
+          })().catch(error => { archivosCitasPromesa = null; throw error; });
+        }
+        return archivosCitasPromesa;
+      }
+
+      window.enviarInfoCitasWhatsapp = async function() {
+        if (!esModoAdmin) {
+          alert("Solo un administrador puede usar esta función.");
+          return;
+        }
+        const btn = document.getElementById('btnEnviarCitas');
+        const textoOriginal = btn ? btn.innerHTML : '';
+        if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> Preparando...'; }
+
+        try {
+          const archivos = await prepararArchivosCitas();
+
+          let puedeCompartir = false;
+          try { puedeCompartir = !!(navigator.canShare && navigator.share && navigator.canShare({ files: archivos })); }
+          catch (e) { puedeCompartir = false; }
+
+          if (puedeCompartir) {
+            try {
+              // Abre el panel de compartir del teléfono: elige WhatsApp y el contacto/chat.
+              await navigator.share({ files: archivos, text: TEXTO_CITAS_WHATSAPP });
+              mostrarAvisoDescarga('Se abrió el panel para enviar la información de citas por WhatsApp.', false);
+              return;
+            } catch (error) {
+              if (error && error.name === 'AbortError') return; // el usuario cerró el panel
+              console.warn('No se pudo compartir, se usa el plan B:', error);
+            }
+          }
+
+          // Plan B (PC o navegadores sin soporte): copia el texto, descarga las imágenes y abre WhatsApp.
+          try { await navigator.clipboard.writeText(TEXTO_CITAS_WHATSAPP); } catch (e) { /* sin portapapeles */ }
+          archivos.forEach(archivo => {
+            const url = URL.createObjectURL(archivo);
+            const a = document.createElement('a');
+            a.href = url; a.download = archivo.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+          });
+          window.open('https://wa.me/?text=' + encodeURIComponent(TEXTO_CITAS_WHATSAPP), '_blank');
+          mostrarAvisoDescarga('Plan B: se descargaron las 2 imágenes y se abrió WhatsApp con el texto (también copiado). Adjunta las imágenes en el chat.', false);
+        } catch (error) {
+          console.error('Error al preparar la info de citas:', error);
+          mostrarAvisoDescarga('No se pudieron cargar las imágenes de citas: ' + (error && error.message || 'error desconocido') + '. Verifica que assets/nocitas.jpeg y assets/cuentas.jpeg existan.', true);
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = textoOriginal; }
+        }
+      };
 
       window.descargarExcelPropiedades = async function() {
         const btn = document.getElementById('btnDescargarExcel');
