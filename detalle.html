@@ -1684,12 +1684,20 @@
 
           const avisoCompartir = (t) => { notaCompartir.textContent = t; notaCompartir.style.display = t ? '' : 'none'; };
 
-          // Enlace de ubicación: el del botón del mapa (ya resuelto con el pin) o, si aún no cargó, el de la propiedad.
+          // Enlace de ubicación. Se prueba en orden: botón del mapa (ya resuelto) → ubicacion-mapa.js →
+          // enlace guardado al publicar → coordenadas → búsqueda por dirección/sector.
           function enlaceUbicacion() {
             const b = document.getElementById('btnAbrirUbicacion');
             const h = b && b.style.display !== 'none' ? b.getAttribute('href') : '';
             if (h && h !== '#') return b.href;
-            try { return urlAbrirUbicacion(selectedProperty, null) || ''; } catch (e) { return ''; }
+            try { const u = urlAbrirUbicacion(selectedProperty, null); if (u) return u; } catch (e) {}
+            const guardado = (selectedProperty.linkUbicacion || '').trim();
+            if (/^https?:\/\//i.test(guardado)) return guardado;
+            const c = coordsDe(selectedProperty);
+            if (c) return `https://www.google.com/maps?q=${c.lat},${c.lng}`;
+            const dir = [selectedProperty.ubicacion, selectedProperty.sector, selectedProperty.municipio, selectedProperty.provincia]
+              .filter(x => x && String(x).trim()).join(', ');
+            return dir ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dir)}` : '';
           }
 
           function textoParaCompartir() {
