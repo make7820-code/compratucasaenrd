@@ -889,6 +889,7 @@
       }
       body.light-mode .publish-control { background: rgba(0,0,0,0.03); }
       .publish-control:focus { border-color: #f59e0b; }
+      .publish-control:disabled { opacity: 0.45; cursor: not-allowed; }
       textarea.publish-control { resize: vertical; min-height: 90px; }
 
       select.publish-control {
@@ -2639,6 +2640,16 @@
         });
       }
 
+      // Si no hay parqueos (vacío o 0), el selector "Parqueo para" (carros / motor / ambos) se deshabilita.
+      window.sincronizarTipoParqueo = function() {
+        const inp = document.getElementById('propParqueos');
+        const sel = document.getElementById('propTipoParqueo');
+        if (!inp || !sel) return;
+        const sinParqueo = !(Number(inp.value) > 0);
+        sel.disabled = sinParqueo;
+        if (sinParqueo) sel.value = 'carros';
+      };
+
       function inicializarVistaPreviaListeners() {
         const idsInputEvent = ['propTitulo', 'propPrecio', 'propPrecioAlquiler', 'propPrecioSinAmueblar', 'propPrecioAlquilerSinAmueblar', 'propUnidadesDisponibles', 'propHabitaciones', 'propBanos', 'propNivel', 'propParqueos', 'propDescripcion'];
         const idsChangeEvent = ['propTipoPropiedad', 'propDistribucion', 'propTipoParqueo', 'propOperacion', 'propMoneda', 'propMonedaAlquiler', 'propMonedaSinAmueblar', 'propMonedaAlquilerSinAmueblar', 'propExtranjeros', 'propPremium', 'propNegociable'];
@@ -2661,6 +2672,10 @@
         document.querySelectorAll('.extra-checkbox').forEach(chk => {
           chk.addEventListener('change', actualizarVistaPrevia);
         });
+
+        const inpParq = document.getElementById('propParqueos');
+        if (inpParq) inpParq.addEventListener('input', window.sincronizarTipoParqueo);
+        window.sincronizarTipoParqueo();
 
         inicializarPreviewFoto();
         inicializarPreviewVideo();
@@ -3383,6 +3398,7 @@
         if(modal) modal.style.display = 'flex';
         const form = document.getElementById('formPublicarPropiedad');
         if(form) form.reset();
+        if (window.sincronizarTipoParqueo) window.sincronizarTipoParqueo();
         document.getElementById('propEditId').value = '';
         window.quitarPinUbicacion();
         asegurarSelectorPin().then(c => { if (c) c.refrescar(); });
@@ -3519,6 +3535,7 @@
           document.getElementById('propParqueos').value = editarObj.parqueos || '';
           // Publicaciones antiguas no tienen este dato: se asume "carros".
           document.getElementById('propTipoParqueo').value = editarObj.tipoParqueo || 'carros';
+          if (window.sincronizarTipoParqueo) window.sincronizarTipoParqueo();
           document.getElementById('propMetros').value = editarObj.metros || '';
           document.getElementById('propLinkUbicacion').value = editarObj.linkUbicacion || '';
           {
