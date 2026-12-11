@@ -1813,8 +1813,15 @@
           let tandaActual = 0;
           let videosFallidos = [];
 
-          function armarTandas(archivos) {
-            const MAX_ARCHIVOS = 30, MAX_BYTES = 250 * 1024 * 1024;
+          // Niveles de tamaño por parte: si el teléfono/navegador rechaza el envío, se bajan solos.
+          const NIVELES_TANDA = [
+            { n: 30, mb: 250 }, { n: 10, mb: 80 }, { n: 5, mb: 40 }, { n: 2, mb: 20 }, { n: 1, mb: 1000 }
+          ];
+          let nivelTanda = 0;
+          let esperandoToque = false;
+
+          function armarTandas(archivos, nivel = 0) {
+            const MAX_ARCHIVOS = NIVELES_TANDA[nivel].n, MAX_BYTES = NIVELES_TANDA[nivel].mb * 1024 * 1024;
             const grupos = [];
             let grupo = [], bytes = 0;
             archivos.forEach(f => {
@@ -1825,6 +1832,15 @@
             });
             if (grupo.length) grupos.push(grupo);
             return grupos;
+          }
+
+          // Vuelve a partir lo que falta por enviar en partes más pequeñas. Devuelve false si ya no se puede reducir más.
+          function reducirTandas() {
+            if (nivelTanda >= NIVELES_TANDA.length - 1) return false;
+            nivelTanda++;
+            const restantes = tandas.slice(tandaActual).flat();
+            tandas = tandas.slice(0, tandaActual).concat(armarTandas(restantes, nivelTanda));
+            return true;
           }
 
           const hayPasoExtra = () => !!textoExtra(videosFallidos);
@@ -1854,20 +1870,30 @@
               avanzarPaso();
               return;
             }
-            const primera = tandaActual === 0;
+            // La descripción va en la primera tanda (si se tuvo que reducir el tamaño, ya está copiada en el portapapeles)
+            const primera = tandaActual === 0 && nivelTanda === 0;
             try {
-              // La descripción va en la primera tanda
               const datos = primera ? { files: tandas[tandaActual], text: texto } : { files: tandas[tandaActual] };
               await navigator.share(datos);
+              esperandoToque = false;
               avanzarPaso();
             } catch (e) {
               if (e.name === 'AbortError') { txtCompartir.textContent = textoBotonTanda(); return; }
-              if (e.name === 'NotAllowedError') {
+              if (e.name === 'NotAllowedError' && !esperandoToque) {
                 // El teléfono exige un toque nuevo después de preparar los archivos
+                esperandoToque = true;
                 txtCompartir.textContent = 'Archivos listos: toca para enviar';
                 return;
               }
               console.warn('Compartir:', e);
+              // Falló aun con un toque directo: casi siempre es demasiado peso/cantidad. Se reduce y se reintenta.
+              if (reducirTandas()) {
+                esperandoToque = true;
+                txtCompartir.textContent = textoBotonTanda();
+                avisoCompartir(`El envío fue rechazado (${e.name}). Se redujo el tamaño de las partes (${totalPasos()} en total): toca el botón otra vez.`);
+                return;
+              }
+              esperandoToque = false;
               enviarSoloTexto(texto, 'No se pudieron adjuntar los archivos; se envía la descripción con los enlaces.');
             }
           }
