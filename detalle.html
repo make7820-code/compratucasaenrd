@@ -1701,8 +1701,6 @@
               `📍 ${location}`,
               `💰 ${leer('.property-price-main-wrap').join(' ')}`,
               caracteristicas.length ? '\n' + caracteristicas.map(c => `• ${c}`).join('\n') : '',
-              enlaceUbicacion() ? `🗺️ Ubicación: ${enlaceUbicacion()}` : '',
-              videoUrl ? `🎥 Video: ${videoUrl}` : '',
               `\n${description}`,
               `\n📋 *Requisitos:*\n${requisitosLineas.map(l => `• ${l}`).join('\n')}`,
               `\n📞 ${agente}: https://wa.me/${agenteWhatsappNumero}`,
@@ -1753,20 +1751,34 @@
             } catch (e) { return false; }
           };
 
-          function enviarSoloTexto(texto, motivo) {
-            avisoCompartir(motivo);
-            if (videosArchivo.length) {
-              texto += '\n\n🎥 Videos:\n' + videosArchivo.map((v, i) => `${i + 1}. ${v}`).join('\n');
-            }
+          // Mensaje aparte con la ubicación y los enlaces de video (WhatsApp suele ignorar el texto cuando va con varios archivos).
+          function textoExtra(listaVideos) {
+            const l = [];
+            const u = enlaceUbicacion();
+            if (u) l.push(`🗺️ Ubicación: ${u}`);
+            if (videoUrl) l.push(`🎥 Video: ${videoUrl}`);
+            if (listaVideos && listaVideos.length) l.push('🎥 Videos:\n' + listaVideos.map((v, k) => `${k + 1}. ${v}`).join('\n'));
+            return l.join('\n');
+          }
+
+          function abrirWhatsappTexto(texto) {
             const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
             if (!window.open(url, '_blank')) window.location.href = url;
           }
 
+          function enviarSoloTexto(texto, motivo) {
+            avisoCompartir(motivo);
+            const extra = textoExtra(videosArchivo);
+            abrirWhatsappTexto(extra ? texto + '\n\n' + extra : texto);
+          }
+
           // Se envía TODO, pero en tandas (máx. 10 archivos y ~80 MB cada una) para que el teléfono
           // no falle con publicaciones grandes. Cada tanda requiere un toque nuevo en el botón.
+          // Al final hay un paso extra con la ubicación y los enlaces de los videos que no se pudieron adjuntar.
           const ETIQUETA_BOTON = 'Enviar fotos, videos y ubicación';
           let tandas = [];
           let tandaActual = 0;
+          let videosFallidos = [];
 
           function armarTandas(archivos) {
             const MAX_ARCHIVOS = 10, MAX_BYTES = 80 * 1024 * 1024;
@@ -1782,25 +1794,39 @@
             return grupos;
           }
 
-          const textoBotonTanda = () => tandas.length > 1
-            ? `Enviar parte ${tandaActual + 1} de ${tandas.length}`
-            : ETIQUETA_BOTON;
+          const hayPasoExtra = () => !!textoExtra(videosFallidos);
+          const totalPasos = () => tandas.length + (hayPasoExtra() ? 1 : 0);
+
+          const textoBotonTanda = () => {
+            if (tandaActual >= tandas.length) return 'Enviar ubicación y enlaces';
+            return totalPasos() > 1 ? `Enviar parte ${tandaActual + 1} de ${totalPasos()}` : ETIQUETA_BOTON;
+          };
+
+          function avanzarPaso() {
+            tandaActual++;
+            if (tandaActual >= totalPasos()) {
+              tandaActual = 0;
+              txtCompartir.textContent = ETIQUETA_BOTON;
+              avisoCompartir(totalPasos() > 1 ? 'Listo: se enviaron todas las partes.' : '');
+            } else {
+              txtCompartir.textContent = textoBotonTanda();
+              avisoCompartir(`Parte enviada. Toca el botón para enviar la siguiente (${tandaActual + 1} de ${totalPasos()}).`);
+            }
+          }
 
           async function compartirFotos(texto) {
+            // Último paso: mensaje solo de texto con la ubicación y enlaces
+            if (tandaActual >= tandas.length) {
+              abrirWhatsappTexto(textoExtra(videosFallidos));
+              avanzarPaso();
+              return;
+            }
             const primera = tandaActual === 0;
             try {
-              // El texto (descripción, ubicación, enlaces) va solo en la primera tanda
+              // La descripción va en la primera tanda
               const datos = primera ? { files: tandas[tandaActual], text: texto } : { files: tandas[tandaActual] };
               await navigator.share(datos);
-              tandaActual++;
-              if (tandaActual >= tandas.length) {
-                tandaActual = 0;
-                txtCompartir.textContent = ETIQUETA_BOTON;
-                avisoCompartir(tandas.length > 1 ? 'Listo: se enviaron todas las partes.' : '');
-              } else {
-                txtCompartir.textContent = textoBotonTanda();
-                avisoCompartir(`Parte ${tandaActual} de ${tandas.length} enviada. Toca el botón para enviar la siguiente.`);
-              }
+              avanzarPaso();
             } catch (e) {
               if (e.name === 'AbortError') { txtCompartir.textContent = textoBotonTanda(); return; }
               if (e.name === 'NotAllowedError') {
@@ -1821,7 +1847,7 @@
               return;
             }
             if (archivosListos) {
-              // Ya preparados: solo se comparte la tanda que toca
+              // Ya preparados: solo se comparte el paso que toca
               if (tandaActual === 0) {
                 try {
                   navigator.clipboard.writeText(texto).then(
@@ -1846,6 +1872,9 @@
               ...videosArchivo.map(prepararVideo)
             ]);
             const listas = resultados.filter(r => r.status === 'fulfilled').map(r => r.value);
+            // Videos que no se pudieron descargar (p. ej. el servidor no permite copiarlos): van como enlace
+            videosFallidos = videosArchivo.filter((v, k) => resultados[imgs.length + k].status === 'rejected');
+            if (videosFallidos.length) console.warn('Videos no adjuntados:', videosFallidos);
             btnCompartir.disabled = false;
             txtCompartir.textContent = ETIQUETA_BOTON;
             if (!listas.length) {
@@ -1856,6 +1885,7 @@
             tandas = armarTandas(listas);
             tandaActual = 0;
             txtCompartir.textContent = textoBotonTanda();
+            if (videosFallidos.length) avisoCompartir(`${videosFallidos.length} video(s) no se pudieron adjuntar; se envían como enlace en el último paso.`);
             await compartirFotos(texto);
           });
 
