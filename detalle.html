@@ -1680,7 +1680,6 @@
           const txtCompartir = document.getElementById('txtCompartirWhatsapp');
           const notaCompartir = document.getElementById('notaCompartir');
           let fotosListas = null;
-          let faltaDescripcion = false;
 
           const avisoCompartir = (t) => { notaCompartir.textContent = t; notaCompartir.style.display = t ? '' : 'none'; };
 
@@ -1700,15 +1699,7 @@
             ].filter(Boolean).join('\n');
           }
 
-          // Copia cada foto con el logo semitransparente en el centro.
-          let cargaLogo = null;
-          const cargarLogo = () => cargaLogo || (cargaLogo = new Promise((resolve) => {
-            const logo = new Image();
-            logo.onload = () => resolve(logo);
-            logo.onerror = () => { cargaLogo = null; resolve(null); };
-            logo.src = 'assets/mi-logo.png';
-          }));
-
+          // Copia cada foto con una marca de agua de texto (agente o empresa).
           async function prepararFoto(url, i) {
             const resp = await fetch(url);
             if (!resp.ok) throw new Error('Foto no disponible');
@@ -1719,14 +1710,14 @@
             lienzo.height = Math.round(img.height * escala);
             const ctx = lienzo.getContext('2d');
             ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
-            const logo = await cargarLogo();
-            if (!logo) throw new Error('Logo no disponible');
-            const f = Math.min(lienzo.width * 0.5 / logo.naturalWidth, lienzo.height * 0.5 / logo.naturalHeight);
-            const ancho = logo.naturalWidth * f;
-            const altoLogo = logo.naturalHeight * f;
-            ctx.globalAlpha = 0.45;
-            ctx.drawImage(logo, (lienzo.width - ancho) / 2, (lienzo.height - altoLogo) / 2, ancho, altoLogo);
-            ctx.globalAlpha = 1;
+            const marca = esPublicadoPorEmpresa ? 'compratucasard.com' : `${agente} · compratucasard.com`;
+            const alto = Math.max(14, Math.round(lienzo.width / 28));
+            ctx.font = `bold ${alto}px Arial, sans-serif`;
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fff';
+            ctx.shadowColor = 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = alto / 3;
+            ctx.fillText(marca, lienzo.width - alto, lienzo.height - alto, lienzo.width - alto * 2);
             const blob = await new Promise(r => lienzo.toBlob(r, 'image/jpeg', 0.85));
             return new File([blob], `${limpiarNombre(title)}-${i + 1}.jpg`, { type: 'image/jpeg' });
           }
@@ -1745,11 +1736,8 @@
 
           async function compartirFotos(texto) {
             try {
-              // Solo las fotos: la descripción va después, en un segundo toque
-              await navigator.share({ files: fotosListas });
-              faltaDescripcion = true;
-              txtCompartir.textContent = 'Paso 2: enviar descripción';
-              avisoCompartir('Ahora toca el botón otra vez y elige el mismo chat.');
+              await navigator.share({ files: fotosListas, text: texto });
+              txtCompartir.textContent = 'Enviar fotos y descripción';
             } catch (e) {
               if (e.name === 'AbortError') return;
               if (e.name === 'NotAllowedError') {
@@ -1764,16 +1752,16 @@
 
           btnCompartir.addEventListener('click', async () => {
             const texto = textoParaCompartir();
-            if (faltaDescripcion) {
-              faltaDescripcion = false;
-              txtCompartir.textContent = 'Enviar fotos y descripción';
-              enviarSoloTexto(texto, '');
-              return;
-            }
             if (!imgs.length || !puedeEnviarArchivos()) {
               enviarSoloTexto(texto, imgs.length ? 'Este dispositivo no permite adjuntar fotos desde aquí; se envía la descripción con el enlace.' : '');
               return;
             }
+            // WhatsApp a veces omite el texto al recibir fotos: queda copiado para pegarlo
+            try {
+              navigator.clipboard.writeText(texto).then(
+                () => avisoCompartir('Descripción copiada. Si no aparece en WhatsApp, pégala en el chat.'),
+                () => {});
+            } catch (e) {}
             if (fotosListas) { await compartirFotos(texto); return; }
 
             btnCompartir.disabled = true;
