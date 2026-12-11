@@ -1113,6 +1113,7 @@
     <!-- SCRIPT CON SOPORTE PARA VIDEO Y REDIRECCIÓN A MENSAJES.HTML -->
     <script type="module">
       import { db, doc, getDoc } from './firebase-config.js';
+      import * as configFirebase from './firebase-config.js';
       import { resolverUbicacion, montarMapa, urlAbrirUbicacion } from './ubicacion-mapa.js';
       import { descargarFotoMarcada, descargarVideoMarcado, limpiarNombre } from './marca-agua.js';
       import { obtenerMarcaAgente } from './marca-agente.js';
@@ -1650,7 +1651,7 @@
                 <a href="https://wa.me/${agenteWhatsappNumero}?text=${encodeURIComponent(whatsappMessage)}" target="_blank" class="contact-btn whatsapp-btn">
                   <span>📱</span> Contactar por WhatsApp
                 </a>
-                <button type="button" id="btnCompartirWhatsapp" class="contact-btn whatsapp-btn" style="width:100%; border:none; cursor:pointer; font-family:inherit;">
+                <button type="button" id="btnCompartirWhatsapp" class="contact-btn whatsapp-btn" style="display:none; width:100%; border:none; cursor:pointer; font-family:inherit;">
                   <span>📤</span> <span id="txtCompartirWhatsapp">Enviar fotos y descripción</span>
                 </button>
                 <p id="notaCompartir" aria-live="polite" style="display:none; font-size:13px; margin:6px 0; line-height:1.4;"></p>
@@ -1777,6 +1778,23 @@
             fotosListas = listas;
             await compartirFotos(texto);
           });
+
+          // El botón de enviar fotos solo se muestra a admin y superadmin
+          if (configFirebase.auth) {
+            configFirebase.auth.onAuthStateChanged(async (usuario) => {
+              let permitido = false;
+              if (usuario) {
+                try {
+                  const perfil = await getDoc(doc(db, 'usuarios', usuario.uid));
+                  permitido = perfil.exists() && ['admin', 'superadmin'].includes(perfil.data().rol);
+                } catch (e) {
+                  console.warn('No se pudo comprobar el rol:', e);
+                }
+              }
+              btnCompartir.style.display = permitido ? '' : 'none';
+              if (!permitido) avisoCompartir('');
+            });
+          }
 
           // Control de galería
           let currentIndex = 0;
