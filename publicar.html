@@ -53,9 +53,53 @@
       }
       .hero-buttons-wrapper {
         display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      /* Botones secundarios: todos del mismo tamaño y alineados en filas parejas */
+      .hero-secondary-actions {
+        display: flex;
         justify-content: center;
-        gap: 15px;
+        gap: 12px;
         flex-wrap: wrap;
+        width: 100%;
+        max-width: 1100px;
+      }
+      .hero-secondary-actions > .btn-view-archived {
+        flex: 0 0 200px;
+        width: 200px;
+        padding: 13px 12px;
+        font-size: 14px;
+        justify-content: center;
+        white-space: nowrap;
+      }
+      .hero-secondary-actions > .btn-citas {
+        border-color: rgba(34, 197, 94, 0.55);
+        color: #22c55e;
+      }
+      .hero-secondary-actions > .btn-citas:hover {
+        border-color: #22c55e;
+        background: rgba(34, 197, 94, 0.12);
+      }
+      /* Avisos que se insertan junto al botón de Excel ocupan toda la fila */
+      .hero-secondary-actions > #avisoDescargaExcel,
+      .hero-secondary-actions > #btnGuardarExcelPendiente {
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        text-align: center;
+      }
+      @media (max-width: 640px) {
+        .hero-buttons-wrapper { width: 100%; }
+        .btn-open-publish-modal { width: 100%; justify-content: center; }
+        .hero-secondary-actions { gap: 10px; }
+        .hero-secondary-actions > .btn-view-archived {
+          flex: 0 0 calc(50% - 5px);
+          width: calc(50% - 5px);
+          font-size: 13px;
+        }
       }
       .btn-open-publish-modal {
         background: linear-gradient(135deg, #f59e0b, #d97706);
@@ -959,6 +1003,8 @@
       /* Controles de selección masiva integrados en la fila de botones superior */
       #controlesSeleccionMasiva {
         display: none;
+        flex-wrap: wrap;
+        justify-content: center;
         align-items: center;
         gap: 14px;
         background: rgba(255, 255, 255, 0.05);
@@ -1238,6 +1284,7 @@
           <button type="button" class="btn-open-publish-modal" onclick="abrirModalPublicar()">
             <span>➕</span> Publicar Nueva Propiedad
           </button>
+          <div class="hero-secondary-actions">
           <button type="button" class="btn-view-archived" onclick="alternarVistaArchivadas()" id="btnAlternarArchivadas">
             <span>🗄️</span> Ver Archivadas (<span id="contadorArchivadas">0</span>)
           </button>
@@ -1252,9 +1299,10 @@
             <span>📒</span> Mi Contabilidad
           </button>
           <!-- Enviar info de citas por WhatsApp: solo admin/superadmin -->
-          <button type="button" class="btn-view-archived" onclick="enviarInfoCitasWhatsapp()" id="btnEnviarCitas" style="display:none; border-color:#22c55e; color:#22c55e;">
+          <button type="button" class="btn-view-archived btn-citas" onclick="enviarInfoCitasWhatsapp()" id="btnEnviarCitas" style="display:none;">
             <span>📅</span> Enviar info de citas
           </button>
+          </div>
           <div id="controlesSeleccionMasiva">
             <label class="bulk-select-toggle">
               <input type="checkbox" id="checkboxSeleccionarTodas" onchange="alternarSeleccionarTodas(this)">
