@@ -1292,6 +1292,9 @@
           <button type="button" class="btn-view-archived" onclick="descargarExcelPropiedades()" id="btnDescargarExcel">
             <span>📊</span> Descargar Excel
           </button>
+          <button type="button" class="btn-view-archived" onclick="abrirModalPdf()" id="btnDescargarPdf">
+            <span>📄</span> Descargar PDF
+          </button>
           <button type="button" class="btn-view-archived" onclick="alternarModoSeleccion()" id="btnToggleSeleccion">
             <span>☑️</span> Seleccionar
           </button>
@@ -1336,6 +1339,126 @@
         </div>
       </div>
     </main>
+
+    <!-- ================= VENTANA: DESCARGAR PDF CON FILTROS ================= -->
+    <style>
+      #modalPdf .modal-container { max-width: 720px; }
+      #modalPdf .pdf-seccion { margin-bottom: 20px; }
+      #modalPdf .pdf-seccion > h4 { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      #modalPdf .pdf-mini-btns { display: flex; gap: 6px; }
+      #modalPdf .pdf-mini-btn { background: transparent; border: 1px solid var(--card-border); color: var(--text-main); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; cursor: pointer; text-transform: none; letter-spacing: 0; }
+      #modalPdf .pdf-mini-btn:hover { border-color: #f59e0b; color: #f59e0b; }
+      #modalPdf .pdf-lista-sectores { max-height: 220px; overflow-y: auto; border: 1px solid var(--card-border); border-radius: 12px; padding: 6px; margin-top: 8px; }
+      #modalPdf .pdf-sector-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+      #modalPdf .pdf-sector-item:hover { background: rgba(245,158,11,0.08); }
+      #modalPdf .pdf-sector-item span { flex: 1; }
+      #modalPdf .pdf-sector-item em { font-style: normal; font-size: 12px; color: var(--text-muted); background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 999px; padding: 1px 9px; }
+      #modalPdf input[type=checkbox] { width: 18px; height: 18px; accent-color: #f59e0b; flex-shrink: 0; }
+      #modalPdf .pdf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      #modalPdf .pdf-chip { cursor: pointer; }
+      #modalPdf .pdf-chip input { position: absolute; opacity: 0; pointer-events: none; }
+      #modalPdf .pdf-chip span { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--card-border); font-size: 14px; font-weight: 600; color: var(--text-muted); transition: all .15s; }
+      #modalPdf .pdf-chip input:checked + span { background: rgba(245,158,11,0.15); border-color: #f59e0b; color: #f59e0b; }
+      #modalPdf .pdf-fila { display: flex; gap: 12px; flex-wrap: wrap; }
+      #modalPdf .pdf-fila > div { flex: 1; min-width: 140px; }
+      #modalPdf .pdf-fila label.pdf-lbl { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+      #modalPdf .pdf-check-linea { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 6px 0; cursor: pointer; }
+      #modalPdf .pdf-pie { position: sticky; bottom: -35px; margin: 10px -35px -35px; padding: 16px 35px; background: #0d0d0d; border-top: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      body.light-mode #modalPdf .pdf-pie { background: #ffffff; }
+      #pdfConteo { font-size: 14px; font-weight: 700; color: var(--text-main); }
+      #pdfBtnGenerar { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827; border: none; padding: 12px 24px; border-radius: 999px; font-weight: 700; font-size: 15px; cursor: pointer; }
+      #pdfBtnGenerar:disabled { cursor: not-allowed; }
+      @media (max-width: 768px) {
+        #modalPdf .modal-container { overflow-y: auto; display: block; }
+        #modalPdf .pdf-pie { bottom: -24px; margin: 10px -16px -24px; padding: 14px 16px; }
+        #modalPdf .pdf-lista-sectores { max-height: 200px; }
+      }
+    </style>
+    <div class="modal-overlay" id="modalPdf">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h3 class="modal-title">📄 Descargar PDF de propiedades</h3>
+          <button type="button" class="modal-close-btn" onclick="cerrarModalPdf()">&times;</button>
+        </div>
+
+        <p id="pdfEstadoCarga" style="text-align:center; color: var(--text-muted); padding: 30px 0;"></p>
+
+        <div id="pdfCuerpo" style="display:none;">
+          <div class="pdf-seccion">
+            <h4>
+              <span>📍 Sectores</span>
+              <span class="pdf-mini-btns">
+                <button type="button" class="pdf-mini-btn" onclick="pdfMarcarSectores(true)">Todos</button>
+                <button type="button" class="pdf-mini-btn" onclick="pdfMarcarSectores(false)">Ninguno</button>
+              </span>
+            </h4>
+            <input type="text" id="pdfBuscarSector" class="publish-control" placeholder="Buscar sector..." oninput="pdfBuscarSector()" autocomplete="off">
+            <div class="pdf-lista-sectores" id="pdfListaSectores"></div>
+          </div>
+
+          <div class="pdf-seccion">
+            <h4>🏷️ Operación</h4>
+            <div class="pdf-chips">
+              <label class="pdf-chip"><input type="checkbox" class="pdf-chk-operacion" value="Venta" checked onchange="pdfActualizarConteo()"><span>Venta</span></label>
+              <label class="pdf-chip"><input type="checkbox" class="pdf-chk-operacion" value="Alquiler" checked onchange="pdfActualizarConteo()"><span>Alquiler</span></label>
+            </div>
+          </div>
+
+          <div class="pdf-seccion">
+            <h4>🏠 Tipo de propiedad</h4>
+            <div class="pdf-chips" id="pdfListaTipos"></div>
+          </div>
+
+          <div class="pdf-seccion">
+            <h4>🛏️ Características</h4>
+            <div class="pdf-fila">
+              <div>
+                <label class="pdf-lbl" for="pdfMinHab">Habitaciones (mínimo)</label>
+                <select id="pdfMinHab" class="publish-control" onchange="pdfActualizarConteo()">
+                  <option value="0">Cualquiera</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option>
+                </select>
+              </div>
+              <div>
+                <label class="pdf-lbl" for="pdfMinBanos">Baños (mínimo)</label>
+                <select id="pdfMinBanos" class="publish-control" onchange="pdfActualizarConteo()">
+                  <option value="0">Cualquiera</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option>
+                </select>
+              </div>
+            </div>
+            <label class="pdf-check-linea"><input type="checkbox" id="pdfSoloAmueblado" onchange="pdfActualizarConteo()"> Solo amuebladas</label>
+            <label class="pdf-check-linea"><input type="checkbox" id="pdfSoloExtranjeros" onchange="pdfActualizarConteo()"> Solo aptas para extranjeros</label>
+            <label class="pdf-check-linea"><input type="checkbox" id="pdfSoloNegociable" onchange="pdfActualizarConteo()"> Solo negociables</label>
+          </div>
+
+          <div class="pdf-seccion">
+            <h4>⚙️ Formato del PDF</h4>
+            <input type="text" id="pdfTitulo" class="publish-control" placeholder="Título del PDF (opcional)" maxlength="80" style="margin-bottom:10px;">
+            <div class="pdf-fila">
+              <div>
+                <label class="pdf-lbl" for="pdfOrden">Ordenar por</label>
+                <select id="pdfOrden" class="publish-control">
+                  <option value="sector">Sector → Nombre</option>
+                  <option value="nombre">Nombre</option>
+                  <option value="habitaciones">Habitaciones</option>
+                </select>
+              </div>
+            </div>
+            <label class="pdf-check-linea"><input type="checkbox" id="pdfAgrupar" checked> Agrupar por sector (con encabezado por cada sector)</label>
+            <label class="pdf-check-linea" id="pdfFilaAgente" style="display:none;"><input type="checkbox" id="pdfIncluirAgente"> Incluir nombre del agente</label>
+          </div>
+
+          <div id="pdfAvisoErr" style="display:none; margin-bottom:10px; padding:12px 16px; border-radius:12px; font-size:14px; font-weight:600; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#ef4444;"></div>
+
+          <div class="pdf-pie">
+            <div>
+              <div id="pdfConteo"></div>
+              <button type="button" class="pdf-mini-btn" style="margin-top:6px;" onclick="pdfLimpiarFiltros()">Restablecer filtros</button>
+            </div>
+            <button type="button" id="pdfBtnGenerar" onclick="generarPdfPropiedades()">📄 Generar PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- ================= VENTANA FLOTANTE (MODAL) ================= -->
     <div class="modal-overlay" id="modalPublicar">
@@ -3006,7 +3129,7 @@
           btnGuardar.type = 'button';
           btnGuardar.style.cssText = 'display:none;margin-top:10px;padding:12px 18px;border:none;border-radius:12px;' +
             'background:#22c55e;color:#fff;font-size:15px;font-weight:700;cursor:pointer;width:100%;max-width:320px;';
-          btnGuardar.innerHTML = '📥 Guardar / compartir el Excel';
+          btnGuardar.innerHTML = '📥 Guardar / compartir el archivo';
           // Se entrega el archivo dentro del propio clic: así el navegador sí
           // considera que hay un toque reciente del usuario y permite compartir.
           btnGuardar.addEventListener('click', () => entregarArchivoExcel(true));
@@ -3038,13 +3161,13 @@
         const entregarPorDescarga = () => {
           if (window.Android && typeof window.Android.saveFile === 'function') {
             window.Android.saveFile(nombre, base64);
-            mostrarAvisoDescarga('Excel enviado a la app para guardarlo.', false);
+            mostrarAvisoDescarga('Archivo enviado a la app para guardarlo.', false);
             ocultarBotonGuardarExcel();
             return;
           }
           if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.saveFile) {
             window.webkit.messageHandlers.saveFile.postMessage({ nombre: nombre, base64: base64 });
-            mostrarAvisoDescarga('Excel enviado a la app para guardarlo.', false);
+            mostrarAvisoDescarga('Archivo enviado a la app para guardarlo.', false);
             ocultarBotonGuardarExcel();
             return;
           }
@@ -3074,7 +3197,7 @@
 
         navigator.share({ files: [archivo], title: nombre })
           .then(() => {
-            mostrarAvisoDescarga('Se abrió el panel para guardar/compartir el Excel.', false);
+            mostrarAvisoDescarga('Se abrió el panel para guardar/compartir el archivo.', false);
             ocultarBotonGuardarExcel();
           })
           .catch(error => {
@@ -3087,7 +3210,7 @@
               /permission denied|user activation|gesture/i.test(error.message || ''));
             if (faltaToque && !esToqueDirecto) {
               // El archivo ya está listo; solo falta un toque nuevo del usuario.
-              mostrarAvisoDescarga('El Excel ya está listo. Toca el botón verde de abajo para guardarlo o compartirlo.', false);
+              mostrarAvisoDescarga('El archivo ya está listo. Toca el botón verde de abajo para guardarlo o compartirlo.', false);
               mostrarBotonGuardarExcel();
               return;
             }
@@ -3309,6 +3432,387 @@
           }
         }
       }
+
+
+      // =====================================================================
+      // DESCARGAR PDF CON FILTROS (sectores, operación, tipo, habitaciones...)
+      // Consulta Firestore al abrir la ventana, así siempre refleja lo que
+      // hay disponible en ese momento. Solo incluye propiedades NO archivadas.
+      // =====================================================================
+      let libreriaPDFPromise = null;
+      function precargarLibreriaPDF() {
+        if (!libreriaPDFPromise) {
+          libreriaPDFPromise = Promise.all([
+            import("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/+esm"),
+            import("https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/+esm")
+          ]).then(([mJs, mAt]) => ({
+            jsPDF: mJs.jsPDF || (mJs.default && mJs.default.jsPDF) || mJs.default,
+            autoTable: mAt.default || mAt.autoTable
+          })).catch(error => {
+            console.error("No se pudo cargar la librería de PDF:", error);
+            libreriaPDFPromise = null;
+            throw error;
+          });
+        }
+        return libreriaPDFPromise;
+      }
+
+      // ===== Construye el PDF (función pura: recibe jsPDF, autoTable, la lista ya filtrada y las opciones) =====
+      function construirPdfPropiedades(jsPDF, autoTable, lista, opc) {
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+        const ancho = doc.internal.pageSize.getWidth();
+        const alto = doc.internal.pageSize.getHeight();
+        const margen = 32;
+        const ambar = [217, 119, 6];
+        const oscuro = [17, 24, 39];
+
+        // Encabezado
+        doc.setFillColor(...oscuro);
+        doc.rect(0, 0, ancho, 70, 'F');
+        doc.setFillColor(...ambar);
+        doc.rect(0, 70, ancho, 4, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        doc.text(opc.titulo || 'Propiedades disponibles', margen, 34);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(209, 213, 219);
+        const fecha = new Date().toLocaleDateString('es-DO', { day: '2-digit', month: 'long', year: 'numeric' });
+        doc.text('Compra tu casa en RD  |  ' + fecha + '  |  ' + lista.length + (lista.length === 1 ? ' propiedad' : ' propiedades'), margen, 54);
+
+        let y = 92;
+        if (opc.resumenFiltros) {
+          doc.setTextColor(75, 85, 99);
+          doc.setFontSize(9);
+          const lineas = doc.splitTextToSize('Filtros: ' + opc.resumenFiltros, ancho - margen * 2);
+          doc.text(lineas, margen, y);
+          y += lineas.length * 11 + 4;
+        }
+
+        const agrupar = !!opc.agruparPorSector;
+        const incluirAgente = !!opc.incluirAgente;
+
+        const notasDe = (p) => {
+          const n = [];
+          if (p.amueblado) n.push('Amueblado');
+          if (p.extranjeros) n.push('Acepta extranjeros');
+          if (p.negociable) n.push('Negociable');
+          if (p.premium) n.push('Premium');
+          if (Number(p.unidadesDisponibles) > 1) n.push(p.unidadesDisponibles + ' unidades');
+          return n.join(' · ');
+        };
+        const precioDe = (p) => {
+          const partes = [];
+          if (p.precio) partes.push(p.precio);
+          if (p.precioAlquiler) partes.push('Alquiler: ' + p.precioAlquiler);
+          return partes.join('\n') || 'N/D';
+        };
+
+        const cabecera = ['#', 'Nombre'];
+        if (!agrupar) cabecera.push('Sector');
+        cabecera.push('Hab.', 'Baños', 'Parq.', 'Operación', 'Tipo', 'Metros', 'Precio', 'Notas');
+        if (incluirAgente) cabecera.push('Agente');
+
+        const filaDe = (p, n) => {
+          const f = [String(n), p.titulo || 'Sin título'];
+          if (!agrupar) f.push(opc.sectorDe(p));
+          f.push(
+            p.habitaciones ?? '-', p.banos ?? '-', p.parqueos ?? '-',
+            p.operacion || 'Venta', p.tipo || 'Casa', p.metros || '-',
+            precioDe(p), notasDe(p)
+          );
+          if (incluirAgente) f.push(p.agente || '-');
+          return f;
+        };
+
+        const cuerpo = [];
+        const nCols = cabecera.length;
+        let n = 0;
+        if (agrupar) {
+          const grupos = new Map();
+          lista.forEach(p => {
+            const s = opc.sectorDe(p);
+            if (!grupos.has(s)) grupos.set(s, []);
+            grupos.get(s).push(p);
+          });
+          grupos.forEach((props, sector) => {
+            cuerpo.push([{
+              content: sector + '  (' + props.length + ')',
+              colSpan: nCols,
+              styles: { fillColor: [254, 243, 199], textColor: [120, 53, 15], fontStyle: 'bold', fontSize: 10, halign: 'left' }
+            }]);
+            props.forEach(p => cuerpo.push(filaDe(p, ++n)));
+          });
+        } else {
+          lista.forEach(p => cuerpo.push(filaDe(p, ++n)));
+        }
+
+        const iPrecio = cabecera.indexOf('Precio');
+        const estilosCol = {
+          0: { cellWidth: 24, halign: 'center' },
+          [cabecera.indexOf('Hab.')]: { cellWidth: 34, halign: 'center' },
+          [cabecera.indexOf('Baños')]: { cellWidth: 38, halign: 'center' },
+          [cabecera.indexOf('Parq.')]: { cellWidth: 36, halign: 'center' },
+          [cabecera.indexOf('Metros')]: { cellWidth: 44, halign: 'center' },
+          1: { cellWidth: 150 },
+          [cabecera.indexOf('Operación')]: { cellWidth: 70 },
+          [iPrecio]: { cellWidth: 100, fontStyle: 'bold' }
+        };
+        if (incluirAgente) estilosCol[cabecera.indexOf('Agente')] = { cellWidth: 80 };
+
+        autoTable(doc, {
+          head: [cabecera],
+          body: cuerpo,
+          startY: y,
+          margin: { left: margen, right: margen, bottom: 36 },
+          theme: 'grid',
+          styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 4, lineColor: [229, 231, 235], lineWidth: 0.5, valign: 'middle', overflow: 'linebreak' },
+          headStyles: { fillColor: ambar, textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+          alternateRowStyles: { fillColor: [249, 250, 251] },
+          columnStyles: estilosCol,
+          showHead: 'everyPage'
+        });
+
+        // Pie de página con numeración
+        const total = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= total; i++) {
+          doc.setPage(i);
+          doc.setFontSize(8);
+          doc.setTextColor(107, 114, 128);
+          doc.text('Compra tu casa en RD', margen, alto - 16);
+          doc.text('Página ' + i + ' de ' + total, ancho - margen, alto - 16, { align: 'right' });
+        }
+        return doc;
+      }
+
+      // ----- Datos y filtros de la ventana de PDF -----
+      let pdfPropsDisponibles = [];
+      let pdfSectoresInfo = [];   // [{ nombre, cantidad }]
+      const pdfOperaciones = ['Venta', 'Alquiler'];
+
+      function pdfSectorDe(p) {
+        const partes = (p.ubicacion || '').split(',');
+        return (p.distrito || partes[0] || '').toString().trim() || 'Sin sector';
+      }
+      function pdfMaxNumero(p, campo) {
+        // En condominios la cifra vive dentro de cada apartamento: se toma el mayor.
+        let max = Number(p[campo]) || 0;
+        const niveles = p.condominio && p.condominio.niveles;
+        if (Array.isArray(niveles)) {
+          niveles.forEach(n => (n.apartamentos || []).forEach(a => {
+            const v = Number(a[campo === 'banos' ? 'banos' : 'habitaciones']) || 0;
+            if (v > max) max = v;
+          }));
+        }
+        return max;
+      }
+      function pdfEsc(t) {
+        return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function pdfMarcados(selector) {
+        return Array.from(document.querySelectorAll(selector + ':checked')).map(el => el.value);
+      }
+
+      function pdfFiltrarLista() {
+        const sectores = new Set(pdfMarcados('.pdf-chk-sector'));
+        const ops = pdfMarcados('.pdf-chk-operacion');
+        const tipos = new Set(pdfMarcados('.pdf-chk-tipo'));
+        const minHab = Number(document.getElementById('pdfMinHab').value) || 0;
+        const minBanos = Number(document.getElementById('pdfMinBanos').value) || 0;
+        const soloAmueblado = document.getElementById('pdfSoloAmueblado').checked;
+        const soloExtranjeros = document.getElementById('pdfSoloExtranjeros').checked;
+        const soloNegociable = document.getElementById('pdfSoloNegociable').checked;
+        const orden = document.getElementById('pdfOrden').value;
+
+        const lista = pdfPropsDisponibles.filter(p => {
+          if (!sectores.has(pdfSectorDe(p))) return false;
+          const op = (p.operacion || 'Venta');
+          if (!ops.some(o => op.includes(o))) return false;
+          if (!tipos.has(p.tipo || 'Casa')) return false;
+          if (minHab && pdfMaxNumero(p, 'habitaciones') < minHab) return false;
+          if (minBanos && pdfMaxNumero(p, 'banos') < minBanos) return false;
+          if (soloAmueblado && !p.amueblado) return false;
+          if (soloExtranjeros && !p.extranjeros) return false;
+          if (soloNegociable && !p.negociable) return false;
+          return true;
+        });
+
+        const cmpTxt = (a, b) => (a || '').toString().localeCompare((b || '').toString(), 'es', { sensitivity: 'base' });
+        lista.sort((a, b) => {
+          if (orden === 'nombre') return cmpTxt(a.titulo, b.titulo);
+          if (orden === 'habitaciones') return (pdfMaxNumero(a, 'habitaciones') - pdfMaxNumero(b, 'habitaciones')) || cmpTxt(a.titulo, b.titulo);
+          // Por defecto: Sector → Nombre → Habitaciones
+          return cmpTxt(pdfSectorDe(a), pdfSectorDe(b)) || cmpTxt(a.titulo, b.titulo) || (Number(a.habitaciones) || 0) - (Number(b.habitaciones) || 0);
+        });
+        return lista;
+      }
+
+      window.pdfActualizarConteo = function() {
+        const lista = pdfFiltrarLista();
+        const el = document.getElementById('pdfConteo');
+        const btn = document.getElementById('pdfBtnGenerar');
+        const nSec = pdfMarcados('.pdf-chk-sector').length;
+        el.textContent = lista.length + (lista.length === 1 ? ' propiedad seleccionada' : ' propiedades seleccionadas') +
+          ' · ' + nSec + (nSec === 1 ? ' sector' : ' sectores');
+        btn.disabled = lista.length === 0;
+        btn.style.opacity = lista.length === 0 ? '0.5' : '1';
+      };
+
+      window.pdfMarcarSectores = function(valor) {
+        // Solo afecta a los sectores visibles (los que coinciden con el buscador).
+        document.querySelectorAll('#pdfListaSectores .pdf-sector-item').forEach(item => {
+          if (item.style.display === 'none') return;
+          item.querySelector('input').checked = valor;
+        });
+        window.pdfActualizarConteo();
+      };
+
+      window.pdfBuscarSector = function() {
+        const q = document.getElementById('pdfBuscarSector').value.trim().toLowerCase();
+        document.querySelectorAll('#pdfListaSectores .pdf-sector-item').forEach(item => {
+          item.style.display = (!q || item.dataset.nombre.toLowerCase().includes(q)) ? '' : 'none';
+        });
+      };
+
+      window.pdfLimpiarFiltros = function() {
+        document.querySelectorAll('.pdf-chk-sector, .pdf-chk-operacion, .pdf-chk-tipo').forEach(c => { c.checked = true; });
+        document.getElementById('pdfMinHab').value = '0';
+        document.getElementById('pdfMinBanos').value = '0';
+        ['pdfSoloAmueblado', 'pdfSoloExtranjeros', 'pdfSoloNegociable'].forEach(id => { document.getElementById(id).checked = false; });
+        document.getElementById('pdfBuscarSector').value = '';
+        window.pdfBuscarSector();
+        window.pdfActualizarConteo();
+      };
+
+      window.cerrarModalPdf = function() {
+        const m = document.getElementById('modalPdf');
+        if (m) m.style.display = 'none';
+      };
+
+      window.abrirModalPdf = async function() {
+        const modal = document.getElementById('modalPdf');
+        const cuerpo = document.getElementById('pdfCuerpo');
+        const estado = document.getElementById('pdfEstadoCarga');
+        modal.style.display = 'flex';
+        cuerpo.style.display = 'none';
+        estado.style.display = 'block';
+        estado.style.color = '';
+        estado.textContent = '⏳ Cargando propiedades disponibles...';
+        document.getElementById('pdfAvisoErr').style.display = 'none';
+        document.getElementById('pdfFilaAgente').style.display = esModoAdmin ? 'flex' : 'none';
+        precargarLibreriaPDF().catch(() => {}); // se va cargando mientras eliges filtros
+
+        try {
+          const consulta = esModoAdmin
+            ? collection(db, "propiedades")
+            : query(collection(db, "propiedades"), where("creadoPorUid", "==", usuarioActualUid));
+          const snap = await getDocs(consulta);
+          pdfPropsDisponibles = [];
+          snap.forEach(d => {
+            const data = d.data();
+            if (data.archivada !== true) pdfPropsDisponibles.push({ id: d.id, ...data });
+          });
+
+          if (pdfPropsDisponibles.length === 0) {
+            estado.textContent = 'No hay propiedades disponibles para exportar.';
+            return;
+          }
+
+          // Sectores con su cantidad
+          const mapaSec = new Map();
+          pdfPropsDisponibles.forEach(p => {
+            const s = pdfSectorDe(p);
+            mapaSec.set(s, (mapaSec.get(s) || 0) + 1);
+          });
+          pdfSectoresInfo = Array.from(mapaSec, ([nombre, cantidad]) => ({ nombre, cantidad }))
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
+          document.getElementById('pdfListaSectores').innerHTML = pdfSectoresInfo.map(s => `
+            <label class="pdf-sector-item" data-nombre="${pdfEsc(s.nombre)}">
+              <input type="checkbox" class="pdf-chk-sector" value="${pdfEsc(s.nombre)}" checked onchange="pdfActualizarConteo()">
+              <span>${pdfEsc(s.nombre)}</span><em>${s.cantidad}</em>
+            </label>`).join('');
+
+          // Tipos de propiedad presentes
+          const tipos = Array.from(new Set(pdfPropsDisponibles.map(p => p.tipo || 'Casa'))).sort((a, b) => a.localeCompare(b, 'es'));
+          document.getElementById('pdfListaTipos').innerHTML = tipos.map(t => `
+            <label class="pdf-chip"><input type="checkbox" class="pdf-chk-tipo" value="${pdfEsc(t)}" checked onchange="pdfActualizarConteo()"><span>${pdfEsc(t)}</span></label>`).join('');
+
+          document.getElementById('pdfBuscarSector').value = '';
+          window.pdfLimpiarFiltros();
+          estado.style.display = 'none';
+          cuerpo.style.display = 'block';
+        } catch (error) {
+          console.error('Error cargando propiedades para PDF:', error);
+          estado.style.color = '#ef4444';
+          estado.textContent = 'No se pudieron cargar las propiedades: ' + (error && (error.message || error.name) || 'error desconocido');
+        }
+      };
+
+      window.generarPdfPropiedades = async function() {
+        const btn = document.getElementById('pdfBtnGenerar');
+        const textoOriginal = btn.innerHTML;
+        const err = document.getElementById('pdfAvisoErr');
+        err.style.display = 'none';
+        const lista = pdfFiltrarLista();
+        if (lista.length === 0) return;
+
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Generando PDF...';
+        try {
+          const { jsPDF, autoTable } = await precargarLibreriaPDF();
+
+          // Resumen de filtros que se imprime en el PDF
+          const partes = [];
+          const marcadosSec = pdfMarcados('.pdf-chk-sector');
+          if (marcadosSec.length < pdfSectoresInfo.length) partes.push('Sectores: ' + marcadosSec.join(', '));
+          const totalTipos = document.querySelectorAll('.pdf-chk-tipo').length;
+          const tiposSel = pdfMarcados('.pdf-chk-tipo');
+          if (tiposSel.length < totalTipos) partes.push('Tipo: ' + tiposSel.join(', '));
+          const opsSel = pdfMarcados('.pdf-chk-operacion');
+          if (opsSel.length < pdfOperaciones.length) partes.push('Operación: ' + opsSel.join(', '));
+          const minHab = Number(document.getElementById('pdfMinHab').value) || 0;
+          const minBanos = Number(document.getElementById('pdfMinBanos').value) || 0;
+          if (minHab) partes.push(minHab + '+ habitaciones');
+          if (minBanos) partes.push(minBanos + '+ baños');
+          if (document.getElementById('pdfSoloAmueblado').checked) partes.push('Amuebladas');
+          if (document.getElementById('pdfSoloExtranjeros').checked) partes.push('Aptas para extranjeros');
+          if (document.getElementById('pdfSoloNegociable').checked) partes.push('Negociables');
+
+          const doc = construirPdfPropiedades(jsPDF, autoTable, lista, {
+            titulo: (document.getElementById('pdfTitulo').value || '').trim() || 'Propiedades disponibles',
+            resumenFiltros: partes.join('  ·  '),
+            agruparPorSector: document.getElementById('pdfAgrupar').checked,
+            incluirAgente: esModoAdmin && document.getElementById('pdfIncluirAgente').checked,
+            sectorDe: pdfSectorDe
+          });
+
+          const nombreArchivo = `propiedades-disponibles-${new Date().toISOString().slice(0, 10)}.pdf`;
+          const bytes = doc.output('arraybuffer');
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const archivo = new File([blob], nombreArchivo, { type: 'application/pdf' });
+          const dataURI = await new Promise((resolve, reject) => {
+            const lector = new FileReader();
+            lector.onload = () => resolve(lector.result);
+            lector.onerror = reject;
+            lector.readAsDataURL(blob);
+          });
+
+          // Se reutiliza la misma entrega que el Excel (compartir en móvil / descarga / puente de la app).
+          archivoExcelPendiente = { nombre: nombreArchivo, base64: (dataURI.split(',')[1] || ''), dataURI, archivo };
+          window.cerrarModalPdf();
+          entregarArchivoExcel(false);
+        } catch (error) {
+          console.error('Error al generar el PDF:', error);
+          err.style.display = 'block';
+          err.textContent = 'No se pudo generar el PDF: ' + (error && (error.message || error.name) || 'error desconocido') + '. Revisa tu conexión e intenta de nuevo.';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = textoOriginal;
+          window.pdfActualizarConteo();
+        }
+      };
+
 
       window.alternarVistaArchivadas = async function() {
         mostrandoArchivadas = !mostrandoArchivadas;
