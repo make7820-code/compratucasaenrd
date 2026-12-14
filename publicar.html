@@ -3612,9 +3612,23 @@
       let pdfSectoresInfo = [];   // [{ nombre, cantidad }]
       const pdfOperaciones = ['Venta', 'Alquiler'];
 
+      // Sector de una propiedad para el PDF:
+      //  1) el distrito/sector elegido (ej. "Los Mina"),
+      //  2) si el municipio no tiene sectores (ej. "Boca Chica"), el propio municipio,
+      //  3) en publicaciones antiguas, se saca de la ubicación guardada ("sector, municipio, provincia - detalle").
       function pdfSectorDe(p) {
-        const partes = (p.ubicacion || '').split(',');
-        return (p.distrito || partes[0] || '').toString().trim() || 'Sin sector';
+        const limpiar = (v) => (v == null ? '' : String(v)).trim();
+        const distrito = limpiar(p.distrito);
+        if (distrito) return distrito;
+
+        const municipio = limpiar(p.municipio);
+        if (municipio) return municipio;
+
+        const partes = limpiar(p.ubicacion).split(' - ')[0].split(',').map(limpiar).filter(Boolean);
+        // partes = [sector, municipio, provincia] o [municipio, provincia] si no había sector
+        if (partes.length >= 3) return partes[0];
+        if (partes.length === 2) return partes[0];
+        return partes[0] || limpiar(p.provincia) || 'Sin sector';
       }
       function pdfMaxNumero(p, campo) {
         // En condominios la cifra vive dentro de cada apartamento: se toma el mayor.
@@ -3690,9 +3704,9 @@
       };
 
       window.pdfBuscarSector = function() {
-        const q = document.getElementById('pdfBuscarSector').value.trim().toLowerCase();
+        const q = normalizarBusqueda(document.getElementById('pdfBuscarSector').value);
         document.querySelectorAll('#pdfListaSectores .pdf-sector-item').forEach(item => {
-          item.style.display = (!q || item.dataset.nombre.toLowerCase().includes(q)) ? '' : 'none';
+          item.style.display = (!q || normalizarBusqueda(item.dataset.nombre).includes(q)) ? '' : 'none';
         });
       };
 
@@ -4750,7 +4764,51 @@
       let listaFiltradaGestionActual = [];
       let esArchivadaGestionActual = false;
 
-      async function renderizarPublicaciones(filtro = '', mantenerPagina = false) {
+      // ===== Buscador =====
+      // Quita tildes y mayúsculas: "Ríos", "rios" y "RIOS" se tratan igual.
+      function normalizarBusqueda(texto) {
+        return String(texto == null ? '' : texto)
+          .normalize('NFD').replace(/[̀-ͯ]/g, '')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      // Junta en un solo texto todo lo que tiene sentido buscar de una propiedad.
+      function textoBuscablePropiedad(p) {
+        const etiquetas = [];
+        if (p.amueblado) etiquetas.push('amueblado', 'amueblada');
+        if (p.extranjeros) etiquetas.push('extranjeros', 'extranjero');
+        if (p.negociable) etiquetas.push('negociable');
+        if (p.premium) etiquetas.push('premium');
+        if (Number(p.unidadesDisponibles) > 1) etiquetas.push('unidades');
+        const partes = [
+          p.titulo, p.tipo, p.distribucion, p.operacion,
+          p.ubicacion, p.provincia, p.municipio, p.distrito,
+          p.agente, p.dueno, p.descripcion,
+          p.precio, p.precioAlquiler, p.deposito, p.nivel, p.metros,
+          p.habitaciones != null ? `${p.habitaciones} hab habitaciones` : '',
+          p.banos != null ? `${p.banos} banos` : '',
+          p.parqueos != null ? `${p.parqueos} parqueos` : '',
+          Array.isArray(p.extras) ? p.extras.join(' ') : '',
+          etiquetas.join(' ')
+        ];
+        return normalizarBusqueda(partes.filter(x => x != null && x !== '').join(' | '));
+      }
+
+      // Todas las palabras escritas deben aparecer (en cualquier orden y en cualquier campo).
+      function coincideBusqueda(p, terminos) {
+        if (!terminos.length) return true;
+        if (p._textoBusqueda === undefined) {
+          Object.defineProperty(p, '_textoBusqueda', { value: textoBuscablePropiedad(p), enumerable: false, writable: true });
+        }
+        return terminos.every(t => p._textoBusqueda.includes(t));
+      }
+
+      // Lista completa descargada de Firestore (sin filtrar), para buscar sin volver a consultar.
+      let cacheListaFirestore = null;
+
+      async function renderizarPublicaciones(filtro = '', mantenerPagina = false, usarCache = false) {
         const contenedor = document.getElementById('listaPublicacionesGuardadas');
         if(!contenedor) return;
 
@@ -4759,33 +4817,35 @@
         }
 
         try {
-          contenedor.innerHTML = `<p style="color: var(--text-muted); text-align: center; grid-column: 1 / -1; padding: 40px;">Cargando propiedades desde Firebase...</p>`;
-          // Los administradores/superadmin ven TODAS las publicaciones (moderación),
-          // incluyendo archivadas, sin importar qué agente las haya creado.
-          // Un agente normal solo ve las que él mismo publicó (creadoPorUid).
-          const consultaPropiedades = esModoAdmin
-            ? collection(db, "propiedades")
-            : query(collection(db, "propiedades"), where("creadoPorUid", "==", usuarioActualUid));
-          const querySnapshot = await getDocs(consultaPropiedades);
-          let listaPropiedades = [];
+          let todasLasPropiedades;
+          if (usarCache && cacheListaFirestore) {
+            todasLasPropiedades = cacheListaFirestore;
+          } else {
+            contenedor.innerHTML = `<p style="color: var(--text-muted); text-align: center; grid-column: 1 / -1; padding: 40px;">Cargando propiedades desde Firebase...</p>`;
+            // Los administradores/superadmin ven TODAS las publicaciones (moderación),
+            // incluyendo archivadas, sin importar qué agente las haya creado.
+            // Un agente normal solo ve las que él mismo publicó (creadoPorUid).
+            const consultaPropiedades = esModoAdmin
+              ? collection(db, "propiedades")
+              : query(collection(db, "propiedades"), where("creadoPorUid", "==", usuarioActualUid));
+            const querySnapshot = await getDocs(consultaPropiedades);
+            todasLasPropiedades = [];
 
-          querySnapshot.forEach((docSnap) => {
-            listaPropiedades.push({ id: docSnap.id, ...docSnap.data() });
-          });
+            querySnapshot.forEach((docSnap) => {
+              todasLasPropiedades.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            cacheListaFirestore = todasLasPropiedades;
+          }
 
           // El archivado ahora vive en Firestore (campo "archivada"), no en localStorage,
           // así admin/superadmin pueden ver y restaurar archivadas de cualquier agente.
-          listaPropiedades = listaPropiedades.filter(p => mostrandoArchivadas ? p.archivada === true : p.archivada !== true);
+          let listaPropiedades = todasLasPropiedades.filter(p => mostrandoArchivadas ? p.archivada === true : p.archivada !== true);
 
           listaPropiedades.sort((a, b) => new Date(b.fechaCreacion || 0) - new Date(a.fechaCreacion || 0));
 
           if (filtro.trim() !== '') {
-            const queryText = filtro.toLowerCase();
-            listaPropiedades = listaPropiedades.filter(p => 
-              (p.titulo || '').toLowerCase().includes(queryText) || 
-              (p.ubicacion || '').toLowerCase().includes(queryText) || 
-              (p.agente || '').toLowerCase().includes(queryText)
-            );
+            const terminos = normalizarBusqueda(filtro).split(' ').filter(Boolean);
+            listaPropiedades = listaPropiedades.filter(p => coincideBusqueda(p, terminos));
           }
 
           esArchivadaGestionActual = mostrandoArchivadas;
@@ -5184,11 +5244,16 @@
         track.style.transform = `translateX(-${carruselIndices[id] * 100}%)`;
       }
 
+      // Espera 250 ms después de la última tecla antes de buscar, y filtra sobre la
+      // lista que ya se descargó (sin volver a consultar Firestore en cada letra).
+      let temporizadorBusqueda = null;
       window.filtrarPropiedades = function() {
         const queryInput = document.getElementById('inputFiltroBusqueda');
-        if(queryInput) {
-          renderizarPublicaciones(queryInput.value);
-        }
+        if (!queryInput) return;
+        clearTimeout(temporizadorBusqueda);
+        temporizadorBusqueda = setTimeout(() => {
+          renderizarPublicaciones(queryInput.value, false, true);
+        }, 250);
       }
 
       // Devuelve el texto de búsqueda actual, para no perderlo al recargar
