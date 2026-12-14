@@ -3445,10 +3445,31 @@
           libreriaPDFPromise = Promise.all([
             import("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/+esm"),
             import("https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/+esm")
-          ]).then(([mJs, mAt]) => ({
-            jsPDF: mJs.jsPDF || (mJs.default && mJs.default.jsPDF) || mJs.default,
-            autoTable: mAt.default || mAt.autoTable
-          })).catch(error => {
+          ]).then(([mJs, mAt]) => {
+            const jsPDF = mJs.jsPDF || (mJs.default && mJs.default.jsPDF) || mJs.default;
+
+            // Busca la función autoTable en todas las formas posibles del módulo
+            let autoTable = [
+              mAt.default,
+              mAt.autoTable,
+              mAt.default && mAt.default.default,
+              mAt.default && mAt.default.autoTable
+            ].find(f => typeof f === 'function');
+
+            // Plan B: enchufar el plugin directamente a jsPDF
+            if (!autoTable) {
+              const aplicar = mAt.applyPlugin || (mAt.default && mAt.default.applyPlugin);
+              if (typeof aplicar === 'function') {
+                aplicar(jsPDF);
+                autoTable = (doc, opciones) => doc.autoTable(opciones);
+              }
+            }
+
+            if (typeof autoTable !== 'function') {
+              throw new Error('No se pudo cargar el complemento de tablas del PDF');
+            }
+            return { jsPDF, autoTable };
+          }).catch(error => {
             console.error("No se pudo cargar la librería de PDF:", error);
             libreriaPDFPromise = null;
             throw error;
