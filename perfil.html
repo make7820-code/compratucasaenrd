@@ -3,239 +3,767 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compra tu casa en RD | Venta, Alquiler e Hipoteca</title>
-    <link rel="icon" type="image/x-icon" href="assets/icono.ico?v=2">
+    <title>Mi Perfil | Compra tu casa en RD</title>
+     <link rel="icon" type="image/x-icon" href="assets/icono.ico?v=2">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Hoja de Estilos -->
+    <!-- Hoja de Estilos Principal -->
     <link rel="stylesheet" href="styles.css">
+    
+    <!-- SDKs de Firebase Compat -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-storage-compat.js"></script>
+
+    <!-- Estilos específicos adicionales para la página de perfil -->
     <style>
-      #authContainer {
+      .profile-page-hero {
+        padding: 140px 20px 40px 20px;
+        max-width: 1250px;
+        margin: 0 auto;
+      }
+      .profile-page-title {
+        font-family: var(--font-display);
+        font-size: 42px;
+        font-weight: 800;
+        margin-bottom: 10px;
+        color: #fff;
+      }
+      body.light-mode .profile-page-title {
+        color: #111827;
+      }
+      .profile-page-subtitle {
+        font-size: 16px;
+        color: #9ca3af;
+        margin-bottom: 30px;
+      }
+      .profile-actions-bar {
         display: flex;
-        align-items: center;
         gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 50px;
+        align-items: center;
       }
-
-      /* Estilos para la campanita de notificaciones (igual que en comunidad.html) */
-      @keyframes ringBell {
-        0% { transform: rotate(0deg); }
-        20% { transform: rotate(15deg); }
-        40% { transform: rotate(-15deg); }
-        60% { transform: rotate(10deg); }
-        80% { transform: rotate(-10deg); }
-        100% { transform: rotate(0deg); }
-      }
-
-      .bell-ringing {
-        animation: ringBell 1s infinite ease-in-out;
-        display: inline-block;
-      }
-
-      .notification-dropdown {
-        display: none;
-        position: absolute;
-        right: 0;
-        top: 50px;
-        background: #18181b;
-        border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 12px;
-        width: 300px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-        z-index: 1000;
-        overflow: hidden;
-      }
-
-      .notification-item {
-        padding: 12px 16px;
-        border-bottom: 1px solid rgba(255,255,255,0.06);
+      .profile-action-btn-danger {
+        background: #ef4444;
+        color: #ffffff;
+        border: 1px solid #dc2626;
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-weight: 600;
         cursor: pointer;
-        transition: background 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+      }
+      .profile-action-btn-danger:hover {
+        background: #dc2626;
+        color: #fff;
+      }
+      .profile-action-btn-primary {
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+      }
+      .profile-action-btn-primary:hover {
+        background: #1d4ed8;
+      }
+      .profile-action-btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+      }
+      body.light-mode .profile-action-btn-secondary {
+        background: rgba(0, 0, 0, 0.05);
+        color: #111827;
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+      .profile-action-btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      body.light-mode .profile-action-btn-secondary:hover {
+        background: rgba(0, 0, 0, 0.1);
+      }
+
+      .profile-action-btn-publish {
+        background: #f59e0b;
+        color: #111827;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      }
+      .profile-action-btn-publish:hover {
+        background: #d97706;
+        color: #fff;
+        transform: translateY(-1px);
+      }
+
+      /* Estilo para el botón de Atrás en Color Verde */
+      .profile-action-btn-back {
+        background: #22c55e;
+        color: #ffffff;
+        border: 1px solid #16a34a;
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+      }
+      .profile-action-btn-back:hover {
+        background: #16a34a;
+        color: #fff;
+      }
+
+      .profile-grid-container {
+        max-width: 1250px;
+        margin: 0 auto 100px auto;
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 30px;
+        padding: 0 20px;
+      }
+      @media(max-width: 900px) {
+        .profile-grid-container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .profile-card-left {
+        background: #080808;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 40px 30px;
         display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        height: fit-content;
+      }
+      body.light-mode .profile-card-left {
+        background: #ffffff;
+        border-color: rgba(0,0,0,0.08);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+      }
+
+      .profile-avatar-container {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        margin-bottom: 20px;
+      }
+      .profile-avatar-img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #ef4444;
+        padding: 3px;
+        background: #141414;
+      }
+      .profile-status-dot {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        width: 16px;
+        height: 16px;
+        background: #22c55e;
+        border: 3px solid #080808;
+        border-radius: 50%;
+      }
+      body.light-mode .profile-status-dot {
+        border-color: #ffffff;
+      }
+
+      .profile-username {
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 6px;
+      }
+      body.light-mode .profile-username {
+        color: #111827;
+      }
+      .profile-email-txt {
+        font-size: 15px;
+        color: #60a5fa;
+        margin-bottom: 24px;
+      }
+      .profile-role-badge {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 8px 20px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: #fff;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+      }
+      body.light-mode .profile-role-badge {
+        background: rgba(0, 0, 0, 0.04);
+        border-color: rgba(0, 0, 0, 0.1);
+        color: #111827;
+      }
+
+      /* Contenedor para elegir tipo de agente y botón (Solo clientes) */
+      .ser-agente-container {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 15px;
+        margin-bottom: 25px;
+        display: flex;
+        flex-direction: column;
         gap: 10px;
         align-items: center;
       }
-
-      .notification-item:hover {
-        background: rgba(255,255,255,0.05);
+      body.light-mode .ser-agente-container {
+        background: rgba(0, 0, 0, 0.02);
+        border-color: rgba(0, 0, 0, 0.08);
       }
-
-      /* Imagen de fondo Hero con Plaza de la Bandera */
-      .hero {
-        position: relative;
-        min-height: 100vh;
-        display: flex;
+      .ser-agente-select {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+      }
+      body.light-mode .ser-agente-select {
+        background: rgba(0, 0, 0, 0.05);
+        border-color: rgba(0, 0, 0, 0.12);
+        color: #111827;
+      }
+      .ser-agente-select option {
+        background: #121212;
+        color: #fff;
+      }
+      body.light-mode .ser-agente-select option {
+        background: #ffffff;
+        color: #111827;
+      }
+      .btn-ser-agente {
+        width: 100%;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #fff;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        text-align: center;
-        overflow: hidden;
-        padding-top: 88px;
-        background: url('assets/hero-plaza-bandera.jpg') no-repeat center center/cover !important;
+        gap: 6px;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        text-decoration: none;
+      }
+      .btn-ser-agente:hover {
+        background: linear-gradient(135deg, #1d4ed8, #1e40af);
+        transform: translateY(-1px);
       }
 
-      .hero::before {
+      .profile-meta-box {
+        width: 100%;
+        border-top: 1px solid rgba(255,255,255,0.08);
+        padding-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        text-align: left;
+      }
+      body.light-mode .profile-meta-box {
+        border-top-color: rgba(0,0,0,0.08);
+      }
+      .profile-meta-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+      }
+      .profile-meta-label {
+        color: #9ca3af;
+      }
+      .profile-meta-val {
+        color: #fff;
+        font-weight: 600;
+      }
+      body.light-mode .profile-meta-val {
+        color: #111827;
+      }
+      .status-active-text {
+        color: #22c55e !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .status-active-text::before {
         content: '';
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.55); /* Capa oscura para resaltar el texto */
-        z-index: 1;
+        width: 8px;
+        height: 8px;
+        background: #22c55e;
+        border-radius: 50%;
+        display: inline-block;
       }
 
-      .hero-content {
-        position: relative;
-        z-index: 2;
-        max-width: 900px;
-        padding: 0 24px;
+      .profile-content-right {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
       }
-    </style>
-</head>
-<body>
-<script>try{localStorage.setItem('modoSitio','casas');}catch(e){}</script>
+
+      .profile-section-card {
+        background: #080808;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 35px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      }
+      body.light-mode .profile-section-card {
+        background: #ffffff;
+        border-color: rgba(0,0,0,0.08);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+      }
 
 
-    <!-- ================= TRADUCTOR DE PÁGINA (Google Translate oculto) ================= -->
-    <div id="google_translate_element" style="display:none;"></div>
-    <style>
-      /* Oculta la barra superior por defecto de Google Translate */
-      .goog-te-banner-frame.skiptranslate { display: none !important; }
-      body { top: 0px !important; }
-      .goog-tooltip, .goog-tooltip:hover { display: none !important; }
-      .goog-text-highlight { background: none !important; box-shadow: none !important; }
+      /* ===== Marca de agua del agente ===== */
+      .wm-box { display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
+      .wm-preview {
+        width: 220px; height: 130px; border-radius: 16px; overflow: hidden; position: relative;
+        border: 1px dashed rgba(255,255,255,0.18);
+        background-color:#1f2937;
+        background-image: linear-gradient(45deg,#2b3545 25%,transparent 25%),linear-gradient(-45deg,#2b3545 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2b3545 75%),linear-gradient(-45deg,transparent 75%,#2b3545 75%);
+        background-size: 20px 20px; background-position: 0 0,0 10px,10px -10px,-10px 0;
+        display:flex; align-items:center; justify-content:center; color:#9ca3af; font-size:13px; text-align:center; padding:8px;
+      }
+      .wm-preview img { max-width:100%; max-height:100%; object-fit:contain; display:none; }
+      .wm-info { flex:1; min-width:220px; }
+      .wm-info p { font-size:13px; color:#9ca3af; line-height:1.5; margin-bottom:12px; }
+      .wm-actions { display:flex; gap:10px; flex-wrap:wrap; }
+      .wm-btn { border:none; border-radius:12px; padding:10px 18px; font-weight:700; font-size:14px; cursor:pointer; background:#ef4444; color:#fff; }
+      .wm-btn.sec { background:rgba(255,255,255,0.08); color:#e5e7eb; }
+      .wm-btn:disabled { opacity:.6; cursor:wait; }
+      .wm-msg { margin-top:10px; font-size:13px; min-height:18px; }
+      body.light-mode .wm-info p { color:#6b7280; }
+      body.light-mode .wm-btn.sec { background:rgba(0,0,0,0.06); color:#374151; }
+      body.light-mode .wm-preview { border-color:rgba(0,0,0,0.18); background-color:#e5e7eb; background-image: linear-gradient(45deg,#d1d5db 25%,transparent 25%),linear-gradient(-45deg,#d1d5db 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d1d5db 75%),linear-gradient(-45deg,transparent 75%,#d1d5db 75%); }
 
-      /* Selector de idioma con banderitas */
-      .lang-switcher {
+      .profile-section-title {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      body.light-mode .profile-section-title {
+        color: #111827;
+      }
+
+      .info-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      @media(max-width: 600px) {
+        .info-grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .info-field-box {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        padding: 16px 20px;
+      }
+      body.light-mode .info-field-box {
+        background: rgba(0, 0, 0, 0.02);
+        border-color: rgba(0, 0, 0, 0.06);
+      }
+
+      .info-field-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        color: #9ca3af;
+        text-transform: uppercase;
+        margin-bottom: 6px;
         display: flex;
         align-items: center;
         gap: 6px;
       }
-      .lang-flag {
-        width: 26px;
-        height: 26px;
-        line-height: 1;
-        cursor: pointer;
-        background: none;
-        border: none;
-        padding: 0;
-        border-radius: 50%;
-        opacity: 0.55;
-        overflow: hidden;
-        transition: opacity 0.2s, box-shadow 0.2s, transform 0.15s;
+
+      .info-field-value {
+        font-size: 15px;
+        color: #fff;
+        font-weight: 500;
       }
-      .lang-flag img {
+      body.light-mode .info-field-value {
+        color: #111827;
+      }
+      .text-muted {
+        color: #6b7280;
+        font-style: italic;
+      }
+
+      .full-width-field {
+        grid-column: 1 / -1;
+      }
+
+      .pref-toggle-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+      }
+      body.light-mode .pref-toggle-row {
+        border-bottom-color: rgba(0,0,0,0.05);
+      }
+      .pref-toggle-row:last-child {
+        border-bottom: none;
+      }
+      .toggle-switch-on {
+        color: #22c55e;
+        font-weight: 600;
+      }
+      .toggle-switch-off {
+        color: #ef4444;
+        font-weight: 600;
+      }
+
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        backdrop-filter: blur(5px);
+      }
+      .modal-container {
+        background: #121212;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 24px;
         width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 50%;
+        max-width: 650px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 35px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+        color: #fff;
+      }
+      body.light-mode .modal-container {
+        background: #ffffff;
+        border-color: rgba(0,0,0,0.12);
+        color: #111827;
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        padding-bottom: 15px;
+      }
+      body.light-mode .modal-header {
+        border-bottom-color: rgba(0,0,0,0.08);
+      }
+      .modal-title {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .modal-close-btn {
+        background: transparent;
+        border: none;
+        color: #9ca3af;
+        font-size: 24px;
+        cursor: pointer;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      .form-group label {
         display: block;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #9ca3af;
+        margin-bottom: 8px;
       }
-      .lang-flag:hover {
-        opacity: 0.9;
-        transform: translateY(-1px);
+      .form-control {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 12px 16px;
+        color: #fff;
+        font-size: 15px;
+        outline: none;
+        transition: border-color 0.2s;
       }
-      .lang-flag.active {
-        opacity: 1;
-        box-shadow: 0 0 0 2px #ef4444;
+      body.light-mode .form-control {
+        background: rgba(0, 0, 0, 0.03);
+        border-color: rgba(0, 0, 0, 0.1);
+        color: #111827;
+      }
+      .form-control:focus {
+        border-color: #2563eb;
       }
 
-      /* En teléfono el selector de idioma se ve mal (se amontona junto al
-         botón de menú), así que se quita del todo en móvil y solo se
-         muestra en pantallas de escritorio/tablet. */
-      @media (max-width: 768px) {
-        .lang-switcher {
-          display: none !important;
+      /* ===== VENTANA EMERGENTE EN MÓVIL: A PANTALLA COMPLETA Y MÁS CÓMODA ===== */
+      @media(max-width: 768px) {
+        .modal-overlay {
+          padding: 0;
+          align-items: stretch;
+          justify-content: stretch;
+        }
+        .modal-container {
+          max-width: 100%;
+          width: 100%;
+          /* Se usa % en vez de dvh: el overlay padre ya cubre toda la pantalla
+             con position:fixed + width/height:100%, y % es compatible con
+             cualquier WebView (a diferencia de dvh, que algunas apps/WebView
+             no reconocen y terminan dejando la caja del modal sin altura). */
+          height: 100%;
+          max-height: 100%;
+          border-radius: 0;
+          padding: 20px 16px 24px;
+          display: flex;
+          flex-direction: column;
+          box-sizing: border-box;
+        }
+        .modal-header {
+          flex-shrink: 0;
+        }
+        .modal-title {
+          font-size: 18px;
+        }
+        .modal-close-btn {
+          font-size: 32px;
+          padding: 4px 8px;
+        }
+        #formEditarPerfil {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .form-control {
+          font-size: 16px;
         }
       }
+
+      /* Interruptor de notificaciones push */
+      .switch-push {
+        width: 46px;
+        height: 26px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: #3f3f46;
+        position: relative;
+        cursor: pointer;
+        padding: 0;
+        flex-shrink: 0;
+        transition: background 0.2s;
+      }
+      .switch-push::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fff;
+        transition: left 0.2s;
+      }
+      .switch-push.on { background: #22c55e; border-color: #22c55e; }
+      .switch-push.on::after { left: 22px; }
+      .switch-push:disabled { opacity: 0.6; cursor: wait; }
+      body.light-mode .switch-push:not(.on) { background: #d4d4d8; border-color: rgba(0,0,0,0.12); }
+      .push-msg { font-size: 12px; color: #9ca3af; margin-top: 6px; line-height: 1.4; }
+
+      /* ===== Notificaciones por zona ===== */
+      .nz-modos { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+      .nz-modo { flex:1; min-width:150px; padding:12px 14px; border-radius:12px; cursor:pointer; text-align:left;
+        background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); color:inherit; font:inherit; }
+      .nz-modo b { display:block; font-size:14px; margin-bottom:2px; }
+      .nz-modo span { font-size:12px; color:#9ca3af; }
+      .nz-modo.activo { border-color:#ef4444; background:rgba(239,68,68,0.1); }
+      .nz-selects { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+      .nz-selects select { width:100%; padding:10px; border-radius:10px; font:inherit; font-size:13px;
+        background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); color:inherit; }
+      .nz-selects select option { color:#111; }
+      .nz-selects select:disabled { opacity:0.5; }
+      .nz-btn { padding:10px 16px; border-radius:10px; border:none; cursor:pointer; font:inherit; font-weight:700; font-size:13px; }
+      .nz-btn.add { background:#ef4444; color:#fff; }
+      .nz-btn.add:disabled { opacity:0.5; cursor:not-allowed; }
+      .nz-chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; min-height:34px; }
+      .nz-chip { display:inline-flex; align-items:center; gap:8px; padding:7px 8px 7px 12px; border-radius:999px; font-size:13px;
+        background:rgba(59,130,246,0.14); border:1px solid rgba(59,130,246,0.4); }
+      .nz-chip button { background:none; border:none; color:inherit; cursor:pointer; font-size:15px; line-height:1; padding:0 4px; opacity:0.8; }
+      .nz-vacio { font-size:13px; color:#9ca3af; padding:6px 0; }
+      .nz-msg { font-size:12px; margin-top:8px; min-height:16px; }
+      .nz-guardar { margin-top:10px; background:#22c55e; color:#fff; }
+      body.light-mode .nz-modo { background:#fafafa; border-color:rgba(0,0,0,0.12); }
+      body.light-mode .nz-modo.activo { background:rgba(239,68,68,0.08); }
+      body.light-mode .nz-selects select { background:#fff; border-color:rgba(0,0,0,0.15); }
+      body.light-mode .nz-chip { background:rgba(59,130,246,0.1); }
+      @media (max-width:640px) { .nz-selects { grid-template-columns:1fr; } }
     </style>
+    <!-- ============ MODO DEL SITIO: casas o carros ============
+         Se decide así: 1) ?modo=carros|casas en la URL, 2) lo que guardó la última
+         página visitada (index.html = casas, inicio-vehiculos.html = carros),
+         3) la página de la que vienes (referrer). Por defecto: casas. -->
     <script>
-      function googleTranslateElementInit() {
-        new google.translate.TranslateElement(
-          { pageLanguage: 'es', includedLanguages: 'en,es,ht', autoDisplay: false },
-          'google_translate_element'
-        );
-        const idiomaGuardado = localStorage.getItem('idiomaSitio');
-        if (idiomaGuardado && idiomaGuardado !== 'es') {
-          cambiarIdiomaPagina(idiomaGuardado, false);
-        } else {
-          marcarBanderaActiva('es');
+      var MODO_SITIO = (function () {
+        var m = '';
+        try { m = new URLSearchParams(location.search).get('modo') || ''; } catch (e) {}
+        if (m !== 'carros' && m !== 'casas') {
+          try { m = localStorage.getItem('modoSitio') || ''; } catch (e) {}
         }
-      }
-
-      function cambiarIdiomaPagina(lang, guardar = true) {
-        if (guardar) localStorage.setItem('idiomaSitio', lang);
-        let intentos = 0;
-        const intervalo = setInterval(() => {
-          const combo = document.querySelector('.goog-te-combo');
-          intentos++;
-          if (combo) {
-            combo.value = lang;
-            combo.dispatchEvent(new Event('change', { bubbles: true }));
-            clearInterval(intervalo);
-            marcarBanderaActiva(lang);
-          } else if (intentos > 15) {
-            clearInterval(intervalo);
-            /* Respaldo para Safari/iOS: cuando el widget de Google Translate
-               no carga el combo (bloqueado por ITP u otras restricciones),
-               se usa la cookie googtrans + recarga, que es el método que
-               sí funciona de forma consistente en iPhone. */
-            aplicarTraduccionPorCookie(lang);
-          }
-        }, 200);
-      }
-
-      function aplicarTraduccionPorCookie(lang) {
-        const host = location.hostname;
-        if (lang === 'es') {
-          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + host + ';';
-        } else {
-          document.cookie = 'googtrans=/es/' + lang + '; path=/;';
-          document.cookie = 'googtrans=/es/' + lang + '; path=/; domain=' + host + ';';
+        if (m !== 'carros' && m !== 'casas') {
+          var ref = (document.referrer || '').toLowerCase();
+          m = /vehiculo|carro|inicio-vehiculos|publicar-vehiculo/.test(ref) ? 'carros' : 'casas';
         }
-        location.reload();
-      }
+        try { localStorage.setItem('modoSitio', m); } catch (e) {}
+        return m;
+      })();
 
-      function marcarBanderaActiva(lang) {
-        document.querySelectorAll('.lang-flag').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
-        });
+      /* >>> Cambia aquí los nombres de las páginas de CARROS si se llaman distinto <<< */
+      var RUTAS_SITIO = {
+        casas: {
+          logo: 'assets/mi-logo.png', inicio: 'index.html',
+          publicar: 'publicar.html', publicarTexto: 'Publicar Propiedad', publicarIcono: '🏠',
+          mensajesAgente: 'mensajes/mensajesempresa.html',
+          gestion: 'gestiondeagente.html',
+          contabilidad: 'contabilidad.html'
+        },
+        carros: {
+          logo: 'assets/mi-carro.png', inicio: 'inicio-vehiculos.html',
+          publicar: 'publicar-vehiculo.html', publicarTexto: 'Publicar Vehículo', publicarIcono: '🚗',
+          mensajesAgente: 'mensajes/mensajesempresa.html',
+          gestion: 'gestiondeagente-vehiculos.html',
+          contabilidad: 'contabilidad-vehiculos.html'
+        }
+      };
+
+      var NAV_CARROS =
+        '<a href="inicio-vehiculos.html" class="@C"><span class="nav-emoji">🏠</span> Inicio</a>' +
+        '<a href="vehiculos.html" class="@C"><span class="nav-emoji">🚗</span> Vehículos</a>' +
+        '<a href="inicio-vehiculos.html#servicios" class="@C"><span class="nav-emoji">🔧</span> Servicios</a>' +
+        '<a href="comunidad.html" class="@C"><span class="nav-emoji">👥</span> Comunidad</a>' +
+        '<a href="blog.html" class="@C"><span class="nav-emoji">📰</span> Blog</a>' +
+        '<a href="nosotros.html" class="@C"><span class="nav-emoji">ℹ️</span> Nosotros</a>' +
+        '<a href="publicar-vehiculo.html" class="@C"><span class="nav-emoji">🤝</span> Vender</a>';
+
+      function aplicarModoSitio() {
+        if (MODO_SITIO !== 'carros') return;
+        var R = RUTAS_SITIO.carros;
+        var $ = function (id) { return document.getElementById(id); };
+        document.title = 'Mi Perfil | Compra tu vehículo en RD';
+
+        // Logo e inicio
+        if ($('brandLogo')) { $('brandLogo').src = R.logo; $('brandLogo').alt = 'Compra tu vehículo en RD'; }
+        if ($('brandLink')) $('brandLink').href = R.inicio;
+
+        // Menús (escritorio y móvil)
+        if ($('mainNav')) $('mainNav').innerHTML = NAV_CARROS.replace(/@C/g, 'nav-link');
+        if ($('mobileNav')) $('mobileNav').innerHTML = NAV_CARROS.replace(/@C/g, 'mobile-nav-link');
+
+        // Botones del perfil -> páginas de carros
+        if ($('btnPublicarPropiedad')) {
+          $('btnPublicarPropiedad').onclick = function () { window.location.href = R.publicar; };
+          var ic = $('btnPublicarPropiedad').querySelector('span');
+          if (ic) { ic.textContent = R.publicarIcono; if (ic.nextSibling) ic.nextSibling.textContent = ' ' + R.publicarTexto; }
+        }
+        if ($('btnMensajesAgente')) $('btnMensajesAgente').onclick = function () { window.location.href = R.mensajesAgente; };
+        if ($('btnGestion')) $('btnGestion').onclick = function () { window.location.href = R.gestion; };
+        if ($('btnContabilidad')) $('btnContabilidad').onclick = function () { window.location.href = R.contabilidad; };
+
+        // Textos
+        if ($('nzTextoZonas')) $('nzTextoZonas').textContent = 'Elige de qué zonas quieres recibir aviso cuando se publique un vehículo nuevo en la campanita.';
+        if ($('nzTextoTodas')) $('nzTextoTodas').textContent = 'Me llegan todos los vehículos nuevos';
+
+        // Footer
+        if ($('footerTitulo')) $('footerTitulo').innerHTML = 'Compra tu vehículo en <span class="highlight-red">RD</span>';
+        if ($('footerDesc')) $('footerDesc').textContent = 'Tu aliado confiable en la búsqueda y compra de vehículos en República Dominicana. El vehículo que buscas, nuestro compromiso.';
+        if ($('footerCopy')) $('footerCopy').textContent = '© 2026 Compra tu vehículo en RD. Todos los derechos reservados.';
+        if ($('footerLinkLista')) { $('footerLinkLista').href = 'vehiculos.html'; $('footerLinkLista').textContent = 'Vehículos'; }
+        var fl = document.querySelector('.footer-links a[href="index.html"]');
+        if (fl) fl.href = R.inicio;
       }
+      document.addEventListener('DOMContentLoaded', aplicarModoSitio);
     </script>
-    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</head>
+<body>
 
     <!-- ================= HEADER ================= -->
     <header class="site-header">
       <div class="header-inner">
         
-        <!-- LOGO PRINCIPAL -->
-        <a href="index.html" class="brand">
-          <img src="assets/mi-logo.png" alt="Compra tu casa en RD" class="brand-logo">
+        <a href="index.html" class="brand" id="brandLink">
+          <img src="assets/mi-logo.png" alt="Compra tu casa en RD" class="brand-logo" id="brandLogo">
         </a>
 
-        <!-- NAVEGACIÓN PRINCIPAL (desktop) -->
         <nav class="main-nav" id="mainNav">
-          <a href="index.html" class="nav-link active"><span class="nav-emoji">🏠</span> Inicio</a>
+          <a href="index.html" class="nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
           <a href="propiedades.html" class="nav-link"><span class="nav-emoji">🏢</span> Propiedades</a>
           <a href="comunidad.html" class="nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
           <a href="blog.html" class="nav-link"><span class="nav-emoji">📰</span> Blog</a>
+          <a href="mensajes.html" class="nav-link"><span class="nav-emoji">💬</span> Mensajes</a>
           <a href="nosotros.html" class="nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
           <a href="vender.html" class="nav-link"><span class="nav-emoji">🤝</span> Vender</a>
         </nav>
 
-        <!-- BOTÓN LOGIN + HAMBURGUESA -->
         <div class="header-right">
-          <div id="authContainer">
-            <a href="login.html" class="login-btn">
-              <span>🔐</span> <span>Iniciar sesión</span>
-            </a>
-          </div>
+          <div id="authContainer"></div>
 
-          <!-- Selector de idioma (banderitas) -->
-          <div class="lang-switcher" id="langSwitcher" translate="no">
-            <button type="button" class="lang-flag active" data-lang="es" title="Español" onclick="cambiarIdiomaPagina('es')"><img src="assets/DO.png" alt="Español"></button>
-            <button type="button" class="lang-flag" data-lang="en" title="English" onclick="cambiarIdiomaPagina('en')"><img src="assets/estados-unidos.png" alt="English"></button>
-            <button type="button" class="lang-flag" data-lang="ht" title="Kreyòl Ayisyen" onclick="cambiarIdiomaPagina('ht')"><img src="assets/haiti.png" alt="Kreyòl"></button>
-          </div>
-
-          <!-- BOTÓN HAMBURGUESA (solo se ve en móvil) -->
           <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
             <span></span>
             <span></span>
@@ -247,238 +775,421 @@
 
       <!-- MENÚ MÓVIL DESPLEGABLE -->
       <nav class="mobile-nav" id="mobileNav">
-        <a href="index.html" class="mobile-nav-link active"><span class="nav-emoji">🏠</span> Inicio</a>
+        <a href="index.html" class="mobile-nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
         <a href="propiedades.html" class="mobile-nav-link"><span class="nav-emoji">🏢</span> Propiedades</a>
         <a href="comunidad.html" class="mobile-nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
         <a href="blog.html" class="mobile-nav-link"><span class="nav-emoji">📰</span> Blog</a>
+        <a href="mensajes.html" class="mobile-nav-link"><span class="nav-emoji">💬</span> Mensajes</a>
         <a href="nosotros.html" class="mobile-nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
         <a href="vender.html" class="mobile-nav-link"><span class="nav-emoji">🤝</span> Vender</a>
       </nav>
     </header>
 
-    <!-- ================= HERO ================= -->
-    <section class="hero">
-      <div class="hero-content">
-        
-        <div class="hero-eyebrow">
-          <span class="hero-emoji">🏠</span> Bienvenidos a
-        </div>
-        
-        <h1 class="hero-title">Compra tu casa en RD</h1>
-        
-        <p class="hero-subtitle">El hogar de tus sueños, nuestro compromiso</p>
-        
-        <a href="propiedades.html" class="hero-cta">
-          <span>🏢</span> Ver propiedades
-        </a>
+    <!-- ================= CONTENIDO DEL PERFIL ================= -->
+    <main>
+      <div class="profile-page-hero">
+        <h1 class="profile-page-title">Mi Perfil</h1>
+        <p class="profile-page-subtitle">Gestiona tu información personal y preferencias</p>
 
-      </div>
-    </section>
-
-    <!-- ================= EXPLORA NUESTRAS OFERTAS ================= -->
-    <section class="offers-section" id="ofertas">
-      <div class="offers-container">
-        
-        <h2 class="offers-title">Explora nuestras ofertas</h2>
-        <p class="offers-subtitle">Encuentra tu propiedad en un solo lugar</p>
-        
-        <a href="propiedades.html" class="offers-main-btn">Ver todas las propiedades</a>
-
-        <!-- CAJA INFERIOR: SOLICITAR UNA PROPIEDAD -->
-        <div class="request-card">
-          <h3 class="request-title">¿No encuentras la propiedad ideal?</h3>
-          <p class="request-desc">
-            ¡No busques más! Describe las características de tu casa ideal y nuestro equipo de agentes inmobiliarios expertos se encargará de encontrarla por ti de forma personalizada.
-          </p>
-          <a href="mensajes.html?propiedadId=general&titulo=Solicitud%20de%20Propiedad&mensajeInicial=Hola%20buenas%20necesito%20informaci%C3%B3n%20sobre%20el%20servicio%20de%20captaci%C3%B3n%20ya%20que%20necesito%20una%20propiedad%21%20Quedo%20atent%40%20a%20su%20respuesta.%20Muchas%20gracias." class="request-btn">
-            <span>🏠</span> Solicitar una Propiedad
-          </a>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ================= SECCIÓN NOSOTROS ================= -->
-    <section class="about-section">
-      <div class="about-container">
-        
-        <!-- COLUMNA TEXTO -->
-        <div class="about-text-content">
-          <h2 class="about-main-title">Nosotros</h2>
-          <h3 class="about-brand-title">Compra tu casa en RD</h3>
-          <p class="about-description">
-            Somos tus expertos inmobiliarios en República Dominicana. Te ofrecemos asesoramiento especializado para ayudarte a encontrar la mejor inversión para rentar o vivir, acompañándote en cada paso del proceso de compra. Nuestro compromiso es hacer que encontrar el hogar de tus sueños sea una experiencia fácil y segura. ¡Descubre las mejores propiedades con nosotros!
-          </p>
-          <a href="nosotros.html" class="about-btn">Ver más</a>
-        </div>
-
-        <!-- COLUMNA IMAGEN (PNG) -->
-        <div class="about-image-content">
-          <img src="assets/puerto-marina.png" alt="Puerto Marina" class="about-img">
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ================= SECCIÓN TESTIMONIOS ================= -->
-    <section class="testimonials-section">
-      <div class="testimonials-container">
-        
-        <h2 class="testimonials-main-title">Testimonios</h2>
-        <h3 class="testimonials-subtitle">Lo que dicen nuestros clientes</h3>
-
-        <!-- CONTENEDOR DE TARJETAS APILADAS -->
-        <div class="testimonials-slider" id="testimonialSlider">
+        <div class="profile-actions-bar">
+          <button type="button" class="profile-action-btn-danger" onclick="cerrarSesionDirecto()">
+            <span>⎋</span> Cerrar Sesión
+          </button>
+          <button type="button" class="profile-action-btn-primary" onclick="abrirModalEdicion()">
+            <span>✏️</span> Editar Perfil
+          </button>
           
-          <!-- Tarjeta 1: Fraulin Caminero (Verde) -->
-          <div class="testimonial-card card-green active">
-            <div class="testimonial-avatar">
-              <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
-            </div>
-            <h4 class="testimonial-name">Fraulin Caminero</h4>
-            <p class="testimonial-text">
-              Es gratificante hacer mi primera inversión. Tener mi casa fue con muchos sacrificios y planificación financiera, pero lo pudimos hacer de la mano de Compra tu casa en RD.
-            </p>
-          </div>
+          <!-- Botón de publicar que lleva a publicar.html -->
+          <button type="button" class="profile-action-btn-publish" id="btnPublicarPropiedad" style="display: none;" onclick="window.location.href='publicar.html'">
+            <span>🏠</span> Publicar Propiedad
+          </button>
 
-          <!-- Tarjeta 2: Miguel Fabian (Gris Oscuro) -->
-          <div class="testimonial-card card-gray">
-            <div class="testimonial-avatar">
-              <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
-            </div>
-            <h4 class="testimonial-name">Miguel Fabian</h4>
-            <p class="testimonial-text">
-              Compra tu casa en RD Proporciona un servicio excepcional. Su equipo experto y personalizado hizo que encontrara mi nueva casa fuera una experiencia fácil y agradable.
-            </p>
-          </div>
+          <!-- Botón de Mensajes Agente, solo para superadmin/admin -->
+          <button type="button" class="profile-action-btn-publish" id="btnMensajesAgente" style="display: none;" onclick="window.location.href='mensajes/mensajesempresa.html'">
+            <span>💬</span> Mensajes Agente
+          </button>
 
-          <!-- Tarjeta 3: Jorge Maldonado (Rojo) -->
-          <div class="testimonial-card card-red">
-            <div class="testimonial-avatar">
-              <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
-            </div>
-            <h4 class="testimonial-name">Jorge Maldonado</h4>
-            <p class="testimonial-text">
-              Richy Rojas Tiene una cualidad excepcional, que el se hace amigo de los clientes, considero que eso le abre muchas puertas. Le compré mi casa y gané un amigo.
-            </p>
-          </div>
+          <!-- Botón de Gestión, solo para agente -->
+          <button type="button" class="profile-action-btn-publish" id="btnGestion" style="display: none;" onclick="window.location.href='gestiondeagente.html'">
+            <span>📋</span> Gestión
+          </button>
 
+          <!-- Botón de Contabilidad, solo de rol agente en adelante -->
+          <button type="button" class="profile-action-btn-publish" id="btnContabilidad" style="display: none;" onclick="window.location.href='contabilidad.html'">
+            <span>📊</span> Mi Contabilidad
+          </button>
+
+          <!-- Botón de Atrás en Color Verde -->
+          <button type="button" class="profile-action-btn-back" onclick="window.history.back()">
+            <span>⬅️</span> Atrás
+          </button>
+
+          <!-- Política de Privacidad -->
+          <button type="button" class="profile-action-btn-back" onclick="window.location.href='privacidad.html'">
+            <span>🔒</span> Política de Privacidad
+          </button>
+
+          <!-- Eliminar Cuenta -->
+          <button type="button" class="profile-action-btn-danger" onclick="window.location.href='eliminar-cuenta.html'">
+            <span>🗑️</span> Eliminar Cuenta
+          </button>
         </div>
-
-        <!-- PUNTOS INDICADORES -->
-        <div class="testimonial-dots" id="testimonialDots">
-          <span class="dot active" data-index="0"></span>
-          <span class="dot" data-index="1"></span>
-          <span class="dot" data-index="2"></span>
-        </div>
-
       </div>
-    </section>
 
-    <!-- ================= SECCIÓN MUDANZA (MI CAMIÓN) ================= -->
-    <section class="moving-section">
-      <div class="moving-container">
-        <div class="moving-card">
-          
-          <!-- Columna Izquierda: Imagen del Camión -->
-          <div class="moving-image-col">
-            <div class="moving-img-box">
-              <img src="assets/mi-camion.jpg" alt="Camión de Mudanza" class="moving-truck-img">
-            </div>
-            <p class="moving-img-caption">Tu acarreo de confianza en República Dominicana</p>
+      <div class="profile-grid-container">
+        
+        <div class="profile-card-left">
+          <div class="profile-avatar-container">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=onlybladi" alt="Avatar" class="profile-avatar-img" id="mainAvatarImg">
+            <div class="profile-status-dot"></div>
           </div>
 
-          <!-- Columna Derecha: Información y Botón Centrados -->
-          <div class="moving-content-col">
-            <h2 class="moving-title">¡Haz tu <span class="highlight-red">mudanza</span> con nosotros!</h2>
-            <p class="moving-subtitle">Tu Mudanza sin Estrés: Precios Justos y Transparentes.</p>
+          <h2 class="profile-username" id="displayNombreCompleto">onlybladi</h2>
+          <p class="profile-email-txt" id="displayUsernameSub">@onlybladi</p>
+          
+          <!-- Badge del rol con ID para actualizarlo dinámicamente -->
+          <div class="profile-role-badge" id="textRolBadge">Usuario</div>
+
+          <!-- Selector de tipo de Agente y botón (Visible SOLO para clientes) -->
+          <div class="ser-agente-container" id="contenedorSerAgente" style="display: none;">
+            <label for="selectTipoAgente" style="font-size: 11px; font-weight: 700; color: #9ca3af; text-transform: uppercase; align-self: flex-start; margin-bottom: 2px;">Selecciona tu Plan:</label>
+            <select id="selectTipoAgente" class="ser-agente-select">
+              <option value="agente">Agente Estándar</option>
+              <option value="agentepro">Agente Pro</option>
+            </select>
+            <button type="button" class="btn-ser-agente" onclick="irAMembresia()">
+              <span>⭐</span> Obtener Membresía
+            </button>
+          </div>
+
+          <div class="profile-meta-box">
+            <div class="profile-meta-row">
+              <span class="profile-meta-label">Estado</span>
+              <span class="profile-meta-val status-active-text">Activo</span>
+            </div>
+            <div class="profile-meta-row">
+              <span class="profile-meta-label">Miembro desde</span>
+              <span class="profile-meta-val" id="valFechaCreacion">dic 2025</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-content-right">
+          
+          <div class="profile-section-card">
+            <h3 class="profile-section-title">
+              <span>👤</span> Información Personal
+            </h3>
+            <div class="info-grid-2">
+              <div class="info-field-box">
+                <div class="info-field-label">Nombre Completo</div>
+                <div class="info-field-value text-muted" id="valNombreCompleto">No especificado</div>
+              </div>
+              <div class="info-field-box">
+                <div class="info-field-label">Género</div>
+                <div class="info-field-value text-muted" id="valGenero">No especificado</div>
+              </div>
+              <div class="info-field-box">
+                <div class="info-field-label">Nacimiento</div>
+                <div class="info-field-value text-muted" id="valNacimiento">No especificado</div>
+              </div>
+              <div class="info-field-box">
+                <div class="info-field-label">Teléfono</div>
+                <div class="info-field-value text-muted" id="valTelefono">No especificado</div>
+              </div>
+              <div class="info-field-box full-width-field">
+                <div class="info-field-label">Email</div>
+                <div class="info-field-value" id="valEmail">No especificado</div>
+              </div>
+              <div class="info-field-box full-width-field">
+                <div class="info-field-label">Biografía</div>
+                <div class="info-field-value" id="valBiografia">No especificado</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-section-card">
+            <h3 class="profile-section-title">
+              <span>🌐</span> Ubicación y Preferencias
+            </h3>
+            <div class="info-grid-2">
+              <div class="info-field-box">
+                <div class="info-field-label">País</div>
+                <div class="info-field-value text-muted" id="valPais">No especificado</div>
+              </div>
+              <div class="info-field-box">
+                <div class="info-field-label">Código Postal</div>
+                <div class="info-field-value text-muted" id="valPostal">No especificado</div>
+              </div>
+              <div class="info-field-box full-width-field">
+                <div class="info-field-label">Dirección</div>
+                <div class="info-field-value text-muted" id="valDireccion">No especificado</div>
+              </div>
+              <div class="info-field-box">
+                <div class="info-field-label">Idioma</div>
+                <div class="info-field-value text-muted" id="valIdioma">No especificado</div>
+              </div>
+              <div class="info-field-box">
+                <div class="info-field-label">Zona Horaria</div>
+                <div class="info-field-value text-muted" id="valZona">No especificado</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-grid-2" style="grid-template-columns: 1fr 1fr; align-items: stretch;">
             
-            <span class="moving-call-label">LLÁMANOS AHORA MISMO</span>
-            <a href="tel:+18498572321" class="moving-phone">+1(849) 857-2321</a>
+            <div class="profile-section-card" style="margin-bottom:0;">
+              <h3 class="profile-section-title">
+                <span>🌐</span> Redes Sociales
+              </h3>
+              <div style="background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; text-align: center; color: #9ca3af;">
+                Sin redes sociales
+              </div>
+            </div>
 
-            <a href="https://wa.me/18498572321?text=Hola%2C%20Buen%20dia.%0AVi%20el%20servicio%20de%20mudanzas%20que%20ofrecen%20en%20su%20p%C3%A1gina%20www.compratucasard.com%20y%20me%20gustar%C3%ADa%20solicitar%20un%20servicio%20de%20mudanza.%20Quisiera%20recibir%20m%C3%A1s%20informaci%C3%B3n%20sobre%20la%20disponibilidad%2C%20los%20costos%20y%20el%20proceso%20para%20contratar%20el%20servicio.%0AQuedo%20atent%40%20a%20su%20respuesta.%20Muchas%20gracias." target="_blank" class="moving-cta-btn">¡Llamar para Presupuesto!</a>
+            <div class="profile-section-card" style="margin-bottom:0;">
+              <h3 class="profile-section-title">
+                <span>🔔</span> Preferencias
+              </h3>
+              <div>
+                <div class="pref-toggle-row">
+                  <span style="font-size: 14px;">Email Marketing</span>
+                  <span class="toggle-switch-on">✔</span>
+                </div>
+                <div class="pref-toggle-row">
+                  <span style="font-size: 14px;">Notificaciones Push</span>
+                  <button type="button" class="switch-push" id="switchPush" role="switch" aria-checked="false" aria-label="Notificaciones push"></button>
+                </div>
+                <div class="push-msg" id="pushMsg"></div>
+                <div style="margin-top: 20px; text-align: center;">
+                  <a href="#" style="color: #60a5fa; font-size: 14px; text-decoration: none;" onclick="alert('Gestionar preferencias')">Gestionar Preferencias</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Notificaciones por zona -->
+          <div class="profile-section-card" id="cardNotifZonas">
+            <h3 class="profile-section-title">
+              <span>📍</span> Notificaciones por zona
+            </h3>
+            <p id="nzTextoZonas" style="font-size:13px; color:#9ca3af; margin:0 0 14px; line-height:1.5;">Elige de qué zonas quieres recibir aviso cuando se publique una propiedad nueva en la campanita.</p>
+
+            <div class="nz-modos">
+              <button type="button" class="nz-modo" id="nzModoTodas" data-modo="todas">
+                <b>🌎 Todas las zonas</b><span id="nzTextoTodas">Me llegan todas las propiedades nuevas</span>
+              </button>
+              <button type="button" class="nz-modo" id="nzModoElegidas" data-modo="elegidas">
+                <b>🎯 Solo mis zonas</b><span>Solo las zonas que yo agregue</span>
+              </button>
+            </div>
+
+            <div id="nzPanelZonas" style="display:none;">
+              <div class="nz-selects">
+                <select id="nzProvincia"><option value="">Provincia</option></select>
+                <select id="nzMunicipio" disabled><option value="">Municipio</option></select>
+                <select id="nzSector" disabled><option value="">Sector (todos)</option></select>
+              </div>
+              <button type="button" class="nz-btn add" id="nzBtnAgregar" disabled>➕ Agregar zona</button>
+              <div class="nz-chips" id="nzChips"></div>
+            </div>
+
+            <button type="button" class="nz-btn nz-guardar" id="nzBtnGuardar">💾 Guardar preferencias</button>
+            <div class="nz-msg" id="nzMsg"></div>
+          </div>
+
+          <!-- Marca de agua del agente (solo agente / agentepro) -->
+          <div class="profile-section-card" id="cardMarcaAgua" style="display:none;">
+            <h3 class="profile-section-title">
+              <span>💧</span> Mi Marca de Agua
+            </h3>
+            <div class="wm-box">
+              <div class="wm-preview" id="wmPreviewBox">
+                <span id="wmPreviewVacio">Sin marca de agua.<br>Se usará la de la empresa.</span>
+                <img id="wmPreviewImg" alt="Mi marca de agua">
+              </div>
+              <div class="wm-info">
+                <p>Sube tu logo (mejor PNG con fondo transparente, máx. 2&nbsp;MB). Se agregará a las fotos y videos de <b>tus publicaciones</b> cuando alguien los descargue. Si no subes ninguna, se usará la marca de la empresa.</p>
+                <div class="wm-actions">
+                  <button type="button" class="wm-btn" id="btnSubirMarca">⬆️ Subir marca de agua</button>
+                  <button type="button" class="wm-btn sec" id="btnQuitarMarca" style="display:none;">🗑️ Quitar</button>
+                </div>
+                <input type="file" id="inputMarcaAgua" accept="image/png,image/webp,image/jpeg" style="display:none;">
+                <div class="wm-msg" id="wmMsg"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-section-card">
+            <h3 class="profile-section-title">
+              <span>🏷️</span> Skills & Intereses
+            </h3>
+            <div class="info-grid-2">
+              <div class="info-field-box full-width-field">
+                <div class="info-field-label">Intereses</div>
+                <div class="info-field-value text-muted" style="padding: 10px 0;">No hay intereses registrados.</div>
+              </div>
+              <div class="info-field-box full-width-field">
+                <div class="info-field-label">Habilidades</div>
+                <div class="info-field-value text-muted" style="padding: 10px 0;">No hay habilidades registradas.</div>
+              </div>
+            </div>
           </div>
 
         </div>
-      </div>
-    </section>
 
-    <!-- ================= SECCIÓN ACCIONES (VENTAS / COMPRAS) ================= -->
-    <section class="actions-section">
-      <div class="actions-container">
+      </div>
+    </main>
+
+    <!-- ================= VENTANA MODAL DE EDICIÓN ================= -->
+    <div class="modal-overlay" id="modalEdicion">
+      <div class="modal-container">
+        <div class="modal-header">
+          <h3 class="modal-title">Editar Información de Perfil</h3>
+          <button type="button" class="modal-close-btn" onclick="cerrarModalEdicion()">&times;</button>
+        </div>
         
-        <!-- Tarjeta Izquierda: Para ventas o alquileres -->
-        <div class="action-card">
-          <h3 class="action-title">Para ventas o alquileres</h3>
-          <p class="action-desc">¿Quieres vender o alquilar tu vivienda?</p>
-          <a href="vender.html" class="action-btn">
-            <span>📞</span> Contáctanos
-          </a>
-        </div>
+        <form id="formEditarPerfil" onsubmit="event.preventDefault(); guardarPerfilDirecto();">
+          
+          <div class="form-group">
+            <label>Foto de Perfil (Sube una imagen)</label>
+            <input type="file" id="inputFoto" accept="image/*" class="form-control" style="padding: 9px;">
+          </div>
 
-        <!-- Tarjeta Derecha: Para comprar o alquiler -->
-        <div class="action-card">
-          <h3 class="action-title">Para comprar o alquilar</h3>
-          <p class="action-desc">¿Interesado en comprar o alquilar?</p>
-          <a href="propiedades.html" class="action-btn">
-            <span>✉️</span> Ver propiedades
-          </a>
-        </div>
+          <div class="info-grid-2">
+            <div class="form-group">
+              <label>Nombre de Usuario</label>
+              <input type="text" id="editUsername" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label>Nombre Completo</label>
+              <input type="text" id="editNombreCompleto" class="form-control" placeholder="Ej. Juan Pérez">
+            </div>
+            <div class="form-group">
+              <label>Género</label>
+              <select id="editGenero" class="form-control">
+                <option value="No especificado">No especificado</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Fecha de Nacimiento</label>
+              <input type="date" id="editNacimiento" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Teléfono</label>
+              <div style="display: flex; gap: 8px;">
+                <select id="editTelefonoCodigo" class="form-control" style="flex: 0 0 110px;">
+                  <option value="+1">+1 (RD/US)</option>
+                  <option value="+52">+52 (MX)</option>
+                  <option value="+57">+57 (CO)</option>
+                  <option value="+58">+58 (VE)</option>
+                  <option value="+34">+34 (ES)</option>
+                  <option value="+51">+51 (PE)</option>
+                  <option value="+54">+54 (AR)</option>
+                  <option value="+56">+56 (CL)</option>
+                  <option value="+593">+593 (EC)</option>
+                  <option value="+502">+502 (GT)</option>
+                  <option value="+503">+503 (SV)</option>
+                  <option value="+504">+504 (HN)</option>
+                  <option value="+505">+505 (NI)</option>
+                  <option value="+506">+506 (CR)</option>
+                  <option value="+507">+507 (PA)</option>
+                </select>
+                <input type="tel" id="editTelefono" class="form-control" placeholder="809 000 0000" style="flex: 1;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Correo Electrónico</label>
+              <input type="email" id="editEmail" class="form-control" placeholder="tucorreo@email.com">
+            </div>
+          </div>
 
+          <div class="form-group">
+            <label>Biografía</label>
+            <textarea id="editBiografia" class="form-control" rows="3" placeholder="Cuéntanos algo sobre ti..."></textarea>
+          </div>
+
+          <div class="info-grid-2">
+            <div class="form-group">
+              <label>País / Provincia</label>
+              <input type="text" id="editPais" class="form-control" placeholder="Ej. República Dominicana">
+            </div>
+            <div class="form-group">
+              <label>Código Postal</label>
+              <input type="text" id="editCodigoPostal" class="form-control" placeholder="Ej. 10101">
+            </div>
+            <div class="form-group full-width-field" style="grid-column: 1 / -1;">
+              <label>Dirección / Sector</label>
+              <input type="text" id="editDireccion" class="form-control" placeholder="Tu dirección completa">
+            </div>
+            <div class="form-group">
+              <label>Idioma</label>
+              <input type="text" id="editIdioma" class="form-control" placeholder="Ej. Español">
+            </div>
+            <div class="form-group">
+              <label>Zona Horaria</label>
+              <input type="text" id="editZonaHoraria" class="form-control" placeholder="Ej. GMT-4">
+            </div>
+          </div>
+
+          <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px;">
+            <button type="button" class="profile-action-btn-secondary" onclick="cerrarModalEdicion()">Cancelar</button>
+            <button type="submit" class="profile-action-btn-primary">Guardar Cambios</button>
+          </div>
+
+        </form>
       </div>
-    </section>
+    </div>
 
-    <!-- ================= FOOTER / PIE DE PÁGINA ================= -->
+    <!-- ================= FOOTER ================= -->
     <footer class="site-footer">
       <div class="footer-container">
         
-        <!-- Columna 1: Marca y Redes -->
         <div class="footer-col footer-brand-col">
-          <h2 class="footer-brand-title">Compra tu casa en <span class="highlight-red">RD</span></h2>
-          <p class="footer-brand-desc">
+          <h2 class="footer-brand-title" id="footerTitulo">Compra tu casa en <span class="highlight-red">RD</span></h2>
+          <p class="footer-brand-desc" id="footerDesc">
             Tu aliado confiable en la búsqueda y adquisición de propiedades en República Dominicana. Hacemos tus sueños de hogar una realidad.
           </p>
           <div class="footer-socials">
-            <a href="#" class="social-icon" aria-label="Instagram">
+            <a href="https://instagram.com" target="_blank" class="social-icon" aria-label="Instagram">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
             </a>
-            <a href="#" class="social-icon" aria-label="Facebook">
+            <a href="https://facebook.com" target="_blank" class="social-icon" aria-label="Facebook">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.378 14.5 5 15.5 5H18V0h-3.808C10.59 0 9 1.581 9 4.615V8z"/></svg>
             </a>
-            <a href="#" class="social-icon" aria-label="WhatsApp">
+            <a href="https://wa.me/18498572321" target="_blank" class="social-icon" aria-label="WhatsApp">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.124-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-            </a>
-            <a href="#" class="social-icon" aria-label="TikTok">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.6a6.34 6.34 0 0 0 10.86 4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.06z"/></svg>
             </a>
           </div>
         </div>
 
-        <!-- Columna 2: Navegación Rápida -->
         <div class="footer-col">
           <h3 class="footer-col-title">Navegación Rápida</h3>
           <ul class="footer-links">
             <li><a href="index.html">Inicio</a></li>
             <li><a href="nosotros.html">Acerca de Nosotros</a></li>
-            <li><a href="propiedades.html">Propiedades</a></li>
+            <li><a href="propiedades.html" id="footerLinkLista">Propiedades</a></li>
           </ul>
         </div>
 
-        <!-- Columna 3: Nuestros Servicios -->
         <div class="footer-col">
           <h3 class="footer-col-title">Nuestros Servicios</h3>
           <ul class="footer-links">
             <li><a href="calculadora.html">Calculadora Hipotecaria</a></li>
+            <li><a href="vender.html">Vender Inmueble</a></li>
           </ul>
         </div>
 
-        <!-- Columna 4: Contacto Directo -->
         <div class="footer-col">
           <h3 class="footer-col-title">Contacto Directo</h3>
           <ul class="footer-contact-list">
             <li>
               <span class="contact-icon">📍</span>
-              <span>Ubicación: República Dominicana, Santo Domingo Este, La Ureña, C. El Sol</span>
+              <span>Ubicación: República Dominicana, Santo Domingo Este, La ureña, C. El Sol</span>
             </li>
             <li>
               <span class="contact-icon">📞</span>
@@ -493,53 +1204,788 @@
 
       </div>
 
-      <!-- Barra Inferior (Copyright y Políticas) -->
       <div class="footer-bottom">
         <div class="footer-bottom-container">
-          <p>© 2026 Compra tu casa en RD. Todos los derechos reservados.</p>
+          <p id="footerCopy">© 2026 Compra tu casa en RD. Todos los derechos reservados.</p>
           <div class="footer-legal-links">
-            <a href="#">Política de Privacidad</a>
-            <a href="#">Términos de Servicio</a>
+            <a href="privacidad.html">Política de Privacidad</a>
+            <a href="terminos.html">Términos de Servicio</a>
           </div>
         </div>
       </div>
     </footer>
 
-    <!-- SCRIPT DE TESTIMONIOS -->
+    <!-- ================= SCRIPTS Y CONEXIÓN FIRESTORE / LOCAL ================= -->
+    <script src="geo-data.js"></script>
     <script>
-      const cards = document.querySelectorAll('.testimonial-card');
-      const dots = document.querySelectorAll('.testimonial-dots .dot');
-      let currentIndex = 0;
+      const firebaseConfig = {
+        apiKey: "AIzaSyDJjporsjk6QnY5HaHAU-8QfeCJvDsayyc",
+        authDomain: "compratucasaenrd-11e1a.firebaseapp.com",
+        projectId: "compratucasaenrd-11e1a",
+        storageBucket: "compratucasaenrd-11e1a.firebasestorage.app",
+        messagingSenderId: "991077320424",
+        appId: "1:991077320424:web:9acb43c5b31875332eab5d"
+      };
 
-      function showCard(index) {
-        cards.forEach((card, i) => {
-          card.classList.remove('active');
-          dots[i].classList.remove('active');
-          if (i === index) {
-            card.classList.add('active');
-            dots[i].classList.add('active');
+      let db = null;
+      
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+      } catch (e) {
+        console.warn("Firebase Firestore no inicializado.");
+      }
+
+      let usuarioActualData = {
+        uid: null,
+        nombreUsuario: 'onlybladi',
+        nombres: '',
+        apellidos: '',
+        email: '',
+        telefono: '',
+        provincia: '',
+        sector: '',
+        rol: 'cliente',
+        genero: 'No especificado',
+        nacimiento: '',
+        biografia: '',
+        codigoPostal: '',
+        idioma: '',
+        zonaHoraria: '',
+        fotoPerfil: '',
+        fechaCreacion: 'ago 2026'
+      };
+
+      // Función auxiliar robusta para limpiar y formatear cualquier fecha a "mes año"
+      function formatearMesAnio(fechaInput) {
+        if (!fechaInput) return 'ago 2026';
+        let fechaObj;
+        try {
+          if (typeof fechaInput.toDate === 'function') {
+            fechaObj = fechaInput.toDate();
+          } else {
+            fechaObj = new Date(fechaInput);
+          }
+          if (isNaN(fechaObj.getTime())) {
+            return String(fechaInput); // Si viene como texto plano o personalizado
+          }
+          const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+          return `${meses[fechaObj.getMonth()]} ${fechaObj.getFullYear()}`;
+        } catch (e) {
+          return 'ago 2026';
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (firebase.auth) {
+          firebase.auth().onAuthStateChanged(async (user) => {
+            if (user) {
+              usuarioActualData.uid = user.uid;
+              usuarioActualData.email = user.email;
+              if (user.metadata && user.metadata.creationTime) {
+                usuarioActualData.fechaCreacion = formatearMesAnio(user.metadata.creationTime);
+              }
+              await cargarDatosDesdeFirestore(user.uid);
+            } else {
+              const localUser = localStorage.getItem('usuario_activo');
+              if (localUser) {
+                usuarioActualData.nombreUsuario = localUser;
+                usuarioActualData.email = localStorage.getItem(`${localUser}_perfil_email`) || '';
+                cargarDatosLocalesUsuario(localUser);
+              }
+            }
+            aplicarDatosEnPantalla();
+            if (user) sincronizarPropiedadesSegunRol();
+          });
+        } else {
+          const localUser = localStorage.getItem('usuario_activo') || 'onlybladi';
+          usuarioActualData.nombreUsuario = localUser;
+          cargarDatosLocalesUsuario(localUser);
+          aplicarDatosEnPantalla();
+        }
+
+        const savedTheme = localStorage.getItem('site_theme') || 'dark';
+        if (savedTheme === 'light') {
+          document.body.classList.add('light-mode');
+        }
+      });
+
+      // Rol leído realmente de Firestore (vacío si la lectura falló o el doc no existe).
+      // Se usa para sincronizar las propiedades; nunca se usa el rol por defecto ('cliente'),
+      // así un fallo de red no archiva por error las propiedades de un agente.
+      let rolConfirmadoFirestore = '';
+
+      async function cargarDatosDesdeFirestore(uid) {
+        if (!db) return;
+        try {
+          const docRef = db.collection("usuarios").doc(uid);
+          const doc = await docRef.get();
+          if (doc.exists) {
+            const data = doc.data();
+            rolConfirmadoFirestore = String(data.rol || '').toLowerCase();
+            usuarioActualData = { ...usuarioActualData, ...data };
+            if (data.createdAt) {
+              usuarioActualData.fechaCreacion = formatearMesAnio(data.createdAt);
+            }
+            localStorage.setItem('usuario_activo', data.nombreUsuario || data.email || 'usuario');
+            localStorage.setItem('sesion_activa', 'true');
+          }
+        } catch (error) {
+          console.error("Error al cargar datos de Firestore:", error);
+        }
+      }
+
+      // ===== Archivado automático de propiedades según el rol =====
+      // - Si el usuario es CLIENTE: sus propiedades activas se archivan (archivada: true)
+      //   y se marcan con archivadaPorRol: true. No se borra nada (ni fotos ni videos).
+      // - Si el usuario vuelve a ser agente/agentepro/admin: se restauran SOLO las que
+      //   se archivaron por cambio de rol. Las que archivó él manualmente se quedan archivadas.
+      // - El rol "agente" respeta el límite de 15 propiedades activas; las que no
+      //   quepan siguen archivadas y las puede restaurar a mano cuando tenga cupo.
+      const ROLES_QUE_PUBLICAN = ['agente', 'agentepro', 'admin', 'superadmin'];
+      const LIMITE_PROPIEDADES_AGENTE = 15;
+
+      async function sincronizarPropiedadesSegunRol() {
+        const uid = usuarioActualData.uid;
+        const rol = rolConfirmadoFirestore;
+        if (!db || !uid || !rol) return;
+
+        // Una sola pasada por sesión y por rol, para no repetir lecturas en cada visita.
+        const claveSesion = `sync_propiedades_${uid}_${rol}`;
+        try { if (sessionStorage.getItem(claveSesion)) return; } catch (e) {}
+
+        try {
+          const snap = await db.collection('propiedades').where('creadoPorUid', '==', uid).get();
+          const cambios = []; // { ref, datos }
+
+          if (rol === 'cliente') {
+            snap.forEach(d => {
+              if (d.data().archivada !== true) {
+                cambios.push({ ref: d.ref, datos: { archivada: true, archivadaPorRol: true } });
+              }
+            });
+          } else if (ROLES_QUE_PUBLICAN.includes(rol)) {
+            let activas = 0;
+            const porRol = [];
+            snap.forEach(d => {
+              const data = d.data();
+              if (data.archivada !== true) activas++;
+              else if (data.archivadaPorRol === true) porRol.push({ ref: d.ref, fecha: data.fechaCreacion });
+            });
+            porRol.sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
+            const cupo = rol === 'agente' ? Math.max(0, LIMITE_PROPIEDADES_AGENTE - activas) : porRol.length;
+            porRol.forEach((item, i) => {
+              cambios.push({
+                ref: item.ref,
+                datos: i < cupo ? { archivada: false, archivadaPorRol: false } : { archivadaPorRol: false }
+              });
+            });
+          }
+
+          for (let i = 0; i < cambios.length; i += 400) {
+            const lote = db.batch();
+            cambios.slice(i, i + 400).forEach(c => lote.update(c.ref, c.datos));
+            await lote.commit();
+          }
+          try { sessionStorage.setItem(claveSesion, '1'); } catch (e) {}
+        } catch (error) {
+          console.warn('No se pudo sincronizar el archivado de propiedades:', error);
+        }
+      }
+
+      function cargarDatosLocalesUsuario(username) {
+        usuarioActualData.nombres = localStorage.getItem(`${username}_perfil_nombre`) || '';
+        usuarioActualData.email = localStorage.getItem(`${username}_perfil_email`) || '';
+        usuarioActualData.telefono = localStorage.getItem(`${username}_perfil_telefono`) || '';
+        usuarioActualData.genero = localStorage.getItem(`${username}_perfil_genero`) || 'No especificado';
+        usuarioActualData.nacimiento = localStorage.getItem(`${username}_perfil_nacimiento`) || '';
+        usuarioActualData.biografia = localStorage.getItem(`${username}_perfil_biografia`) || '';
+        usuarioActualData.provincia = localStorage.getItem(`${username}_perfil_pais`) || '';
+        usuarioActualData.codigoPostal = localStorage.getItem(`${username}_perfil_postal`) || '';
+        usuarioActualData.sector = localStorage.getItem(`${username}_perfil_direccion`) || '';
+        usuarioActualData.idioma = localStorage.getItem(`${username}_perfil_idioma`) || '';
+        usuarioActualData.zonaHoraria = localStorage.getItem(`${username}_perfil_zona`) || '';
+        usuarioActualData.fotoPerfil = localStorage.getItem(`${username}_perfil_foto`) || '';
+        usuarioActualData.rol = localStorage.getItem(`${username}_perfil_rol`) || 'cliente';
+        
+        let fechaGuardada = localStorage.getItem(`${username}_perfil_creacion`) || 'ago 2026';
+        usuarioActualData.fechaCreacion = formatearMesAnio(fechaGuardada);
+      }
+
+      function obtenerUsuarioActual() {
+        return usuarioActualData.nombreUsuario || usuarioActualData.email || localStorage.getItem('usuario_activo') || 'onlybladi';
+      }
+
+      function irAMembresia() {
+        const selectElem = document.getElementById('selectTipoAgente');
+        const tipoElegido = selectElem ? selectElem.value : 'agente';
+        if (tipoElegido === 'agentepro') {
+          window.location.href = 'Membresia.html?rol=agentepro&precio=3000';
+        } else {
+          window.location.href = 'Membresia.html?rol=agentepro&precio=1500';
+        }
+      }
+
+      // Códigos de país soportados por el selector de teléfono, ordenados del
+      // más largo al más corto para que la detección del prefijo sea correcta
+      // (ej. "+593" no se confunda con "+5").
+      const CODIGOS_PAIS_TELEFONO = ['+593', '+502', '+503', '+504', '+505', '+506', '+507', '+52', '+57', '+58', '+34', '+51', '+54', '+56', '+1'];
+
+      function separarCodigoYNumero(telefonoCompleto) {
+        const valor = (telefonoCompleto || '').trim();
+        if (!valor) return { codigo: '+1', numero: '' };
+        const codigoEncontrado = CODIGOS_PAIS_TELEFONO.find(c => valor.startsWith(c));
+        if (codigoEncontrado) {
+          return { codigo: codigoEncontrado, numero: valor.slice(codigoEncontrado.length).trim() };
+        }
+        // Si no trae código explícito, se asume +1 y se deja el número tal cual.
+        return { codigo: '+1', numero: valor.replace(/^\+/, '') };
+      }
+
+      function abrirModalEdicion() {
+        document.getElementById('editUsername').value = usuarioActualData.nombreUsuario || '';
+        document.getElementById('editNombreCompleto').value = usuarioActualData.nombres || '';
+        document.getElementById('editGenero').value = usuarioActualData.genero || 'No especificado';
+        document.getElementById('editNacimiento').value = usuarioActualData.nacimiento || '';
+        const partesTelefono = separarCodigoYNumero(usuarioActualData.telefono);
+        document.getElementById('editTelefonoCodigo').value = partesTelefono.codigo;
+        document.getElementById('editTelefono').value = partesTelefono.numero;
+        document.getElementById('editEmail').value = usuarioActualData.email || '';
+        document.getElementById('editBiografia').value = usuarioActualData.biografia || '';
+        document.getElementById('editPais').value = usuarioActualData.provincia || '';
+        document.getElementById('editCodigoPostal').value = usuarioActualData.codigoPostal || '';
+        document.getElementById('editDireccion').value = usuarioActualData.sector || '';
+        document.getElementById('editIdioma').value = usuarioActualData.idioma || '';
+        document.getElementById('editZonaHoraria').value = usuarioActualData.zonaHoraria || '';
+
+        document.getElementById('modalEdicion').style.display = 'flex';
+      }
+
+      function cerrarModalEdicion() {
+        document.getElementById('modalEdicion').style.display = 'none';
+      }
+
+      async function guardarPerfilDirecto() {
+        const nuevoUsername = document.getElementById('editUsername').value.trim() || 'onlybladi';
+        const nombreCompleto = document.getElementById('editNombreCompleto').value.trim();
+        const email = document.getElementById('editEmail').value.trim();
+        const codigoTelefono = document.getElementById('editTelefonoCodigo').value;
+        const numeroTelefono = document.getElementById('editTelefono').value.trim();
+        const telefono = numeroTelefono ? `${codigoTelefono} ${numeroTelefono}` : '';
+        // El WhatsApp necesita el código de país + número, solo dígitos (sin +,
+        // espacios ni guiones), que es el formato que espera el enlace wa.me.
+        const whatsappSoloDigitos = numeroTelefono
+          ? (codigoTelefono + numeroTelefono).replace(/[^0-9]/g, '')
+          : '';
+        const provincia = document.getElementById('editPais').value.trim();
+        const sector = document.getElementById('editDireccion').value.trim();
+
+        usuarioActualData.nombreUsuario = nuevoUsername;
+        usuarioActualData.nombres = nombreCompleto;
+        usuarioActualData.email = email;
+        usuarioActualData.telefono = telefono;
+        usuarioActualData.provincia = provincia;
+        usuarioActualData.sector = sector;
+        usuarioActualData.genero = document.getElementById('editGenero').value;
+        usuarioActualData.nacimiento = document.getElementById('editNacimiento').value;
+        usuarioActualData.biografia = document.getElementById('editBiografia').value;
+        usuarioActualData.codigoPostal = document.getElementById('editCodigoPostal').value;
+        usuarioActualData.idioma = document.getElementById('editIdioma').value;
+        usuarioActualData.zonaHoraria = document.getElementById('editZonaHoraria').value;
+
+        const archivoInput = document.getElementById('inputFoto');
+
+        const finalizarGuardado = async (urlFotoFinal = null) => {
+          try {
+            if (urlFotoFinal) {
+              usuarioActualData.fotoPerfil = urlFotoFinal;
+            }
+
+            if (db && usuarioActualData.uid) {
+              const datosParaFirestore = {
+                nombreUsuario: nuevoUsername,
+                nombres: nombreCompleto,
+                email: email,
+                telefono: telefono,
+                // El WhatsApp que se muestra en las propiedades publicadas (publicar.html
+                // / detalle.html) se toma de este mismo número de teléfono del perfil,
+                // ya combinado con el código de país y en solo dígitos, para que quede
+                // siempre vinculado a lo que el usuario ponga aquí sin problemas de formato.
+                whatsapp: whatsappSoloDigitos,
+                provincia: provincia,
+                sector: sector,
+                genero: usuarioActualData.genero,
+                nacimiento: usuarioActualData.nacimiento,
+                biografia: usuarioActualData.biografia,
+                codigoPostal: usuarioActualData.codigoPostal,
+                idioma: usuarioActualData.idioma,
+                zonaHoraria: usuarioActualData.zonaHoraria,
+                rol: usuarioActualData.rol || 'cliente'
+              };
+              if (usuarioActualData.fotoPerfil) {
+                datosParaFirestore.fotoPerfil = usuarioActualData.fotoPerfil;
+              }
+              await db.collection("usuarios").doc(usuarioActualData.uid).set(datosParaFirestore, { merge: true });
+            }
+
+            localStorage.setItem('usuario_activo', nuevoUsername);
+            localStorage.setItem('sesion_activa', 'true');
+            localStorage.setItem(`${nuevoUsername}_perfil_nombre`, nombreCompleto);
+            localStorage.setItem(`${nuevoUsername}_perfil_email`, email);
+            localStorage.setItem(`${nuevoUsername}_perfil_telefono`, telefono);
+            localStorage.setItem(`${nuevoUsername}_perfil_genero`, usuarioActualData.genero);
+            localStorage.setItem(`${nuevoUsername}_perfil_nacimiento`, usuarioActualData.nacimiento);
+            localStorage.setItem(`${nuevoUsername}_perfil_biografia`, usuarioActualData.biografia);
+            localStorage.setItem(`${nuevoUsername}_perfil_pais`, provincia);
+            localStorage.setItem(`${nuevoUsername}_perfil_postal`, usuarioActualData.codigoPostal);
+            localStorage.setItem(`${nuevoUsername}_perfil_direccion`, sector);
+            localStorage.setItem(`${nuevoUsername}_perfil_idioma`, usuarioActualData.idioma);
+            localStorage.setItem(`${nuevoUsername}_perfil_zona`, usuarioActualData.zonaHoraria);
+            localStorage.setItem(`${nuevoUsername}_perfil_rol`, usuarioActualData.rol || 'cliente');
+            localStorage.setItem(`${nuevoUsername}_perfil_creacion`, usuarioActualData.fechaCreacion);
+            if (usuarioActualData.fotoPerfil) {
+              localStorage.setItem(`${nuevoUsername}_perfil_foto`, usuarioActualData.fotoPerfil);
+            }
+
+            aplicarDatosEnPantalla();
+            cerrarModalEdicion();
+            alert('¡Perfil actualizado con éxito!');
+          } catch (error) {
+            console.error("Error al guardar en base de datos:", error);
+            alert("Error al guardar los datos del usuario.");
+          }
+        };
+
+        if (archivoInput.files && archivoInput.files[0]) {
+          const archivo = archivoInput.files[0];
+          // Guardamos la URL de la foto actual ANTES de sobreescribirla, para
+          // poder borrarla de Storage una vez que la nueva se guarde con éxito.
+          const fotoAnteriorUrl = usuarioActualData.fotoPerfil || null;
+          try {
+            const storageRef = firebase.storage().ref();
+            const rutaArchivo = storageRef.child(`fotosperfil/${Date.now()}_${archivo.name}`);
+            const snapshot = await rutaArchivo.put(archivo);
+            const downloadURL = await snapshot.ref.getDownloadURL();
+            await finalizarGuardado(downloadURL);
+
+            // Borra la foto de perfil anterior de Firebase Storage para no dejar
+            // archivos huérfanos acumulando espacio y costo en Cloud Storage.
+            // Solo se intenta borrar si la URL anterior es realmente de nuestro
+            // Storage (evita errores con avatares externos tipo dicebear/assets).
+            if (fotoAnteriorUrl && fotoAnteriorUrl.includes('firebasestorage')) {
+              try {
+                await firebase.storage().refFromURL(fotoAnteriorUrl).delete();
+              } catch (errorBorrado) {
+                console.warn("No se pudo borrar la foto de perfil anterior:", errorBorrado);
+              }
+            }
+          } catch (error) {
+            console.error("Fallo al subir a Storage:", error);
+            alert("Error al subir la imagen.");
+          }
+        } else {
+          await finalizarGuardado();
+        }
+      }
+
+      function aplicarDatosEnPantalla() {
+        const username = obtenerUsuarioActual();
+        const nombreMostrado = usuarioActualData.nombres || usuarioActualData.nombreUsuario || username;
+
+        document.getElementById('displayNombreCompleto').innerText = nombreMostrado;
+        document.getElementById('displayUsernameSub').innerText = "@" + (usuarioActualData.nombreUsuario || username);
+
+        // --- RENDERIZAR FECHA DE CREACIÓN (Solo mes y año) ---
+        const elemFechaCreacion = document.getElementById('valFechaCreacion');
+        if (elemFechaCreacion) {
+          elemFechaCreacion.innerText = formatearMesAnio(usuarioActualData.fechaCreacion);
+        }
+
+        // --- RENDERIZAR ROL Y VISIBILIDAD DE BOTONES ---
+        const rolUsuario = (usuarioActualData.rol || 'cliente').toLowerCase();
+        const badgeRol = document.getElementById('textRolBadge');
+        if (badgeRol) {
+          badgeRol.innerText = rolUsuario;
+          const coloresRolBadge = {
+            cliente: '#9ca3af',
+            agente: '#22c55e',
+            agentepro: '#3b82f6',
+            admin: '#a855f7',
+            superadmin: '#eab308'
+          };
+          badgeRol.style.color = coloresRolBadge[rolUsuario] || '#ffffff';
+        }
+
+        // --- CONTENEDOR SELECTOR DE TIPO DE AGENTE (SOLO CUANDO ES CLIENTE) ---
+        const contenedorSerAgente = document.getElementById('contenedorSerAgente');
+        if (contenedorSerAgente) {
+          if (rolUsuario === 'cliente') {
+            contenedorSerAgente.style.display = 'flex';
+          } else {
+            contenedorSerAgente.style.display = 'none';
+          }
+        }
+
+        const rolesPermitidos = ['superadmin', 'admin', 'agentepro', 'agente'];
+        const btnPublicar = document.getElementById('btnPublicarPropiedad');
+        
+        if (btnPublicar) {
+          if (rolesPermitidos.includes(rolUsuario)) {
+            btnPublicar.style.display = 'inline-flex';
+          } else {
+            btnPublicar.style.display = 'none';
+          }
+        }
+
+        // --- VISIBILIDAD DEL BOTÓN DE MENSAJES AGENTE (solo superadmin/admin) ---
+        const rolesMensajesAgente = ['superadmin', 'admin', 'agente', 'agentepro'];
+        const btnMensajesAgente = document.getElementById('btnMensajesAgente');
+
+        if (btnMensajesAgente) {
+          if (rolesMensajesAgente.includes(rolUsuario)) {
+            btnMensajesAgente.style.display = 'inline-flex';
+          } else {
+            btnMensajesAgente.style.display = 'none';
+          }
+        }
+
+        // --- VISIBILIDAD DEL BOTÓN DE GESTIÓN (agente, admin y superadmin) ---
+        const rolesGestion = ['agente', 'admin', 'superadmin'];
+        const btnGestion = document.getElementById('btnGestion');
+
+        if (btnGestion) {
+          if (rolesGestion.includes(rolUsuario)) {
+            btnGestion.style.display = 'inline-flex';
+          } else {
+            btnGestion.style.display = 'none';
+          }
+        }
+
+        // --- VISIBILIDAD DEL BOTÓN DE CONTABILIDAD (de agente en adelante) ---
+        const rolesContabilidad = ['agente', 'agentepro', 'admin', 'superadmin'];
+        const btnContabilidad = document.getElementById('btnContabilidad');
+
+        if (btnContabilidad) {
+          if (rolesContabilidad.includes(rolUsuario)) {
+            btnContabilidad.style.display = 'inline-flex';
+          } else {
+            btnContabilidad.style.display = 'none';
+          }
+        }
+
+        // --- MARCA DE AGUA (solo agente y agentepro) ---
+        const cardMarca = document.getElementById('cardMarcaAgua');
+        if (cardMarca) {
+          cardMarca.style.display = (rolUsuario === 'agente' || rolUsuario === 'agentepro') ? 'block' : 'none';
+          renderizarMarcaAgua();
+        }
+
+        const authContainer = document.getElementById('authContainer');
+        const fotoGuardada = usuarioActualData.fotoPerfil || localStorage.getItem(`${username}_perfil_foto`);
+        const avatarSrc = fotoGuardada ? fotoGuardada : `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`;
+
+        // Con sesión iniciada, la campanita y el menú los dibuja notifications.js (igual que en las demás páginas)
+        const notifActivas = !!(window.firebase && firebase.auth && firebase.auth().currentUser);
+        if (authContainer && !notifActivas) {
+          authContainer.innerHTML = `
+            <a href="perfil.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 4px 8px 4px 4px; border-radius: 999px;">
+              <img src="${avatarSrc}" alt="Avatar" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #ef4444;" onerror="this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=${username}'">
+              <span style="color: #fff; font-weight: 600; font-size: 15px;">${nombreMostrado}</span>
+            </a>
+          `;
+        }
+
+        const imgAvatar = document.getElementById('mainAvatarImg');
+        if (imgAvatar) {
+          imgAvatar.src = avatarSrc;
+        }
+
+        asignarTextoCampo('valNombreCompleto', usuarioActualData.nombres);
+        asignarTextoCampo('valGenero', usuarioActualData.genero);
+        asignarTextoCampo('valNacimiento', usuarioActualData.nacimiento);
+        asignarTextoCampo('valTelefono', usuarioActualData.telefono);
+        asignarTextoCampo('valEmail', usuarioActualData.email);
+        asignarTextoCampo('valBiografia', usuarioActualData.biografia);
+        asignarTextoCampo('valPais', usuarioActualData.provincia);
+        asignarTextoCampo('valPostal', usuarioActualData.codigoPostal);
+        asignarTextoCampo('valDireccion', usuarioActualData.sector);
+        asignarTextoCampo('valIdioma', usuarioActualData.idioma);
+        asignarTextoCampo('valZona', usuarioActualData.zonaHoraria);
+      }
+
+      function asignarTextoCampo(elementId, valor) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        if (valor && valor.trim() !== '' && valor !== 'No especificado') {
+          el.innerText = valor;
+          el.classList.remove('text-muted');
+        } else {
+          el.innerText = 'No especificado';
+          el.classList.add('text-muted');
+        }
+      }
+
+
+      // ===== Marca de agua del agente =====
+      // Se guarda en Storage (marcasagua/{uid}/...) y su URL en usuarios/{uid}.marcaAgua.
+      // marca-agua.js la lee de ahí al descargar fotos/videos de las propiedades de este agente.
+      function mensajeMarca(texto, ok) {
+        const el = document.getElementById('wmMsg');
+        if (!el) return;
+        el.textContent = texto || '';
+        el.style.color = ok ? '#22c55e' : '#ef4444';
+      }
+
+      function renderizarMarcaAgua() {
+        const img = document.getElementById('wmPreviewImg');
+        const vacio = document.getElementById('wmPreviewVacio');
+        const btnQuitar = document.getElementById('btnQuitarMarca');
+        const btnSubir = document.getElementById('btnSubirMarca');
+        if (!img) return;
+        const url = usuarioActualData.marcaAgua || '';
+        if (url) {
+          img.src = url;
+          img.style.display = 'block';
+          vacio.style.display = 'none';
+          btnQuitar.style.display = 'inline-block';
+          btnSubir.textContent = '🔄 Cambiar marca de agua';
+        } else {
+          img.removeAttribute('src');
+          img.style.display = 'none';
+          vacio.style.display = 'block';
+          btnQuitar.style.display = 'none';
+          btnSubir.textContent = '⬆️ Subir marca de agua';
+        }
+      }
+
+      async function borrarArchivoMarca(url) {
+        if (url && url.includes('firebasestorage')) {
+          try { await firebase.storage().refFromURL(url).delete(); }
+          catch (e) { console.warn('No se pudo borrar la marca anterior:', e); }
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const input = document.getElementById('inputMarcaAgua');
+        const btnSubir = document.getElementById('btnSubirMarca');
+        const btnQuitar = document.getElementById('btnQuitarMarca');
+        if (!input || !btnSubir || !btnQuitar) return;
+
+        btnSubir.addEventListener('click', () => input.click());
+
+        input.addEventListener('change', async () => {
+          const archivo = input.files && input.files[0];
+          input.value = '';
+          if (!archivo) return;
+          const rol = (usuarioActualData.rol || '').toLowerCase();
+          if (rol !== 'agente' && rol !== 'agentepro') { mensajeMarca('Tu rol no permite subir marca de agua.', false); return; }
+          if (!usuarioActualData.uid || !db) { mensajeMarca('Inicia sesión para subir tu marca de agua.', false); return; }
+          if (!/^image\/(png|webp|jpeg)$/.test(archivo.type)) { mensajeMarca('Usa una imagen PNG, WEBP o JPG.', false); return; }
+          if (archivo.size > 2 * 1024 * 1024) { mensajeMarca('La imagen pesa más de 2 MB.', false); return; }
+
+          btnSubir.disabled = true; btnQuitar.disabled = true;
+          mensajeMarca('Subiendo...', true);
+          const anterior = usuarioActualData.marcaAgua || '';
+          try {
+            const ext = archivo.type === 'image/png' ? 'png' : (archivo.type === 'image/webp' ? 'webp' : 'jpg');
+            const ref = firebase.storage().ref().child(`marcasagua/${usuarioActualData.uid}/${Date.now()}.${ext}`);
+            const snap = await ref.put(archivo, { contentType: archivo.type });
+            const url = await snap.ref.getDownloadURL();
+            await db.collection('usuarios').doc(usuarioActualData.uid).set({ marcaAgua: url }, { merge: true });
+            usuarioActualData.marcaAgua = url;
+            renderizarMarcaAgua();
+            mensajeMarca('¡Marca de agua guardada! Se aplicará a tus descargas.', true);
+            if (anterior && anterior !== url) borrarArchivoMarca(anterior);
+          } catch (e) {
+            console.error('Error subiendo marca de agua:', e);
+            mensajeMarca('No se pudo subir la marca de agua. Intenta de nuevo.', false);
+          } finally {
+            btnSubir.disabled = false; btnQuitar.disabled = false;
           }
         });
-      }
 
-      function nextCard() {
-        currentIndex = (currentIndex + 1) % cards.length;
-        showCard(currentIndex);
-      }
-
-      let slideInterval = setInterval(nextCard, 4000);
-
-      dots.forEach((dot, index) => {
-        dot.addEventListener('click', () => {
-          currentIndex = index;
-          showCard(currentIndex);
-          clearInterval(slideInterval);
-          slideInterval = setInterval(nextCard, 4000);
+        btnQuitar.addEventListener('click', async () => {
+          if (!usuarioActualData.uid || !db || !usuarioActualData.marcaAgua) return;
+          if (!confirm('¿Quitar tu marca de agua? Se volverá a usar la de la empresa.')) return;
+          btnSubir.disabled = true; btnQuitar.disabled = true;
+          const anterior = usuarioActualData.marcaAgua;
+          try {
+            await db.collection('usuarios').doc(usuarioActualData.uid).set({ marcaAgua: '' }, { merge: true });
+            usuarioActualData.marcaAgua = '';
+            renderizarMarcaAgua();
+            mensajeMarca('Marca de agua eliminada. Se usará la de la empresa.', true);
+            borrarArchivoMarca(anterior);
+          } catch (e) {
+            console.error('Error quitando marca de agua:', e);
+            mensajeMarca('No se pudo quitar la marca de agua.', false);
+          } finally {
+            btnSubir.disabled = false; btnQuitar.disabled = false;
+          }
         });
       });
+
+      function cerrarSesionDirecto() {
+        if (firebase.auth) {
+          firebase.auth().signOut();
+        }
+        localStorage.removeItem('sesion_activa');
+        localStorage.removeItem('usuario_activo');
+        alert("Has cerrado sesión correctamente.");
+        window.location.href = 'index.html';
+      }
     </script>
 
-    <!-- Campanita de notificaciones y menú de perfil (compartido con comunidad.html y propiedades.html) -->
+    <!-- Interruptor de Notificaciones Push (funciona dentro de la app Android) -->
+    <script>
+      (function () {
+        const interruptor = document.getElementById('switchPush');
+        const mensaje = document.getElementById('pushMsg');
+        if (!interruptor || !mensaje) return;
+
+        const puente = window.AndroidNotificaciones; // lo agrega la app Android
+
+        function pintar(activo) {
+          interruptor.classList.toggle('on', !!activo);
+          interruptor.setAttribute('aria-checked', activo ? 'true' : 'false');
+          interruptor.disabled = false;
+          mensaje.textContent = activo
+            ? (MODO_SITIO==='carros' ? 'Recibirás un aviso cuando se publique un vehículo nuevo o baje de precio.' : 'Recibirás un aviso cuando se publique una propiedad nueva o baje de precio.')
+            : (MODO_SITIO==='carros' ? 'No recibirás avisos de vehículos nuevos ni de bajas de precio.' : 'No recibirás avisos de propiedades nuevas ni de bajas de precio.');
+        }
+
+        // La app llama a esta función cuando termina de activar o desactivar
+        window.notificacionesAppCambio = pintar;
+
+        if (!puente) {
+          interruptor.style.opacity = '0.5';
+          mensaje.textContent = ('Las notificaciones push funcionan dentro de la app de ' + (MODO_SITIO==='carros' ? 'Compra tu vehículo en RD' : 'Compra tu casa en RD') + ' para Android.');
+          return;
+        }
+
+        pintar(puente.estaActivado());
+
+        interruptor.addEventListener('click', () => {
+          const quiere = !interruptor.classList.contains('on');
+          interruptor.disabled = true;
+          if (quiere) { puente.activar(); } else { puente.desactivar(); }
+          // Por si la app no responde, se vuelve a leer el estado real
+          setTimeout(() => pintar(puente.estaActivado()), 20000);
+        });
+      })();
+    </script>
+
+    <!-- Notificaciones por zona: se guardan en usuarios/{uid}.notifZonas -->
+    <script>
+      (function () {
+        const GEO = window.GEO_DATA || {};
+        const $ = (id) => document.getElementById(id);
+        const selProv = $('nzProvincia'), selMun = $('nzMunicipio'), selSec = $('nzSector');
+        const btnAdd = $('nzBtnAgregar'), btnSave = $('nzBtnGuardar');
+        const chipsBox = $('nzChips'), panel = $('nzPanelZonas'), msg = $('nzMsg');
+        if (!selProv) return;
+
+        let modo = 'todas';
+        let zonas = []; // [{provincia, municipio, distrito}]  (municipio / distrito vacíos = toda la provincia / municipio)
+        let uid = null;
+
+        const ordenar = (arr) => arr.slice().sort((a, b) => a.localeCompare(b, 'es'));
+        const nombreZona = (z) => [z.distrito, z.municipio, z.provincia].filter(Boolean).join(', ') +
+          (!z.municipio ? ' (toda la provincia)' : (!z.distrito ? ' (todo el municipio)' : ''));
+        const llenar = (sel, lista, placeholder) => {
+          sel.innerHTML = '';
+          const o0 = document.createElement('option'); o0.value = ''; o0.textContent = placeholder; sel.appendChild(o0);
+          lista.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+        };
+        const mostrarMsg = (t, ok) => { msg.textContent = t || ''; msg.style.color = ok ? '#22c55e' : '#ef4444'; };
+
+        llenar(selProv, ordenar(Object.keys(GEO)), 'Provincia');
+
+        selProv.addEventListener('change', () => {
+          const p = selProv.value;
+          llenar(selMun, p ? ordenar(Object.keys(GEO[p] || {})) : [], 'Municipio (todos)');
+          selMun.disabled = !p;
+          llenar(selSec, [], 'Sector (todos)'); selSec.disabled = true;
+          btnAdd.disabled = !p;
+        });
+        selMun.addEventListener('change', () => {
+          const lista = (selProv.value && selMun.value && GEO[selProv.value][selMun.value]) || [];
+          llenar(selSec, lista, 'Sector (todos)');
+          selSec.disabled = !lista.length;
+        });
+
+        btnAdd.addEventListener('click', () => {
+          if (!selProv.value) return;
+          const z = { provincia: selProv.value, municipio: selMun.value || '', distrito: selSec.value || '' };
+          if (zonas.some(x => x.provincia === z.provincia && x.municipio === z.municipio && x.distrito === z.distrito)) {
+            mostrarMsg('Esa zona ya está en tu lista.', false); return;
+          }
+          zonas.push(z);
+          pintarChips(); mostrarMsg('', true);
+          selProv.value = ''; selProv.dispatchEvent(new Event('change'));
+        });
+
+        function pintarChips() {
+          chipsBox.innerHTML = '';
+          if (!zonas.length) {
+            chipsBox.innerHTML = '<div class="nz-vacio">Aún no has agregado zonas.</div>';
+            return;
+          }
+          zonas.forEach((z, i) => {
+            const chip = document.createElement('span'); chip.className = 'nz-chip';
+            const t = document.createElement('span'); t.textContent = '📍 ' + nombreZona(z);
+            const b = document.createElement('button'); b.type = 'button'; b.title = 'Quitar'; b.textContent = '✕';
+            b.addEventListener('click', () => { zonas.splice(i, 1); pintarChips(); });
+            chip.appendChild(t); chip.appendChild(b); chipsBox.appendChild(chip);
+          });
+        }
+
+        function pintarModo() {
+          $('nzModoTodas').classList.toggle('activo', modo === 'todas');
+          $('nzModoElegidas').classList.toggle('activo', modo === 'elegidas');
+          panel.style.display = modo === 'elegidas' ? 'block' : 'none';
+        }
+        document.querySelectorAll('.nz-modo').forEach(b => b.addEventListener('click', () => {
+          modo = b.dataset.modo; pintarModo(); mostrarMsg('', true);
+        }));
+
+        btnSave.addEventListener('click', async () => {
+          if (modo === 'elegidas' && !zonas.length) {
+            mostrarMsg('Agrega al menos una zona, o elige "Todas las zonas".', false); return;
+          }
+          if (!uid || typeof db === 'undefined' || !db) { mostrarMsg('Inicia sesión para guardar tus preferencias.', false); return; }
+          btnSave.disabled = true;
+          try {
+            await db.collection('usuarios').doc(uid).set({ notifZonas: { modo, zonas } }, { merge: true });
+            mostrarMsg('✅ Preferencias guardadas. La campanita ya usará estas zonas.', true);
+          } catch (e) {
+            console.error('Error al guardar zonas:', e);
+            mostrarMsg('No se pudo guardar. Intenta de nuevo.', false);
+          }
+          btnSave.disabled = false;
+        });
+
+        pintarModo(); pintarChips();
+
+        // Cargar lo guardado cuando haya sesión
+        firebase.auth().onAuthStateChanged(async (user) => {
+          if (!user) return;
+          uid = user.uid;
+          try {
+            const snap = await db.collection('usuarios').doc(uid).get();
+            const nz = snap.exists && snap.data().notifZonas;
+            if (nz) {
+              modo = nz.modo === 'elegidas' ? 'elegidas' : 'todas';
+              zonas = Array.isArray(nz.zonas) ? nz.zonas : [];
+              pintarModo(); pintarChips();
+            }
+          } catch (e) { console.error('Error al leer zonas:', e); }
+        });
+      })();
+    </script>
+
+    <!-- Campanita de notificaciones y menú de usuario (igual que en las demás páginas) -->
     <script type="module" src="notifications.js"></script>
 
     <!-- Menú hamburguesa (móvil) -->
@@ -553,7 +1999,6 @@
         menuToggle.setAttribute('aria-expanded', isOpen);
       });
 
-      // Cierra el menú al tocar un link
       document.querySelectorAll('.mobile-nav-link').forEach(link => {
         link.addEventListener('click', () => {
           mobileNav.classList.remove('open');
@@ -562,7 +2007,5 @@
         });
       });
     </script>
-
-<script src="deslizar.js" data-destino="inicio-vehiculos.html" data-lado="der" data-texto="Vehículos"></script>
 </body>
 </html>
