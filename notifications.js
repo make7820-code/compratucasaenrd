@@ -13,8 +13,63 @@ const RUTA_PANEL_EMPRESA = 'mensajes/mensajesempresa.html';
 
 const ROLES_STAFF = ['agente', 'agentepro', 'admin', 'superadmin'];
 
+// ===== MODO DEL SITIO: "casas" o "vehiculos" =====
+// Cada página lo declara con <body data-notif-modo="casas|vehiculos">.
+// Si no lo declara (ej. perfil.html), se usa el último sitio visitado (localStorage 'modoSitio').
+// Así la campanita de vehículos solo avisa de vehículos, y la de casas solo de propiedades.
+const COLECCION_VEHICULOS = 'vehiculos'; // ⚠️ nombre de la colección de vehículos en Firestore
+let MODO = 'casas';
+function detectarModo() {
+  let m = '';
+  try { m = (document.body && document.body.dataset.notifModo) || ''; } catch (e) {}
+  if (!m) { try { m = localStorage.getItem('modoSitio') || ''; } catch (e) {} }
+  m = String(m).toLowerCase();
+  return (m === 'vehiculos' || m === 'carros' || m === 'coches') ? 'vehiculos' : 'casas';
+}
+
+// Un chat (mensajes.propertyId) es de vehículo si ese id existe en la colección de vehículos.
+const cacheEsVehiculo = {};
+async function esChatVehiculo(propId) {
+  if (!propId || propId === 'general' || propId.startsWith('solicitud_') || propId.startsWith('perfil-agente-')) return false;
+  if (propId in cacheEsVehiculo) return cacheEsVehiculo[propId];
+  let r = false;
+  try { r = (await getDoc(doc(db, COLECCION_VEHICULOS, propId))).exists(); } catch (e) { /* ignorar */ }
+  cacheEsVehiculo[propId] = r;
+  return r;
+}
+async function filtrarChatsPorModo(lista) {
+  const flags = await Promise.all(lista.map(c => esChatVehiculo(c.propertyId)));
+  return lista.filter((c, i) => (MODO === 'vehiculos') === flags[i]);
+}
+
+// Fecha de publicación de un vehículo como ISO (acepta string, Timestamp de Firestore o número)
+function fechaISO(v) {
+  const f = v.fechaCreacion ?? v.createdAt ?? v.fechaPublicacion ?? v.fecha ?? null;
+  if (!f) return '';
+  if (typeof f === 'string') return f;
+  if (typeof f.toDate === 'function') return f.toDate().toISOString();
+  if (typeof f === 'number') return new Date(f).toISOString();
+  return '';
+}
+function normalizarVehiculo(id, v) {
+  const imgs = Array.isArray(v.imagenes) && v.imagenes.length ? v.imagenes : (v.image ? [v.image] : []);
+  return {
+    id, esVehiculo: true,
+    titulo: v.titulo || [v.marca, v.modelo, v.anio].filter(Boolean).join(' ') || 'Vehículo',
+    operacion: v.oferta || v.operacion || 'Venta',
+    precio: v.precio, moneda: v.moneda, precioAlquiler: v.precioAlquiler, monedaAlquiler: v.monedaAlquiler,
+    imagenes: imgs,
+    ubicacion: v.ubicacion || [v.sector, v.provincia].filter(Boolean).join(', ') || 'República Dominicana',
+    provincia: v.provincia || '', municipio: v.municipio || '', distrito: v.distrito || '',
+    archivada: v.archivada === true || v.archivado === true,
+    creadoPorUid: v.creadoPorUid || v.uid || v.userId || '',
+    fechaCreacion: fechaISO(v)
+  };
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const authContainer = document.getElementById('authContainer');
+  MODO = detectarModo();
   // Si la página tiene este contenedor (ej. el panel de empresa), la campanita se dibuja
   // SOLO ahí y no se toca el menú de perfil que esa página ya tiene.
   const bellContainer = document.getElementById('notifBellContainer');
@@ -93,23 +148,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const NOTIFICAR_AL_AUTOR = true;
     const desde = new Date(Date.now() - DIAS_VENTANA * 24 * 60 * 60 * 1000).toISOString();
 
-    // Escuchar en tiempo real las últimas propiedades publicadas
-    const qProps = query(collection(db, "propiedades"), orderBy("fechaCreacion", "desc"), limit(50));
-    onSnapshot(qProps, (snap) => {
-      newProps = snap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .filter(p =>
-          p.archivada !== true &&
-          (NOTIFICAR_AL_AUTOR || p.creadoPorUid !== user.uid) &&
-          p.fechaCreacion && p.fechaCreacion > desde
-        );
-      lastPropsError = "";
-      rerender();
-    }, (err) => {
-      console.error("[Notificaciones] Error al leer 'propiedades':", err);
-      lastPropsError = (err && (err.code || err.message)) || "error desconocido";
-      rerender();
-    });
+    // Escuchar en tiempo real lo último publicado: SOLO casas o SOLO vehículos, según la página
+    if (MODO === 'vehiculos') {
+      onSnapshot(collection(db, COLECCION_VEHICULOS), (snap) => {
+        newProps = snap.docs
+          .map(d => normalizarVehiculo(d.id, d.data()))
+          .filter(p =>
+            !p.archivada &&
+            (NOTIFICAR_AL_AUTOR || p.creadoPorUid !== user.uid) &&
+            p.fechaCreacion && p.fechaCreacion > desde
+          )
+          .sort((a, b) => (a.fechaCreacion < b.fechaCreacion ? 1 : -1))
+          .slice(0, 50);
+        lastPropsError = "";
+        rerender();
+      }, (err) => {
+        console.error("[Notificaciones] Error al leer vehículos:", err);
+        lastPropsError = (err && (err.code || err.message)) || "error desconocido";
+        rerender();
+      });
+    } else {
+      const qProps = query(collection(db, "propiedades"), orderBy("fechaCreacion", "desc"), limit(50));
+      onSnapshot(qProps, (snap) => {
+        newProps = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(p =>
+            p.archivada !== true &&
+            (NOTIFICAR_AL_AUTOR || p.creadoPorUid !== user.uid) &&
+            p.fechaCreacion && p.fechaCreacion > desde
+          );
+        lastPropsError = "";
+        rerender();
+      }, (err) => {
+        console.error("[Notificaciones] Error al leer 'propiedades':", err);
+        lastPropsError = (err && (err.code || err.message)) || "error desconocido";
+        rerender();
+      });
+    }
 
     // Escuchar mensajes en tiempo real para las notificaciones globales (como cliente)
     const q = query(collection(db, "mensajes"), where("userId", "==", user.uid));
@@ -145,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      const convs = Array.from(conversationsMap.values());
+      const convs = await filtrarChatsPorModo(Array.from(conversationsMap.values()));
 
       // Usar la primera imagen real de la publicación (no la imagen por defecto)
       await Promise.all(convs.map(async c => {
@@ -200,6 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         let lista = Array.from(mapa.values()).filter(c => c.noLeido);
+        lista = await filtrarChatsPorModo(lista);
 
         // Agentes/agentepro solo ven lo suyo; admin y superadmin ven todo (igual que el panel)
         if (!esAdmin) {
@@ -444,10 +520,10 @@ function renderGlobalNavbar(container, bellContainer, userId, displayName, avata
                 const price = formatPropPrice(p);
                 const meta = [p.operacion, price].filter(Boolean).join(' · ');
                 return `
-                <div class="notification-item" data-newprop="${esc(p.id)}" style="${itemStyle}">
+                <div class="notification-item" data-newprop="${esc(p.id)}"${p.esVehiculo ? ' data-vehiculo="1"' : ''} style="${itemStyle}">
                   ${thumbCarrusel(listaDeImagenes(p), img, imgFallback, 44, 8)}
                   <div style="overflow: hidden;">
-                    <div style="font-size: 10px; font-weight: 700; color: #ef4444; text-transform: uppercase; letter-spacing: 0.4px;">🏠 Nueva propiedad</div>
+                    <div style="font-size: 10px; font-weight: 700; color: #ef4444; text-transform: uppercase; letter-spacing: 0.4px;">${p.esVehiculo ? '🚗 Nuevo vehículo' : '🏠 Nueva propiedad'}</div>
                     <div style="font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(p.titulo)}</div>
                     <div style="font-size: 11px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(meta)}</div>
                     <div style="font-size: 11px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">📍 ${esc(p.ubicacion)}</div>
@@ -615,7 +691,8 @@ function renderGlobalNavbar(container, bellContainer, userId, displayName, avata
         addSeenProps(userId, [newPropId]);
         item.remove();          // desaparece de la campanita al instante
         refreshBellState();
-        window.location.href = `${R('detalle.html')}?id=${encodeURIComponent(newPropId)}`;
+        const pagina = item.getAttribute('data-vehiculo') ? 'detalle-vehiculo.html' : 'detalle.html';
+        window.location.href = `${R(pagina)}?id=${encodeURIComponent(newPropId)}`;
         return;
       }
       sessionStorage.setItem(`notifications_cleared_at_${userId}`, Date.now().toString());
