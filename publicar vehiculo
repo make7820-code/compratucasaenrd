@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Publicar vehículo | Compra tu coche en RD</title>
+  <link rel="icon" type="image/x-icon" href="assets/icono.ico?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vehiculos.css">
+  <script>
+    (function(){var t=localStorage.getItem('app_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
+  </script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand-text"><img src="assets/mi-carro.png" alt="Compra tu coche en RD" class="brand-logo" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='assets/mi-carro.jpg'}else if(this.dataset.t==1){this.dataset.t=2;this.src='assets/mi-carro.jpeg'}else if(this.dataset.t==2){this.dataset.t=3;this.src='assets/mi-carro.webp'}else{this.replaceWith(document.createTextNode('Compra tu coche en RD'))}"></a>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html" class="nav-link">🏠 Inicio</a>
+      <a href="vehiculos.html" class="nav-link">🚗 Vehículos</a>
+      <a href="publicar-vehiculo.html" class="nav-link active">🤝 Vender</a>
+    </nav>
+    <div class="header-right">
+      <a href="login.html" class="login-btn" id="loginBtn">🔐 Iniciar sesión</a>
+      <button class="menu-toggle" id="menuToggle">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="form-wrap">
+  <h1 style="font-family:Poppins,sans-serif;margin:0 0 6px">Publicar un vehículo</h1>
+  <p style="color:var(--text-muted);margin:0 0 24px">Carros, motores, camiones, botes y más. Completa los datos y sube buenas fotos.</p>
+
+  <form id="form" novalidate>
+
+    <div class="form-card">
+      <h2>1. ¿Qué vas a publicar?</h2>
+      <div class="form-grid">
+        <div class="field"><label>Categoría *</label><select id="categoria" required></select></div>
+        <div class="field"><label>Tipo de vehículo *</label><select id="tipo" required></select></div>
+        <div class="field"><label>Oferta *</label><select id="oferta" required></select></div>
+        <div class="field"><label>Condición *</label><select id="condicion" required></select></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h2>2. Datos del vehículo</h2>
+      <div class="form-grid">
+        <div class="field"><label>Marca *</label>
+          <input type="text" id="marca" list="listaMarcas" placeholder="Toyota, Honda, Yamaha..." required>
+          <datalist id="listaMarcas"></datalist>
+        </div>
+        <div class="field"><label>Modelo *</label><input type="text" id="modelo" placeholder="Corolla, CR-V, XTZ 125..." required></div>
+        <div class="field"><label>Año *</label><input type="number" id="anio" min="1950" max="2027" placeholder="2020" required></div>
+        <div class="field"><label>Versión / Edición</label><input type="text" id="version" placeholder="LE, Sport, Limited..."></div>
+        <div class="field"><label>Kilometraje / Millaje</label>
+          <div class="filter-row"><input type="number" id="km" min="0" placeholder="45000"><select id="kmUnidad" style="max-width:110px"><option value="km">km</option><option value="mi">millas</option></select></div>
+        </div>
+        <div class="field"><label>Motor / Cilindrada</label><input type="text" id="motor" placeholder="2.0L, 1.8 Turbo, 150cc..."></div>
+        <div class="field"><label>Combustible</label><select id="combustible"></select></div>
+        <div class="field"><label>Transmisión</label><select id="transmision"></select></div>
+        <div class="field"><label>Tracción</label><select id="traccion"></select></div>
+        <div class="field"><label>Color</label><select id="color"></select></div>
+        <div class="field" id="boxPuertas"><label>Puertas</label><select id="puertas"><option value="">—</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div class="field" id="boxPasajeros"><label>Pasajeros / Asientos</label><input type="number" id="pasajeros" min="1" max="80" placeholder="5"></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h2>3. Precio</h2>
+      <div class="form-grid">
+        <div class="field"><label>Precio *</label><input type="text" id="precio" inputmode="numeric" placeholder="850000" required></div>
+        <div class="field"><label>Moneda *</label><select id="moneda"><option value="DOP">RD$ (Pesos)</option><option value="USD">US$ (Dólares)</option></select></div>
+        <div class="field" id="boxAlquiler" style="display:none"><label>Precio de alquiler (por día / mes)</label><input type="text" id="precioAlquiler" inputmode="numeric" placeholder="3500"></div>
+        <div class="field" id="boxMonedaAlq" style="display:none"><label>Moneda del alquiler</label><select id="monedaAlquiler"><option value="DOP">RD$</option><option value="USD">US$</option></select></div>
+      </div>
+      <div class="checks" style="margin-top:16px">
+        <label class="check"><input type="checkbox" id="negociable"> 🤝 Precio negociable</label>
+        <label class="check"><input type="checkbox" id="financiamiento"> 💳 Acepta financiamiento</label>
+        <label class="check"><input type="checkbox" id="permuta"> 🔄 Acepta permuta</label>
+        <label class="check"><input type="checkbox" id="papelesAlDia"> 📄 Papeles / marbete al día</label>
+        <label class="check"><input type="checkbox" id="unicoDueno"> 👤 Único dueño</label>
+        <label class="check"><input type="checkbox" id="importado"> 🌎 Importado (Copart / Subasta)</label>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h2>4. Ubicación y contacto</h2>
+      <div class="form-grid">
+        <div class="field"><label>Provincia *</label><select id="provincia" required></select></div>
+        <div class="field"><label>Sector / Ciudad</label><input type="text" id="sector" placeholder="Los Mina, Piantini..."></div>
+        <div class="field"><label>WhatsApp *</label><input type="tel" id="whatsapp" placeholder="8091234567" required></div>
+        <div class="field"><label>Nombre del vendedor</label><input type="text" id="vendedor" placeholder="Tu nombre o el de tu negocio"></div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h2>5. Equipamiento y extras</h2>
+      <div class="checks" id="extras"></div>
+    </div>
+
+    <div class="form-card">
+      <h2>6. Descripción, fotos y video</h2>
+      <div class="form-grid">
+        <div class="field full"><label>Descripción</label><textarea id="descripcion" placeholder="Cuenta el estado del vehículo, mantenimientos, detalles importantes..."></textarea></div>
+        <div class="field full"><label>Fotos * (hasta 10)</label>
+          <input type="file" id="fotos" accept="image/*" multiple>
+          <div class="hint">La primera foto será la portada. Se comprimen automáticamente.</div>
+          <div class="preview" id="preview"></div>
+        </div>
+        <div class="field full"><label>Link de video (YouTube, opcional)</label><input type="url" id="linkVideo" placeholder="https://youtu.be/..."></div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit" id="btnEnviar">🚀 Publicar vehículo</button>
+    <div class="form-msg" id="msg"></div>
+  </form>
+</div>
+
+<script type="module">
+  import * as fb from './firebase-config.js';
+  import { CATEGORIAS, MARCAS, PROVINCIAS, COMBUSTIBLES, TRANSMISIONES, TRACCIONES, CONDICIONES, OFERTAS, COLORES, EXTRAS, opcionesHtml } from './vehiculos-data.js';
+
+  const $ = id => document.getElementById(id);
+  const MAX_FOTOS = 10;
+
+  // ---------- Llenar selects ----------
+  $('categoria').innerHTML = '<option value="">Selecciona...</option>' + Object.keys(CATEGORIAS).map(c => `<option value="${c}">${c}</option>`).join('');
+  $('categoria').addEventListener('change', () => {
+    const tipos = CATEGORIAS[$('categoria').value] || [];
+    $('tipo').innerHTML = '<option value="">Selecciona...</option>' + opcionesHtml(tipos);
+    ajustarCampos();
+  });
+  $('tipo').innerHTML = '<option value="">Primero elige la categoría</option>';
+  $('oferta').innerHTML = opcionesHtml(OFERTAS);
+  $('condicion').innerHTML = opcionesHtml(CONDICIONES);
+  $('listaMarcas').innerHTML = MARCAS.map(m => `<option value="${m}">`).join('');
+  $('combustible').innerHTML = opcionesHtml(COMBUSTIBLES, '—');
+  $('transmision').innerHTML = opcionesHtml(TRANSMISIONES, '—');
+  $('traccion').innerHTML = opcionesHtml(TRACCIONES, '—');
+  $('color').innerHTML = opcionesHtml(COLORES, '—');
+  $('provincia').innerHTML = opcionesHtml(PROVINCIAS, 'Selecciona...');
+  $('extras').innerHTML = EXTRAS.map(x => `<label class="check"><input type="checkbox" name="extra" value="${x}"> ${x}</label>`).join('');
+
+  // Campos que no aplican a motos, náuticos, etc.
+  function ajustarCampos() {
+    const cat = $('categoria').value;
+    const esAuto = cat.includes('Automóviles');
+    const esMoto = cat.includes('Motos');
+    $('boxPuertas').style.display = esAuto ? '' : 'none';
+    $('boxPasajeros').style.display = (esMoto ? 'none' : '');
+  }
+  $('oferta').addEventListener('change', () => {
+    const alq = $('oferta').value.includes('Alquiler');
+    $('boxAlquiler').style.display = alq ? '' : 'none';
+    $('boxMonedaAlq').style.display = alq ? '' : 'none';
+  });
+
+  // ---------- Fotos ----------
+  let fotos = []; // { blob, url }
+  const comprimir = (file, max = 1280, q = 0.78) => new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error('No se pudo procesar la imagen')), 'image/jpeg', q);
+    };
+    img.onerror = () => rej(new Error('Imagen inválida'));
+    img.src = URL.createObjectURL(file);
+  });
+  const blobToDataUrl = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+
+  function pintarPreview() {
+    $('preview').innerHTML = fotos.map((f, i) => `<div><img src="${f.url}"><button type="button" data-i="${i}">✕</button></div>`).join('');
+  }
+  $('fotos').addEventListener('change', async e => {
+    for (const file of [...e.target.files]) {
+      if (fotos.length >= MAX_FOTOS) break;
+      try { const blob = await comprimir(file); fotos.push({ blob, url: URL.createObjectURL(blob) }); } catch (_) {}
+    }
+    e.target.value = '';
+    pintarPreview();
+  });
+  $('preview').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]');
+    if (b) { fotos.splice(+b.dataset.i, 1); pintarPreview(); }
+  });
+
+  // Sube a Firebase Storage si está exportado en firebase-config.js; si no, guarda como dataURL comprimida
+  async function subirFotos(uid) {
+    const urls = [];
+    const usaStorage = fb.storage && fb.ref && fb.uploadBytes && fb.getDownloadURL;
+    for (let i = 0; i < fotos.length; i++) {
+      if (usaStorage) {
+        const r = fb.ref(fb.storage, `vehiculos/${uid}/${Date.now()}_${i}.jpg`);
+        await fb.uploadBytes(r, fotos[i].blob);
+        urls.push(await fb.getDownloadURL(r));
+      } else {
+        urls.push(await blobToDataUrl(await comprimir(new File([fotos[i].blob], 'f.jpg'), 900, 0.6)));
+      }
+    }
+    return urls;
+  }
+
+  // ---------- Mensajes ----------
+  const msg = (t, tipo) => { $('msg').className = 'form-msg ' + tipo; $('msg').textContent = t; $('msg').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+  // ---------- Enviar ----------
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const user = fb.auth && fb.auth.currentUser;
+    if (!user) { msg('Debes iniciar sesión para publicar un vehículo.', 'err'); return; }
+
+    const v = id => $(id).value.trim();
+    const falta = [['categoria','la categoría'],['tipo','el tipo de vehículo'],['marca','la marca'],['modelo','el modelo'],['anio','el año'],['precio','el precio'],['provincia','la provincia'],['whatsapp','el WhatsApp']].find(([id]) => !v(id));
+    if (falta) { msg(`Falta ${falta[1]}.`, 'err'); return; }
+    if (!fotos.length) { msg('Sube al menos una foto.', 'err'); return; }
+    if (!fb.addDoc || !fb.collection || !fb.db) { msg('Falta exportar addDoc, collection y db desde firebase-config.js.', 'err'); return; }
+
+    $('btnEnviar').disabled = true; $('btnEnviar').textContent = 'Publicando...';
+    try {
+      const imagenes = await subirFotos(user.uid);
+      const sector = v('sector');
+      const data = {
+        titulo: [v('marca'), v('modelo'), v('version'), v('anio')].filter(Boolean).join(' '),
+        categoria: v('categoria'), tipo: v('tipo'), oferta: v('oferta'), condicion: v('condicion'),
+        marca: v('marca'), modelo: v('modelo'), version: v('version'), anio: parseInt(v('anio'), 10),
+        km: parseFloat(v('km')) || 0, kmUnidad: v('kmUnidad'),
+        motor: v('motor'), combustible: v('combustible'), transmision: v('transmision'),
+        traccion: v('traccion'), color: v('color'), puertas: v('puertas'), pasajeros: v('pasajeros'),
+        precio: v('precio').replace(/[^0-9]/g, ''), moneda: v('moneda'),
+        precioAlquiler: v('precioAlquiler').replace(/[^0-9]/g, ''), monedaAlquiler: v('monedaAlquiler'),
+        negociable: $('negociable').checked, financiamiento: $('financiamiento').checked,
+        permuta: $('permuta').checked, papelesAlDia: $('papelesAlDia').checked,
+        unicoDueno: $('unicoDueno').checked, importado: $('importado').checked,
+        provincia: v('provincia'), sector, ubicacion: [sector, v('provincia')].filter(Boolean).join(', '),
+        whatsapp: v('whatsapp').replace(/[^0-9]/g, ''), vendedor: v('vendedor'),
+        extras: [...document.querySelectorAll('input[name=extra]:checked')].map(x => x.value),
+        descripcion: v('descripcion'), linkVideo: v('linkVideo') || null,
+        imagenes, premium: false, archivada: false,
+        creadoPorUid: user.uid, creadoEn: fb.serverTimestamp ? fb.serverTimestamp() : new Date().toISOString()
+      };
+      await fb.addDoc(fb.collection(fb.db, 'vehiculos'), data);
+      msg('✅ ¡Vehículo publicado! Redirigiendo al catálogo...', 'ok');
+      setTimeout(() => location.href = 'vehiculos.html', 1500);
+    } catch (err) {
+      console.error(err);
+      msg('No se pudo publicar: ' + (err.message || err), 'err');
+      $('btnEnviar').disabled = false; $('btnEnviar').textContent = '🚀 Publicar vehículo';
+    }
+  });
+
+  $('menuToggle').addEventListener('click', () => $('mainNav').classList.toggle('open'));
+  if (fb.auth && fb.auth.onAuthStateChanged) {
+    fb.auth.onAuthStateChanged(u => { if (u) { $('loginBtn').textContent = '👤 Mi cuenta'; $('loginBtn').href = 'perfil.html'; } });
+  }
+</script>
+</body>
+</html>
