@@ -26,7 +26,8 @@
     #authContainer{display:flex;align-items:center;gap:15px}
   </style>
 </head>
-<body>
+<body data-notif-modo="vehiculos">
+<script>try{localStorage.setItem('modoSitio','carros');}catch(e){}</script>
 <img class="page-bg" src="assets/mi-fondo-carro.png" alt="" onerror="var r=['assets/mi-fondo-carro.PNG','assets/mi-fondo-carro.png.png','mi-fondo-carro.png'],i=+this.dataset.i||0;if(r[i]){this.dataset.i=i+1;this.src=r[i]}else{this.remove()}">
 
 <header class="site-header">
