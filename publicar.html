@@ -1350,6 +1350,10 @@
       #modalPdf .pdf-mini-btn:hover { border-color: #f59e0b; color: #f59e0b; }
       #modalPdf .pdf-lista-sectores { max-height: 220px; overflow-y: auto; border: 1px solid var(--card-border); border-radius: 12px; padding: 6px; margin-top: 8px; }
       #modalPdf .pdf-sector-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+      #modalPdf .pdf-muni-head { display: flex; align-items: center; gap: 10px; padding: 10px; margin-top: 6px; border-radius: 8px; background: rgba(245,158,11,0.12); font-weight: 700; font-size: 14px; cursor: pointer; }
+      #modalPdf .pdf-muni-head span { flex: 1; }
+      #modalPdf .pdf-muni-head em { font-style: normal; font-size: 12px; color: var(--text-muted); }
+      #modalPdf .pdf-sector-item.pdf-sector-hijo { padding-left: 32px; }
       #modalPdf .pdf-sector-item:hover { background: rgba(245,158,11,0.08); }
       #modalPdf .pdf-sector-item span { flex: 1; }
       #modalPdf .pdf-sector-item em { font-style: normal; font-size: 12px; color: var(--text-muted); background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 999px; padding: 1px 9px; }
@@ -1405,13 +1409,13 @@
 
           <div class="pdf-seccion">
             <h4>
-              <span>📍 Sectores</span>
+              <span>📍 Municipios y sectores</span>
               <span class="pdf-mini-btns">
                 <button type="button" class="pdf-mini-btn" onclick="pdfMarcarSectores(true)">Todos</button>
                 <button type="button" class="pdf-mini-btn" onclick="pdfMarcarSectores(false)">Ninguno</button>
               </span>
             </h4>
-            <input type="text" id="pdfBuscarSector" class="publish-control" placeholder="Buscar sector..." oninput="pdfBuscarSector()" autocomplete="off">
+            <input type="text" id="pdfBuscarSector" class="publish-control" placeholder="Buscar sector o municipio..." oninput="pdfBuscarSector()" autocomplete="off">
             <div class="pdf-lista-sectores" id="pdfListaSectores"></div>
           </div>
 
@@ -1456,13 +1460,25 @@
               <div>
                 <label class="pdf-lbl" for="pdfOrden">Ordenar por</label>
                 <select id="pdfOrden" class="publish-control">
-                  <option value="sector">Sector → Nombre</option>
+                  <option value="sector">Municipio → Sector → Nombre</option>
                   <option value="nombre">Nombre</option>
                   <option value="habitaciones">Habitaciones</option>
                 </select>
               </div>
             </div>
-            <label class="pdf-check-linea"><input type="checkbox" id="pdfAgrupar" checked> Agrupar por sector (con encabezado por cada sector)</label>
+            <label class="pdf-check-linea"><input type="checkbox" id="pdfAgrupar" checked> Agrupar por municipio y sector (con encabezado por cada uno)</label>
+            <div id="pdfFilaFotos" style="margin-top:4px;">
+              <label class="pdf-check-linea"><input type="checkbox" id="pdfIncluirFotos" checked onchange="document.getElementById('pdfFilaNumFotos').style.display = this.checked ? 'flex' : 'none'"> 🖼️ Incluir fotos de cada propiedad (solo PDF)</label>
+              <div class="pdf-fila" id="pdfFilaNumFotos" style="margin:2px 0 6px 28px;">
+                <div>
+                  <label class="pdf-lbl" for="pdfNumFotos">Fotos por propiedad</label>
+                  <select id="pdfNumFotos" class="publish-control">
+                    <option value="1">1 (la principal)</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option>
+                  </select>
+                </div>
+              </div>
+              <p style="font-size:12px; color:var(--text-muted); margin:0 0 6px 28px;">Con fotos el PDF pesa más y tarda unos segundos extra en generarse.</p>
+            </div>
             <label class="pdf-check-linea" id="pdfFilaAgente" style="display:none;"><input type="checkbox" id="pdfIncluirAgente"> Incluir nombre del agente</label>
           </div>
 
@@ -2102,7 +2118,14 @@
         },
         "Dajabón": { "Dajabón": [], "El Pino": [], "Loma de Cabrera": [], "Partido": [], "Restauración": [] },
         "Distrito Nacional": {
-          "Santo Domingo de Guzmán": ["Piantini","Naco","Gazcue","Ensanche Julieta","Zona Colonial","La Julia","Los Ríos"]
+          "Santo Domingo de Guzmán": ["Piantini","Naco","Gazcue","Ensanche Julieta","Zona Colonial","La Julia","Los Ríos",
+            "24 de Abril","Altos de Arroyo Hondo","Arroyo Hondo","Atala","Bella Vista","Buenos Aires del Mirador","Capotillo",
+            "Cerros de Arroyo Hondo","Ciudad Nueva","Cristo Rey","Domingo Savio","El Millón","El Vergel","Ensanche Espaillat",
+            "Ensanche La Fe","Ensanche Luperón","Ensanche Miraflores","Ensanche Quisqueya","Evaristo Morales","Gualey","Honduras",
+            "Jardines del Norte","La Esperilla","La Zurza","Los Cacicazgos","Los Jardines","Los Peralejos","Los Prados",
+            "Los Restauradores","Manganagua","María Auxiliadora","Mejoramiento Social","Mirador Norte","Mirador Sur","Paraíso",
+            "Renacimiento","San Carlos","Serrallés","Simón Bolívar","Urbanización Fernández","Villa Consuelo","Villa Francisca",
+            "Villa Juana","Villas Agrícolas","Zona Universitaria"]
         },
         "Duarte": {
           "San Francisco de Macorís": ["Arroyo Seco","Las Guáranas"], "Arenoso": [], "Castillo": [],
@@ -2114,9 +2137,11 @@
         "Hato Mayor": { "Hato Mayor del Rey": [], "Sabana de la Mar": [], "El Valle": [] },
         "Hermanas Mirabal": { "Salcedo": [], "Tenares": [], "Villa Tapia": [] },
         "Independencia": { "Jimaní": [], "Cristóbal": [], "Duvergé": [], "La Descubierta": [], "Mella": [], "Postrer Río": [] },
-        "La Altagracia": { "Higüey": ["Bávaro","Verón","Punta Cana"], "San Rafael del Yuma": [] },
-        "La Romana": { "La Romana": [], "Guaymate": [], "Villa Hermosa": [] },
-        "La Vega": { "La Vega": [], "Constanza": [], "Jarabacoa": [], "Jima Abajo": [] },
+        "La Altagracia": { "Higüey": ["Bávaro","Verón","Punta Cana","Cap Cana","Uvero Alto","Macao","Cortecito","Arena Gorda",
+            "Cabeza de Toro","Friusa","Los Corales","Juanillo","La Otra Banda","Lagunas de Nisibón"],
+          "San Rafael del Yuma": ["Bayahibe","Boca de Yuma"] },
+        "La Romana": { "La Romana": ["Casa de Campo","Buena Vista"], "Guaymate": [], "Villa Hermosa": [] },
+        "La Vega": { "La Vega": ["El Ranchito","Río Verde Arriba"], "Constanza": ["La Sabina","Tireo"], "Jarabacoa": ["Buena Vista","Manabao"], "Jima Abajo": [] },
         "María Trinidad Sánchez": { "Nagua": [], "Cabrera": [], "El Factor": [], "Río San Juan": [] },
         "Monseñor Nouel": { "Bonao": [], "Maimón": [], "Piedra Blanca": [] },
         "Montecristi": {
@@ -2127,13 +2152,13 @@
         "Pedernales": { "Pedernales": [], "Oviedo": [] },
         "Peravia": { "Baní": [], "Matanzas": [], "Nizao": [] },
         "Puerto Plata": {
-          "Puerto Plata": [], "Altamira": [], "Guananico": [], "Imbert": [], "Los Hidalgos": [],
-          "Luperón": [], "Sosúa": ["Cabarete"], "Villa Isabela": [], "Villa Montellano": []
+          "Puerto Plata": ["Playa Dorada","Costambar","Cofresí","Maimón","Yásica Arriba"], "Altamira": [], "Guananico": [], "Imbert": [], "Los Hidalgos": [],
+          "Luperón": [], "Sosúa": ["Cabarete","Sabaneta de Yásica"], "Villa Isabela": [], "Villa Montellano": []
         },
-        "Samaná": { "Samaná": [], "Las Terrenas": [], "Sánchez": [] },
+        "Samaná": { "Samaná": ["Las Galeras","El Limón"], "Las Terrenas": ["El Portillo"], "Sánchez": [] },
         "San Cristóbal": {
-          "San Cristóbal": [], "Bajos de Haina": [], "Cambita Garabitos": [], "Los Cacaos": [],
-          "Sabana Grande de Palenque": [], "San Gregorio de Nigua": [], "Villa Altagracia": [], "Yaguate": []
+          "San Cristóbal": ["Hato Damas","Madre Vieja"], "Bajos de Haina": ["El Carril","Quita Sueño"], "Cambita Garabitos": [], "Los Cacaos": [],
+          "Sabana Grande de Palenque": [], "San Gregorio de Nigua": [], "Villa Altagracia": ["La Cumbre","Medina"], "Yaguate": []
         },
         "San José de Ocoa": { "San José de Ocoa": [], "Rancho Arriba": [], "Sabana Larga": [] },
         "San Juan": {
@@ -2141,25 +2166,143 @@
           "Las Matas de Farfán": [], "Vallejuelo": []
         },
         "San Pedro de Macorís": {
-          "San Pedro de Macorís": [], "Consuelo": [], "Guayacanes": [], "Quisqueya": [],
+          "San Pedro de Macorís": [], "Consuelo": [], "Guayacanes": ["Juan Dolio"], "Quisqueya": [],
           "Ramón Santana": [], "San José de Los Llanos": []
         },
         "Sánchez Ramírez": { "Cotuí": [], "Cevicos": [], "Fantino": [], "La Mata": [] },
         "Santiago": {
-          "Santiago de los Caballeros": ["Gurabo","Cienfuegos","Los Jardines","Bella Vista"],
+          "Santiago de los Caballeros": ["Gurabo","Cienfuegos","Los Jardines","Bella Vista","Jardines Metropolitanos","Villa Olga",
+            "Las Colinas","Rafey","La Trinitaria","El Embrujo","Cerros de Gurabo","Pueblo Nuevo","Baracoa","Reparto del Este",
+            "Pekín","La Lotería","Hoya del Caimito","Pontezuela","Hato del Yaque","Nibaje","Los Salados","Tierra Alta",
+            "Ensanche Bermúdez","La Canela","San Francisco de Jacagua"],
           "Bisonó": [], "Jánico": [], "Licey al Medio": [], "Puñal": [], "Sabana Iglesia": [],
           "San José de las Matas": [], "Tamboril": [], "Villa González": []
         },
         "Santiago Rodríguez": { "San Ignacio de Sabaneta": [], "Los Almácigos": [], "Monción": [] },
         "Santo Domingo": {
-          "Santo Domingo Este": ["Los Mina","Ensanche Ozama","Alma Rosa","Invivienda","Las Américas","Los Frailes","San Isidro","Villa Faro","La Ureña","Ciudad Juan Bosch"],
-          "Santo Domingo Norte": ["Sabana Perdida","Villa Mella","Los Guaricanos"],
-          "Santo Domingo Oeste": ["Manoguayabo","Buenos Aires","Herrera"],
-          "Boca Chica": [], "Los Alcarrizos": [], "Pedro Brand": [], "San Antonio de Guerra": [],
+          "Santo Domingo Este": ["Los Mina","Ensanche Ozama","Alma Rosa","Invivienda","Las Américas","Los Frailes","San Isidro","Villa Faro","La Ureña","Ciudad Juan Bosch",
+            "Alma Rosa I","Alma Rosa II","Brisas del Este","Cancino","Cancino Adentro","El Almirante","Ensanche Isabelita",
+            "Hacienda Estrella","Hainamosa","Los Tres Brazos","Los Tres Ojos","Los Trinitarios","Lucerna","Mendoza",
+            "Mirador del Este","Prados de San Luis","Urbanización Italia","Villa Carmen","Villa Duarte"],
+          "Santo Domingo Norte": ["Sabana Perdida","Villa Mella","Los Guaricanos","Mamá Tingó","Ciudad Modelo"],
+          "Santo Domingo Oeste": ["Manoguayabo","Buenos Aires","Herrera","Engombe","Bayona","Las Palmas de Herrera","Hato Nuevo"],
+          "Boca Chica": ["Andrés"], "Los Alcarrizos": ["Pantoja"], "Pedro Brand": ["La Cuaba"], "San Antonio de Guerra": [],
           "La Victoria": [], "La Caleta": []
         },
         "Valverde": { "Mao": [], "Esperanza": [], "Laguna Salada": [] }
       };
+
+      /* =========================================================
+         UTILIDADES DE UBICACIÓN: normalizar, buscar sector -> municipio,
+         agregar sectores nuevos y detectar la ubicación desde el pin del mapa
+      ========================================================= */
+      const geoNorm = (t) => (t == null ? '' : String(t))
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/\b(primera|primero)\b/g, 'i').replace(/\b(segunda|segundo)\b/g, 'ii').replace(/\b(tercera|tercero)\b/g, 'iii')
+        .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+      const CLAVE_SECTORES_EXTRA = 'sectoresExtraDetectados_v1';
+      function agregarSectorGeo(prov, mun, nombre, guardar = true) {
+        if (!nombre || !geoData[prov] || !geoData[prov][mun]) return false;
+        const lista = geoData[prov][mun];
+        if (lista.some(x => geoNorm(x) === geoNorm(nombre))) return false;
+        lista.push(nombre);
+        if (guardar) {
+          try {
+            const g = JSON.parse(localStorage.getItem(CLAVE_SECTORES_EXTRA) || '[]');
+            g.push({ prov, mun, nombre });
+            localStorage.setItem(CLAVE_SECTORES_EXTRA, JSON.stringify(g));
+          } catch (e) {}
+        }
+        return true;
+      }
+      try {
+        JSON.parse(localStorage.getItem(CLAVE_SECTORES_EXTRA) || '[]').forEach(x => agregarSectorGeo(x.prov, x.mun, x.nombre, false));
+      } catch (e) {}
+
+      // Dado un sector (y opcionalmente la provincia) devuelve el municipio al que pertenece según geoData.
+      function geoMunicipioDeSector(sector, provincia) {
+        const n = geoNorm(sector);
+        if (!n) return null;
+        const provs = provincia && geoData[provincia] ? [provincia] : Object.keys(geoData);
+        for (const pv of provs) {
+          for (const mun of Object.keys(geoData[pv])) {
+            if (geoData[pv][mun].some(x => geoNorm(x) === n)) return mun;
+          }
+        }
+        return null;
+      }
+
+      const GEO_ISO_PROV = {
+        'DO-01':'Distrito Nacional','DO-02':'Azua','DO-03':'Bahoruco','DO-04':'Barahona','DO-05':'Dajabón','DO-06':'Duarte',
+        'DO-07':'Elías Piña','DO-08':'El Seibo','DO-09':'Espaillat','DO-10':'Independencia','DO-11':'La Altagracia',
+        'DO-12':'La Romana','DO-13':'La Vega','DO-14':'María Trinidad Sánchez','DO-15':'Montecristi','DO-16':'Pedernales',
+        'DO-17':'Peravia','DO-18':'Puerto Plata','DO-19':'Hermanas Mirabal','DO-20':'Samaná','DO-21':'San Cristóbal',
+        'DO-22':'San Juan','DO-23':'San Pedro de Macorís','DO-24':'Sánchez Ramírez','DO-25':'Santiago','DO-26':'Santiago Rodríguez',
+        'DO-27':'Valverde','DO-28':'Monseñor Nouel','DO-29':'Monte Plata','DO-30':'Hato Mayor','DO-31':'San José de Ocoa','DO-32':'Santo Domingo'
+      };
+
+      function geoCoincide(lista, valor) {
+        const v = geoNorm(valor);
+        if (!v) return null;
+        let hit = lista.find(x => geoNorm(x) === v);
+        if (hit) return hit;
+        // coincidencia parcial (ej. "Municipio Santo Domingo Este" o "Alma Rosa Primera")
+        hit = lista.find(x => { const n = geoNorm(x); return n.length >= 5 && (v.includes(n) || (v.length >= 5 && n.includes(v))); });
+        return hit || null;
+      }
+
+      // addr = objeto "address" que devuelve el geocodificador inverso (OpenStreetMap / Nominatim).
+      function geoResolverDesdeDireccion(addr) {
+        if (!addr) return null;
+        let prov = GEO_ISO_PROV[addr['ISO3166-2-lvl4']] || GEO_ISO_PROV[addr['ISO3166-2-lvl3']] || null;
+        if (!prov) {
+          const st = String(addr.state || '').replace(/^provincia\s+/i, '').replace(/\s+province$/i, '');
+          prov = Object.keys(geoData).find(k => geoNorm(k) === geoNorm(st)) || null;
+        }
+        if (!prov || !geoData[prov]) return null;
+
+        const provN = geoNorm(prov);
+        const especificas = ['neighbourhood','suburb','quarter','residential','hamlet','city_district','village','borough','locality']
+          .map(k => addr[k]).filter(Boolean);
+        const generales = ['municipality','city','town','county','state_district']
+          .map(k => addr[k]).filter(Boolean);
+        const todas = [...especificas, ...generales].filter(v => geoNorm(v) !== provN);
+
+        const munes = Object.keys(geoData[prov]);
+        let mun = munes.length === 1 ? munes[0] : null;
+        if (!mun) {
+          for (const v of generales) { const m = geoCoincide(munes, v); if (m) { mun = m; break; } }
+        }
+        let sector = null;
+        if (!mun) {
+          // Sin municipio claro: buscar el sector en todos los municipios de la provincia.
+          outer: for (const v of especificas) {
+            for (const m of munes) {
+              const h = geoCoincide(geoData[prov][m], v);
+              if (h) { mun = m; sector = h; break outer; }
+            }
+          }
+        }
+        if (!mun) return null;
+        if (!sector) {
+          for (const v of especificas) { const h = geoCoincide(geoData[prov][mun], v); if (h) { sector = h; break; } }
+        }
+        if (!sector) {
+          for (const v of generales) {
+            if (geoNorm(v) === geoNorm(mun)) continue;
+            const h = geoData[prov][mun].find(x => geoNorm(x) === geoNorm(v));
+            if (h) { sector = h; break; }
+          }
+        }
+        // Sector que el mapa conoce pero nuestra lista no: se sugiere para agregarlo.
+        let sugerido = null;
+        if (!sector) {
+          const munN = geoNorm(mun);
+          sugerido = especificas.find(v => ![provN, munN].includes(geoNorm(v))) || null;
+        }
+        return { prov, mun, sector, sugerido };
+      }
 
       /* =========================================================
          LISTA DE EXTRAS / COMODIDADES DISPONIBLES
@@ -2325,7 +2468,7 @@
           const distritos = (prov && mun && geoData[prov] && geoData[prov][mun]) ? geoData[prov][mun] : [];
           if (distritos.length) {
             disSel.disabled = false;
-            distritos.forEach(d => {
+            [...distritos].sort((a,b) => a.localeCompare(b,'es')).forEach(d => {
               const opt = document.createElement('option');
               opt.value = d;
               opt.textContent = d;
@@ -3366,6 +3509,66 @@
         return libreriaPDFPromise;
       }
 
+      // ===== Agrupa por Municipio -> Sector (ordenados alfabéticamente) =====
+      function agruparMuniSector(lista, opc) {
+        const cmp = (x, y) => x.localeCompare(y, 'es', { sensitivity: 'base' });
+        const tmp = new Map();
+        lista.forEach(p => {
+          const m = opc.municipioDe(p), sc = opc.sectorDe(p);
+          if (!tmp.has(m)) tmp.set(m, new Map());
+          const ms = tmp.get(m);
+          if (!ms.has(sc)) ms.set(sc, []);
+          ms.get(sc).push(p);
+        });
+        const out = new Map();
+        Array.from(tmp.keys()).sort(cmp).forEach(m => {
+          const ms = tmp.get(m), o2 = new Map();
+          Array.from(ms.keys()).sort(cmp).forEach(sc => o2.set(sc, ms.get(sc)));
+          out.set(m, o2);
+        });
+        return out;
+      }
+
+      // ===== Fotos para el PDF: se descargan, se recortan y se comprimen =====
+      const cacheFotosPdf = new Map();
+      function cargarFotoPdf(url, tw, th) {
+        const key = url + '|' + tw + 'x' + th;
+        if (cacheFotosPdf.has(key)) return cacheFotosPdf.get(key);
+        const prom = (async () => {
+          const ctrl = new AbortController();
+          const to = setTimeout(() => ctrl.abort(), 25000);
+          let objUrl = null;
+          try {
+            const resp = await fetch(url, { mode: 'cors', signal: ctrl.signal });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            objUrl = URL.createObjectURL(await resp.blob());
+            const img = await new Promise((ok, no) => {
+              const i = new Image();
+              i.onload = () => ok(i); i.onerror = () => no(new Error('imagen no válida'));
+              i.src = objUrl;
+            });
+            const W = tw * 4, H = th * 4;           // 4 px por punto: nítido sin pesar demasiado
+            const cv = document.createElement('canvas');
+            cv.width = W; cv.height = H;
+            const cx = cv.getContext('2d');
+            cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, W, H);
+            const esc = Math.max(W / img.naturalWidth, H / img.naturalHeight);   // recorte tipo "cover"
+            const w = img.naturalWidth * esc, h = img.naturalHeight * esc;
+            cx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+            return cv.toDataURL('image/jpeg', 0.72);
+          } finally {
+            clearTimeout(to);
+            if (objUrl) URL.revokeObjectURL(objUrl);
+          }
+        })().catch(err => {
+          console.warn('No se pudo cargar la foto para el PDF:', url, err);
+          cacheFotosPdf.delete(key);
+          return null;
+        });
+        cacheFotosPdf.set(key, prom);
+        return prom;
+      }
+
       // ===== Construye el PDF (recibe jsPDF, autoTable, las secciones ya filtradas y las opciones) =====
       // secciones = [{ nombre, lista }]  (disponibles y/o archivadas, siempre por separado)
       function construirPdfPropiedades(jsPDF, autoTable, secciones, opc) {
@@ -3403,6 +3606,11 @@
 
         const agrupar = !!opc.agruparPorSector;
         const incluirAgente = !!opc.incluirAgente;
+        const conFotos = !!opc.conFotos;
+        const numFotos = Math.max(1, Math.min(4, Number(opc.numFotos) || 1));
+        const colsFoto = numFotos === 1 ? 1 : 2;
+        const tW = 78, tH = 58;                               // tamaño de cada foto (pt)
+        const anchoFoto = colsFoto * tW + (colsFoto + 1) * 4;
 
         const notasDe = (p) => {
           const n = [];
@@ -3419,15 +3627,27 @@
           if (p.precioAlquiler) partes.push('Alquiler: ' + p.precioAlquiler);
           return partes.join('\n') || 'N/D';
         };
+        const celdaFoto = (p) => {
+          const fotos = (opc.fotosDe ? opc.fotosDe(p) : []).slice(0, numFotos);
+          if (!fotos.length) {
+            return { content: 'Sin foto', fotos: [], styles: { minCellHeight: tH + 8, textColor: [156, 163, 175], halign: 'center', fontSize: 7.5 } };
+          }
+          const filas = Math.ceil(fotos.length / colsFoto);
+          return { content: '', fotos, styles: { minCellHeight: filas * (tH + 4) + 4 } };
+        };
 
-        const cabecera = ['#', 'Nombre'];
-        if (!agrupar) cabecera.push('Sector');
+        const cabecera = ['#'];
+        if (conFotos) cabecera.push('Foto');
+        cabecera.push('Nombre');
+        if (!agrupar) cabecera.push('Municipio', 'Sector');
         cabecera.push('Hab.', 'Baños', 'Parq.', 'Operación', 'Tipo', 'Metros', 'Precio', 'Notas');
         if (incluirAgente) cabecera.push('Agente');
 
         const filaDe = (p, n) => {
-          const f = [String(n), p.titulo || 'Sin título'];
-          if (!agrupar) f.push(opc.sectorDe(p));
+          const f = [String(n)];
+          if (conFotos) f.push(celdaFoto(p));
+          f.push(p.titulo || 'Sin título');
+          if (!agrupar) f.push(opc.municipioDe(p), opc.sectorDe(p));
           f.push(
             p.habitaciones ?? '-', p.banos ?? '-', p.parqueos ?? '-',
             p.operacion || 'Venta', p.tipo || 'Casa', p.metros || '-',
@@ -3438,18 +3658,19 @@
         };
 
         const nCols = cabecera.length;
-        const iPrecio = cabecera.indexOf('Precio');
+        const ix = (n) => cabecera.indexOf(n);
         const estilosCol = {
           0: { cellWidth: 24, halign: 'center' },
-          [cabecera.indexOf('Hab.')]: { cellWidth: 34, halign: 'center' },
-          [cabecera.indexOf('Baños')]: { cellWidth: 38, halign: 'center' },
-          [cabecera.indexOf('Parq.')]: { cellWidth: 36, halign: 'center' },
-          [cabecera.indexOf('Metros')]: { cellWidth: 44, halign: 'center' },
-          1: { cellWidth: 150 },
-          [cabecera.indexOf('Operación')]: { cellWidth: 70 },
-          [iPrecio]: { cellWidth: 100, fontStyle: 'bold' }
+          [ix('Nombre')]: { cellWidth: conFotos ? 110 : 150 },
+          [ix('Hab.')]: { cellWidth: 34, halign: 'center' },
+          [ix('Baños')]: { cellWidth: 38, halign: 'center' },
+          [ix('Parq.')]: { cellWidth: 36, halign: 'center' },
+          [ix('Metros')]: { cellWidth: 44, halign: 'center' },
+          [ix('Operación')]: { cellWidth: conFotos ? 58 : 70 },
+          [ix('Precio')]: { cellWidth: conFotos ? 92 : 100, fontStyle: 'bold' }
         };
-        if (incluirAgente) estilosCol[cabecera.indexOf('Agente')] = { cellWidth: 80 };
+        if (conFotos) estilosCol[ix('Foto')] = { cellWidth: anchoFoto, cellPadding: 0, halign: 'center' };
+        if (incluirAgente) estilosCol[ix('Agente')] = { cellWidth: 80 };
 
         secciones.forEach((sec, idxSec) => {
           // Si hay más de una sección (disponibles + archivadas) cada una lleva su título y va aparte.
@@ -3468,22 +3689,28 @@
           const cuerpo = [];
           let n = 0;
           if (agrupar) {
-            const grupos = new Map();
-            sec.lista.forEach(p => {
-              const s = opc.sectorDe(p);
-              if (!grupos.has(s)) grupos.set(s, []);
-              grupos.get(s).push(p);
-            });
-            grupos.forEach((props, sector) => {
+            agruparMuniSector(sec.lista, opc).forEach((sectores, muni) => {
+              let totalMuni = 0;
+              sectores.forEach(arr => { totalMuni += arr.length; });
               cuerpo.push([{
-                content: sector + '  (' + props.length + ')',
+                content: muni + '  (' + totalMuni + (totalMuni === 1 ? ' propiedad' : ' propiedades') + ')',
                 colSpan: nCols,
-                styles: { fillColor: [254, 243, 199], textColor: [120, 53, 15], fontStyle: 'bold', fontSize: 10, halign: 'left' }
+                styles: { fillColor: [55, 65, 81], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 11, halign: 'left', cellPadding: 5 }
               }]);
-              props.forEach(p => cuerpo.push(filaDe(p, ++n)));
+              const sinSub = sectores.size === 1 && sectores.has(muni);   // municipio sin sectores
+              sectores.forEach((props, sector) => {
+                if (!sinSub) {
+                  cuerpo.push([{
+                    content: sector + '  (' + props.length + ')',
+                    colSpan: nCols,
+                    styles: { fillColor: [254, 243, 199], textColor: [120, 53, 15], fontStyle: 'bold', fontSize: 10, halign: 'left' }
+                  }]);
+                }
+                props.forEach(pr => cuerpo.push(filaDe(pr, ++n)));
+              });
             });
           } else {
-            sec.lista.forEach(p => cuerpo.push(filaDe(p, ++n)));
+            sec.lista.forEach(pr => cuerpo.push(filaDe(pr, ++n)));
           }
 
           autoTable(doc, {
@@ -3492,11 +3719,23 @@
             startY: y,
             margin: { left: margen, right: margen, bottom: 36 },
             theme: 'grid',
+            rowPageBreak: 'avoid',
             styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 4, lineColor: [229, 231, 235], lineWidth: 0.5, valign: 'middle', overflow: 'linebreak' },
             headStyles: { fillColor: ambar, textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
             alternateRowStyles: { fillColor: [249, 250, 251] },
             columnStyles: estilosCol,
-            showHead: 'everyPage'
+            showHead: 'everyPage',
+            didDrawCell: (data) => {
+              if (!conFotos || data.section !== 'body') return;
+              const raw = data.cell.raw;
+              if (!raw || !Array.isArray(raw.fotos) || !raw.fotos.length) return;
+              raw.fotos.forEach((img, i) => {
+                const c = i % colsFoto, r = Math.floor(i / colsFoto);
+                try {
+                  doc.addImage(img, 'JPEG', data.cell.x + 4 + c * (tW + 4), data.cell.y + 4 + r * (tH + 4), tW, tH, undefined, 'FAST');
+                } catch (e) { console.warn('No se pudo dibujar una foto en el PDF', e); }
+              });
+            }
           });
         });
 
@@ -3522,7 +3761,7 @@
         const fecha = new Date().toLocaleDateString('es-DO', { day: '2-digit', month: 'long', year: 'numeric' });
         const parqueoPara = { carros: 'Carros', motor: 'Motor', ambos: 'Carros y motor' };
 
-        const cabecera = ['#', 'Nombre', 'Sector', 'Ubicación', 'Habitaciones', 'Baños', 'Parqueos', 'Parqueo para',
+        const cabecera = ['#', 'Nombre', 'Municipio', 'Sector', 'Ubicación', 'Habitaciones', 'Baños', 'Parqueos', 'Parqueo para',
           'Precio', 'Precio Alquiler', 'Precio Sin Amueblar', 'Precio Alquiler Sin Amueblar', 'Operación',
           'Unidades Disponibles', 'Tipo', 'Distribución', 'Nivel', 'Metros²', 'Amueblado', 'Negociable',
           'Acepta extranjeros', 'Premium', 'Descripción'];
@@ -3531,7 +3770,7 @@
 
         const filaDe = (p, n) => {
           const f = [
-            n, p.titulo || 'Sin título', opc.sectorDe(p), p.ubicacion || 'N/D',
+            n, p.titulo || 'Sin título', opc.municipioDe(p), opc.sectorDe(p), p.ubicacion || 'N/D',
             p.habitaciones ?? 'N/D', p.banos ?? 'N/D', p.parqueos ?? 'N/D',
             parqueoPara[p.tipoParqueo] || 'N/D',
             p.precio || 'N/D', p.precioAlquiler || 'N/D', p.precioSinAmueblar || 'N/D', p.precioAlquilerSinAmueblar || 'N/D',
@@ -3567,19 +3806,22 @@
 
           let n = 0;
           if (agrupar) {
-            const grupos = new Map();
-            sec.lista.forEach(p => {
-              const s = opc.sectorDe(p);
-              if (!grupos.has(s)) grupos.set(s, []);
-              grupos.get(s).push(p);
-            });
-            grupos.forEach((props, sector) => {
+            agruparMuniSector(sec.lista, opc).forEach((sectores, muni) => {
+              let totalMuni = 0;
+              sectores.forEach(arr => { totalMuni += arr.length; });
               unidos.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: nCols - 1 } });
-              aoa.push([sector + '  (' + props.length + ')']);
-              props.forEach(p => aoa.push(filaDe(p, ++n)));
+              aoa.push(['MUNICIPIO: ' + muni + '  (' + totalMuni + ')']);
+              const sinSub = sectores.size === 1 && sectores.has(muni);
+              sectores.forEach((props, sector) => {
+                if (!sinSub) {
+                  unidos.push({ s: { r: aoa.length, c: 0 }, e: { r: aoa.length, c: nCols - 1 } });
+                  aoa.push(['    ' + sector + '  (' + props.length + ')']);
+                }
+                props.forEach(pr => aoa.push(filaDe(pr, ++n)));
+              });
             });
           } else {
-            sec.lista.forEach(p => aoa.push(filaDe(p, ++n)));
+            sec.lista.forEach(pr => aoa.push(filaDe(pr, ++n)));
           }
 
           const hoja = XLSX.utils.aoa_to_sheet(aoa);
@@ -3619,6 +3861,20 @@
         if (partes.length === 2) return partes[0];
         return partes[0] || limpiar(p.provincia) || 'Sin sector';
       }
+      // Municipio de una propiedad (ej. "Santo Domingo Este"): el guardado, o el de la ubicación, o el que corresponde al sector.
+      function pdfMunicipioDe(p) {
+        const limpiar = (v) => (v == null ? '' : String(v)).trim();
+        const m = limpiar(p.municipio);
+        if (m) return m;
+        const partes = limpiar(p.ubicacion).split(' - ')[0].split(',').map(limpiar).filter(Boolean);
+        if (partes.length >= 3) return partes[1];
+        if (partes.length === 2) return partes[0];
+        const d = limpiar(p.distrito);
+        if (d) { const hit = geoMunicipioDeSector(d, limpiar(p.provincia)); if (hit) return hit; }
+        return limpiar(p.provincia) || 'Sin municipio';
+      }
+      // Clave única municipio+sector (un mismo nombre de sector puede existir en dos municipios).
+      function pdfClaveSector(p) { return pdfMunicipioDe(p) + '||' + pdfSectorDe(p); }
       function pdfMaxNumero(p, campo) {
         // En condominios la cifra vive dentro de cada apartamento: se toma el mayor.
         let max = Number(p[campo]) || 0;
@@ -3665,7 +3921,7 @@
 
         const lista = pdfPropsTodas.filter(p => {
           if (!pdfEnAmbito(p)) return false;
-          if (!sectores.has(pdfSectorDe(p))) return false;
+          if (!sectores.has(pdfClaveSector(p))) return false;
           const op = (p.operacion || 'Venta');
           if (!ops.some(o => op.includes(o))) return false;
           if (!tipos.has(p.tipo || 'Casa')) return false;
@@ -3681,8 +3937,8 @@
         lista.sort((a, b) => {
           if (orden === 'nombre') return cmpTxt(a.titulo, b.titulo);
           if (orden === 'habitaciones') return (pdfMaxNumero(a, 'habitaciones') - pdfMaxNumero(b, 'habitaciones')) || cmpTxt(a.titulo, b.titulo);
-          // Por defecto: Sector → Nombre → Habitaciones
-          return cmpTxt(pdfSectorDe(a), pdfSectorDe(b)) || cmpTxt(a.titulo, b.titulo) || (Number(a.habitaciones) || 0) - (Number(b.habitaciones) || 0);
+          // Por defecto: Municipio → Sector → Nombre → Habitaciones
+          return cmpTxt(pdfMunicipioDe(a), pdfMunicipioDe(b)) || cmpTxt(pdfSectorDe(a), pdfSectorDe(b)) || cmpTxt(a.titulo, b.titulo) || (Number(a.habitaciones) || 0) - (Number(b.habitaciones) || 0);
         });
         return lista;
       }
@@ -3707,20 +3963,33 @@
       function pdfRenderSectoresYTipos() {
         const base = pdfPropsTodas.filter(pdfEnAmbito);
 
-        const mapaSec = new Map();
+        const mapaMuni = new Map();   // municipio -> Map(sector -> cantidad)
         base.forEach(p => {
-          const s = pdfSectorDe(p);
-          mapaSec.set(s, (mapaSec.get(s) || 0) + 1);
+          const m = pdfMunicipioDe(p), sc = pdfSectorDe(p);
+          if (!mapaMuni.has(m)) mapaMuni.set(m, new Map());
+          const ms = mapaMuni.get(m);
+          ms.set(sc, (ms.get(sc) || 0) + 1);
         });
-        pdfSectoresInfo = Array.from(mapaSec, ([nombre, cantidad]) => ({ nombre, cantidad }))
-          .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
-        document.getElementById('pdfListaSectores').innerHTML = pdfSectoresInfo.length
-          ? pdfSectoresInfo.map(s => `
-          <label class="pdf-sector-item" data-nombre="${pdfEsc(s.nombre)}">
-            <input type="checkbox" class="pdf-chk-sector" value="${pdfEsc(s.nombre)}" checked onchange="pdfActualizarConteo()">
-            <span>${pdfEsc(s.nombre)}</span><em>${s.cantidad}</em>
-          </label>`).join('')
-          : '<div style="padding:12px; color:var(--text-muted); font-size:14px;">No hay propiedades en esta opción.</div>';
+        const cmpEs = (x, y) => x.localeCompare(y, 'es', { sensitivity: 'base' });
+        pdfSectoresInfo = [];
+        let htmlSec = '';
+        Array.from(mapaMuni.keys()).sort(cmpEs).forEach(m => {
+          const ms = mapaMuni.get(m);
+          let total = 0;
+          ms.forEach(c => { total += c; });
+          htmlSec += `<div class="pdf-muni-grupo" data-muni="${pdfEsc(m)}">
+            <label class="pdf-muni-head"><input type="checkbox" class="pdf-chk-muni" checked onchange="pdfToggleMunicipio(this)"><span>📍 ${pdfEsc(m)}</span><em>${total}</em></label>`;
+          Array.from(ms.keys()).sort(cmpEs).forEach(sc => {
+            const clave = m + '||' + sc;
+            pdfSectoresInfo.push({ clave, municipio: m, nombre: sc, cantidad: ms.get(sc) });
+            htmlSec += `<label class="pdf-sector-item pdf-sector-hijo" data-nombre="${pdfEsc(sc)}">
+              <input type="checkbox" class="pdf-chk-sector" value="${pdfEsc(clave)}" checked onchange="pdfSincronizarMunicipios(); pdfActualizarConteo()">
+              <span>${pdfEsc(sc === m ? 'Sin sector específico' : sc)}</span><em>${ms.get(sc)}</em></label>`;
+          });
+          htmlSec += '</div>';
+        });
+        document.getElementById('pdfListaSectores').innerHTML = htmlSec
+          || '<div style="padding:12px; color:var(--text-muted); font-size:14px;">No hay propiedades en esta opción.</div>';
 
         const tipos = Array.from(new Set(base.map(p => p.tipo || 'Casa'))).sort((a, b) => a.localeCompare(b, 'es'));
         document.getElementById('pdfListaTipos').innerHTML = tipos.map(t => `
@@ -3741,23 +4010,51 @@
         document.getElementById('pdfTituloModal').textContent = esExcel ? '📊 Descargar Excel de propiedades' : '📄 Descargar PDF de propiedades';
         document.getElementById('pdfBtnGenerar').innerHTML = esExcel ? '📊 Generar Excel' : '📄 Generar PDF';
         // En Excel, para administradores, el agente y el dueño vienen marcados por defecto (como antes).
+        const filaFotos = document.getElementById('pdfFilaFotos');
+        if (filaFotos) filaFotos.style.display = esExcel ? 'none' : 'block';
         const chkAgente = document.getElementById('pdfIncluirAgente');
         if (chkAgente) chkAgente.checked = esExcel && esModoAdmin;
+      };
+
+      // Marca/desmarca el municipio completo (todos sus sectores).
+      window.pdfToggleMunicipio = function(chk) {
+        chk.closest('.pdf-muni-grupo').querySelectorAll('.pdf-chk-sector').forEach(c => { c.checked = chk.checked; });
+        window.pdfSincronizarMunicipios();
+        window.pdfActualizarConteo();
+      };
+      // Deja cada casilla de municipio en su estado real (todos / algunos / ninguno).
+      window.pdfSincronizarMunicipios = function() {
+        document.querySelectorAll('#pdfListaSectores .pdf-muni-grupo').forEach(g => {
+          const hijos = Array.from(g.querySelectorAll('.pdf-chk-sector'));
+          const marcados = hijos.filter(c => c.checked).length;
+          const cm = g.querySelector('.pdf-chk-muni');
+          cm.checked = marcados === hijos.length && hijos.length > 0;
+          cm.indeterminate = marcados > 0 && marcados < hijos.length;
+        });
       };
 
       window.pdfMarcarSectores = function(valor) {
         // Solo afecta a los sectores visibles (los que coinciden con el buscador).
         document.querySelectorAll('#pdfListaSectores .pdf-sector-item').forEach(item => {
-          if (item.style.display === 'none') return;
+          if (item.style.display === 'none' || (item.parentElement && item.parentElement.style.display === 'none')) return;
           item.querySelector('input').checked = valor;
         });
+        window.pdfSincronizarMunicipios();
         window.pdfActualizarConteo();
       };
 
+      // Busca por sector o por municipio (al escribir "Santo Domingo Este" salen todos sus sectores).
       window.pdfBuscarSector = function() {
         const q = normalizarBusqueda(document.getElementById('pdfBuscarSector').value);
-        document.querySelectorAll('#pdfListaSectores .pdf-sector-item').forEach(item => {
-          item.style.display = (!q || normalizarBusqueda(item.dataset.nombre).includes(q)) ? '' : 'none';
+        document.querySelectorAll('#pdfListaSectores .pdf-muni-grupo').forEach(g => {
+          const muniOk = !q || normalizarBusqueda(g.dataset.muni).includes(q);
+          let visibles = 0;
+          g.querySelectorAll('.pdf-sector-item').forEach(item => {
+            const ok = muniOk || normalizarBusqueda(item.dataset.nombre).includes(q);
+            item.style.display = ok ? '' : 'none';
+            if (ok) visibles++;
+          });
+          g.style.display = visibles ? '' : 'none';
         });
       };
 
@@ -3768,6 +4065,7 @@
         ['pdfSoloAmueblado', 'pdfSoloExtranjeros', 'pdfSoloNegociable'].forEach(id => { document.getElementById(id).checked = false; });
         document.getElementById('pdfBuscarSector').value = '';
         window.pdfBuscarSector();
+        window.pdfSincronizarMunicipios();
         window.pdfActualizarConteo();
       };
 
@@ -3840,7 +4138,20 @@
           // Resumen de filtros que se imprime en el archivo
           const partes = [];
           const marcadosSec = pdfMarcados('.pdf-chk-sector');
-          if (marcadosSec.length < pdfSectoresInfo.length) partes.push('Sectores: ' + marcadosSec.join(', '));
+          if (marcadosSec.length < pdfSectoresInfo.length) {
+            const sel = new Set(marcadosSec), porMuni = new Map();
+            pdfSectoresInfo.forEach(i => {
+              if (!porMuni.has(i.municipio)) porMuni.set(i.municipio, []);
+              porMuni.get(i.municipio).push(i);
+            });
+            const txt = [];
+            porMuni.forEach((arr, m) => {
+              const elegidos = arr.filter(i => sel.has(i.clave));
+              if (!elegidos.length) return;
+              txt.push(elegidos.length === arr.length ? m + ' (todos)' : m + ': ' + elegidos.map(i => i.nombre).join(', '));
+            });
+            partes.push('Ubicación: ' + txt.join(' | '));
+          }
           const totalTipos = document.querySelectorAll('.pdf-chk-tipo').length;
           const tiposSel = pdfMarcados('.pdf-chk-tipo');
           if (tiposSel.length < totalTipos) partes.push('Tipo: ' + tiposSel.join(', '));
@@ -3869,8 +4180,45 @@
             resumenFiltros: partes.join('  ·  '),
             agruparPorSector: document.getElementById('pdfAgrupar').checked,
             incluirAgente: esModoAdmin && document.getElementById('pdfIncluirAgente').checked,
-            sectorDe: pdfSectorDe
+            sectorDe: pdfSectorDe,
+            municipioDe: pdfMunicipioDe,
+            conFotos: false,
+            numFotos: 1,
+            fotosDe: null
           };
+
+          // Fotos (solo PDF): se descargan y comprimen antes de armar el archivo.
+          let fotosFallidas = 0;
+          if (!esExcel && document.getElementById('pdfIncluirFotos').checked) {
+            const numFotos = Number(document.getElementById('pdfNumFotos').value) || 1;
+            const fotosMap = new Map();
+            const tareas = [];
+            lista.forEach(p => {
+              const urls = (Array.isArray(p.imagenes) ? p.imagenes : []).filter(u => typeof u === 'string' && u).slice(0, numFotos);
+              fotosMap.set(p.id, new Array(urls.length).fill(null));
+              urls.forEach((u, i) => tareas.push({ id: p.id, i, u }));
+            });
+            const totalFotos = tareas.length;
+            let hechas = 0;
+            const trabajar = async () => {
+              while (tareas.length) {
+                const t = tareas.shift();
+                const img = await cargarFotoPdf(t.u, 78, 58);
+                fotosMap.get(t.id)[t.i] = img;
+                if (!img) fotosFallidas++;
+                hechas++;
+                btn.innerHTML = '⏳ Cargando fotos ' + hechas + '/' + totalFotos;
+              }
+            };
+            await Promise.all(Array.from({ length: 5 }, trabajar));
+            if (totalFotos > 0 && fotosFallidas === totalFotos) {
+              throw new Error('No se pudieron leer las fotos (el almacenamiento de imágenes las bloquea por permisos CORS). Desmarca "Incluir fotos" o configura CORS en Firebase Storage');
+            }
+            btn.innerHTML = '⏳ Generando PDF...';
+            opciones.conFotos = true;
+            opciones.numFotos = numFotos;
+            opciones.fotosDe = (p) => (fotosMap.get(p.id) || []).filter(Boolean);
+          }
 
           const sufijo = ambito === 'archivadas' ? 'archivadas' : ambito === 'ambas' ? 'disponibles-y-archivadas' : 'disponibles';
           const fechaArchivo = new Date().toISOString().slice(0, 10);
@@ -3902,6 +4250,9 @@
           archivoExcelPendiente = { nombre: nombreArchivo, base64: (dataURI.split(',')[1] || ''), dataURI, archivo };
           window.cerrarModalPdf();
           entregarArchivoExcel(false);
+          if (fotosFallidas > 0) {
+            setTimeout(() => alert('El PDF se generó, pero ' + fotosFallidas + (fotosFallidas === 1 ? ' foto no se pudo cargar' : ' fotos no se pudieron cargar') + ' y aparecen como "Sin foto".'), 800);
+          }
         } catch (error) {
           console.error('Error al generar el archivo:', error);
           err.style.display = 'block';
@@ -3961,14 +4312,60 @@
         return selectorPinPromesa;
       }
 
-      function fijarPinUbicacion(lat, lng, mensaje) {
+      // Cuando el pin cambia, se detecta solo el sector / municipio / provincia (mapa inverso de OpenStreetMap).
+      let detectUbicTimer = null;
+      let detectUbicSeq = 0;
+      function programarDeteccionUbicacion(lat, lng) {
+        clearTimeout(detectUbicTimer);
+        const seq = ++detectUbicSeq;
+        detectUbicTimer = setTimeout(async () => {
+          const estado = document.getElementById('estadoPinUbicacion');
+          const base = estado ? estado.textContent : '';
+          const fallo = (txt) => { if (seq === detectUbicSeq && estado) estado.textContent = '📌 ' + txt; };
+          try {
+            if (estado) estado.textContent = '🔎 Detectando sector...';
+            const ctrl = new AbortController();
+            const to = setTimeout(() => ctrl.abort(), 10000);
+            const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=16&accept-language=es&lat='
+              + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+            const resp = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: ctrl.signal });
+            clearTimeout(to);
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (seq !== detectUbicSeq) return;
+            const r = geoResolverDesdeDireccion(data && data.address);
+            if (!r) { fallo('Pin marcado, pero no se pudo reconocer el sector. Elígelo en la lista.'); return; }
+
+            let nuevo = false;
+            if (!r.sector && r.sugerido) nuevo = agregarSectorGeo(r.prov, r.mun, r.sugerido);
+            const selProv = document.getElementById('propProvincia');
+            const selMun = document.getElementById('propMunicipio');
+            const selDis = document.getElementById('propDistrito');
+            selProv.value = r.prov; cascadeUbicacion(true);
+            selMun.value = r.mun; cascadeUbicacion(false);
+            const sectorFinal = r.sector || r.sugerido || '';
+            if (sectorFinal) selDis.value = sectorFinal;
+            actualizarVistaPrevia();
+            if (estado) {
+              estado.textContent = '✅ Ubicación detectada: ' + [sectorFinal, r.mun, r.prov].filter(Boolean).join(', ') + '.'
+                + (nuevo ? ' (Sector nuevo agregado a la lista; revísalo.)' : (!sectorFinal ? ' No se reconoció el sector; elígelo en la lista.' : ''));
+            }
+          } catch (e) {
+            fallo('Pin marcado. No se pudo detectar el sector automáticamente; elígelo en la lista.');
+          }
+        }, 700);
+      }
+
+      function fijarPinUbicacion(lat, lng, mensaje, detectar = true) {
         document.getElementById('propLat').value = Number(lat).toFixed(6);
         document.getElementById('propLng').value = Number(lng).toFixed(6);
         const estado = document.getElementById('estadoPinUbicacion');
         if (estado) estado.textContent = '✅ ' + mensaje;
+        if (detectar) programarDeteccionUbicacion(lat, lng);
       }
 
       window.quitarPinUbicacion = function() {
+        clearTimeout(detectUbicTimer); detectUbicSeq++;
         document.getElementById('propLat').value = '';
         document.getElementById('propLng').value = '';
         const estado = document.getElementById('estadoPinUbicacion');
@@ -4117,6 +4514,10 @@
           cascadeUbicacion(true);
           document.getElementById('propMunicipio').value = editarObj.municipio || '';
           cascadeUbicacion(false);
+          if (editarObj.distrito && geoData[editarObj.provincia] && geoData[editarObj.provincia][editarObj.municipio]) {
+            // Sector guardado que no está en la lista (detectado en el mapa o escrito antes): se agrega para no perderlo.
+            if (agregarSectorGeo(editarObj.provincia, editarObj.municipio, editarObj.distrito, false)) cascadeUbicacion(false);
+          }
           document.getElementById('propDistrito').value = editarObj.distrito || '';
 
           document.getElementById('propHabitaciones').value = editarObj.habitaciones || '';
@@ -4143,7 +4544,7 @@
             const lngEd = parseFloat(editarObj.lng);
             if (Number.isFinite(latEd) && Number.isFinite(lngEd) && editarObj.ubicacionExacta !== false) {
               asegurarSelectorPin().then(c => {
-                fijarPinUbicacion(latEd, lngEd, 'Pin guardado de esta propiedad.');
+                fijarPinUbicacion(latEd, lngEd, 'Pin guardado de esta propiedad.', false);
                 if (c) { c.setPos(latEd, lngEd); c.refrescar(); }
               });
             }
