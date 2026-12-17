@@ -14,8 +14,17 @@
   <script>
     (function(){var t=localStorage.getItem('app_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
   </script>
+  <style>
+    /* Mismo fondo que inicio-vehiculos.html */
+    html,body{background:#17171a!important}
+    .page-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.5);pointer-events:none}
+    .main-page-wrapper{background:transparent!important}
+    /* Contenedor de sesión (lo rellena notifications.js, igual que en inicio) */
+    #authContainer{display:flex;align-items:center;gap:15px}
+  </style>
 </head>
 <body>
+<img class="page-bg" src="assets/mi-fondo-carro.png" alt="" onerror="var r=['assets/mi-fondo-carro.PNG','assets/mi-fondo-carro.png.png','mi-fondo-carro.png'],i=+this.dataset.i||0;if(r[i]){this.dataset.i=i+1;this.src=r[i]}else{this.remove()}">
 
 <header class="site-header">
   <div class="header-inner">
@@ -29,8 +38,11 @@
       <a href="publicar-vehiculo.html" class="nav-link">🤝 Vender</a>
     </nav>
     <div class="header-right">
-      <a href="publicar-vehiculo.html" class="btn-publicar">➕ Publicar</a>
-      <a href="login.html" class="login-btn" id="loginBtn">🔐 Iniciar sesión</a>
+      <div id="authContainer">
+        <a href="login.html" class="login-btn">
+          <span>🔐</span> <span>Iniciar sesión</span>
+        </a>
+      </div>
       <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
     </div>
   </div>
@@ -432,14 +444,10 @@
   // Menú móvil
   $('menuToggle').addEventListener('click', () => $('mainNav').classList.toggle('open'));
 
-  // Sesión: si hay usuario, el botón cambia a "Mi cuenta"
-  if (fb.auth && fb.auth.onAuthStateChanged) {
-    fb.auth.onAuthStateChanged(u => {
-      if (u) { $('loginBtn').textContent = '👤 Mi cuenta'; $('loginBtn').href = 'perfil.html'; }
-    });
-  }
-
   cargar();
 </script>
+
+<!-- Campanita de notificaciones y menú de perfil/sesión (igual que inicio-vehiculos.html) -->
+<script type="module" src="notifications.js"></script>
 </body>
 </html>
