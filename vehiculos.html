@@ -16,9 +16,12 @@
   </script>
   <style>
     /* Mismo fondo que inicio-vehiculos.html */
-    html,body{background:#17171a!important}
-    .page-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.5);pointer-events:none}
-    .main-page-wrapper{background:transparent!important}
+    html{background:#17171a!important}
+    body{background:transparent!important}
+    .page-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.5);pointer-events:none}
+    .site-header,.main-page-wrapper{position:relative;z-index:1}
+    .site-header{position:sticky;top:0;z-index:50}
+    .main-page-wrapper,.main-page-wrapper .hero,.main-page-wrapper .layout{background:transparent!important}
     /* Contenedor de sesión (lo rellena notifications.js, igual que en inicio) */
     #authContainer{display:flex;align-items:center;gap:15px}
   </style>
