@@ -35,6 +35,99 @@
     }
     .btn-open-publish-modal:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(239,68,68,.5); }
 
+    /* ===== Panel de gestión de vehículos ===== */
+    .gv-wrap { max-width: 1200px; margin: 0 auto; padding: 48px 20px 60px; }
+    .gv-hero { text-align: center; }
+    .gv-hero h1 { font-family: Poppins, sans-serif; font-size: 38px; font-weight: 800; margin: 0 0 10px; }
+    .gv-hero .gv-sub { color: var(--text-muted, #9ca3af); font-size: 15px; margin: 0 0 14px; }
+    .gv-admin { color: #f59e0b; font-weight: 700; font-size: 13px; margin: 0 0 18px; }
+    .gv-main-btn {
+      background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border: none; padding: 14px 32px;
+      border-radius: 999px; font-weight: 700; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+      box-shadow: 0 4px 22px rgba(239,68,68,.4); transition: all .25s ease; font-family: inherit;
+    }
+    .gv-main-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(239,68,68,.55); }
+    .gv-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 22px 0 0; }
+    .gv-chip {
+      background: rgba(255,255,255,.04); color: inherit; border: 1px solid rgba(128,128,128,.35); padding: 11px 22px;
+      border-radius: 999px; font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 8px; transition: all .2s ease;
+    }
+    .gv-chip:hover { border-color: #ef4444; transform: translateY(-1px); }
+    .gv-chip.on { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,.1); }
+    .gv-search { margin: 34px 0 26px; position: relative; }
+    .gv-search input {
+      width: 100%; box-sizing: border-box; padding: 14px 18px 14px 46px; border-radius: 14px; font-size: 15px; font-family: inherit;
+      background: rgba(255,255,255,.03); color: inherit; border: 1px solid rgba(128,128,128,.35); outline: none;
+    }
+    .gv-search input:focus { border-color: #ef4444; }
+    .gv-search span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 17px; }
+    .gv-title { font-family: Poppins, sans-serif; font-size: 22px; font-weight: 700; margin: 0 0 18px; }
+    .gv-pager { display: flex; justify-content: center; margin: 0 0 24px; }
+    .gv-pager-in {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; flex-wrap: wrap; justify-content: center;
+      background: rgba(255,255,255,.03); border: 1px solid rgba(128,128,128,.3);
+    }
+    .gv-pager button {
+      background: none; border: 1px solid transparent; color: inherit; min-width: 34px; height: 34px; padding: 0 10px; border-radius: 999px;
+      cursor: pointer; font-weight: 600; font-size: 13px; font-family: inherit;
+    }
+    .gv-pager button:hover:not(:disabled) { border-color: #ef4444; }
+    .gv-pager button.on { border-color: #ef4444; color: #ef4444; }
+    .gv-pager button:disabled { opacity: .35; cursor: default; }
+    .gv-pager .gap { opacity: .6; padding: 0 4px; }
+    .gv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 20px; }
+    .gv-card {
+      background: rgba(255,255,255,.035); border: 1px solid rgba(239,68,68,.45); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; position: relative; transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .gv-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+    .gv-card.sel { outline: 3px solid #ef4444; }
+    .gv-img { position: relative; aspect-ratio: 4 / 3; background: #1a1a1d; }
+    .gv-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gv-badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.75); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .5px; padding: 5px 10px; border-radius: 8px; text-transform: uppercase; }
+    .gv-badge.cond { left: auto; right: 10px; background: #3b82f6; }
+    .gv-star { position: absolute; bottom: 10px; left: 10px; background: #f59e0b; color: #111; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 8px; }
+    .gv-check { position: absolute; bottom: 10px; right: 10px; width: 26px; height: 26px; accent-color: #ef4444; cursor: pointer; }
+    .gv-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .gv-body h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .gv-price { font-size: 19px; font-weight: 800; color: #ef4444; }
+    .gv-meta { font-size: 12.5px; color: var(--text-muted, #9ca3af); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gv-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
+    .gv-actions button {
+      flex: 1; background: rgba(255,255,255,.05); color: inherit; border: 1px solid rgba(128,128,128,.35); border-radius: 10px;
+      padding: 8px 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all .15s ease;
+    }
+    .gv-actions button:hover { border-color: #ef4444; }
+    .gv-actions button.del:hover { background: #ef4444; color: #fff; }
+    .gv-actions button.small { flex: 0 0 40px; }
+    .gv-empty { text-align: center; padding: 60px 20px; color: var(--text-muted, #9ca3af); border: 1px dashed rgba(128,128,128,.4); border-radius: 16px; }
+    .gv-empty b { display: block; font-size: 18px; color: inherit; margin-bottom: 6px; }
+    .gv-empty a { color: #ef4444; font-weight: 700; }
+    .gv-selbar {
+      position: sticky; top: 72px; z-index: 50; display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+      background: #18181b; color: #fff; border: 1px solid #ef4444; border-radius: 14px; padding: 10px 14px; margin: 0 0 18px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .gv-selbar.show { display: flex; }
+    .gv-selbar button { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 13px; cursor: pointer; font-family: inherit; }
+    .gv-selbar button.danger { background: #ef4444; border-color: #ef4444; }
+    .gv-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #18181b; color: #fff; border: 1px solid rgba(255,255,255,.15); padding: 12px 20px; border-radius: 12px; font-size: 14px; z-index: 3000; box-shadow: 0 10px 30px rgba(0,0,0,.5); display: none; }
+    :root[data-theme="light"] .gv-chip, :root[data-theme="light"] .gv-card, :root[data-theme="light"] .gv-search input, :root[data-theme="light"] .gv-pager-in { background: #fff; }
+    @media (max-width: 768px) {
+      .gv-wrap { padding: 32px 14px 50px; }
+      .gv-hero h1 { font-size: 28px; }
+      .gv-main-btn { width: 100%; justify-content: center; }
+      .gv-chip { padding: 10px 16px; font-size: 13px; }
+      .gv-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+      .gv-selbar { top: 60px; }
+    }
+    @media print {
+      .site-header, .gv-hero .gv-chips, .gv-main-btn, .gv-search, .gv-pager, .gv-actions, .gv-check, .gv-selbar, .modal-overlay, .gv-toast { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .gv-card { break-inside: avoid; box-shadow: none; border: 1px solid #999; background: #fff; }
+      .gv-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 1000;
       justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(6px);
@@ -91,12 +184,36 @@
 </header>
 
 <main>
-  <div class="publish-hero">
-    <h1>Publicar un vehículo</h1>
-    <p>Carros, motores, camiones, botes y más. Completa los datos y sube buenas fotos.</p>
-    <button type="button" class="btn-open-publish-modal" id="btnAbrirPublicar"><span>➕</span> Publicar Vehículo</button>
+  <div class="gv-wrap">
+    <section class="gv-hero">
+      <h1>Gestión Profesional de Vehículos</h1>
+      <p class="gv-sub">Administra, edita, archiva o publica tus vehículos con control total en la nube.</p>
+      <p class="gv-admin" id="gvAdmin" style="display:none">🛡️ Modo Administrador: viendo y gestionando las publicaciones de TODOS los vendedores.</p>
+      <button type="button" class="gv-main-btn" id="btnAbrirPublicar"><span>➕</span> Publicar Nuevo Vehículo</button>
+      <div class="gv-chips">
+        <button type="button" class="gv-chip" id="btnArchivadas"><span>🗄️</span> <span id="txtArchivadas">Ver Archivadas (0)</span></button>
+        <button type="button" class="gv-chip" id="btnExcel"><span>📊</span> Descargar Excel</button>
+        <button type="button" class="gv-chip" id="btnPdf"><span>📄</span> Descargar PDF</button>
+        <button type="button" class="gv-chip" id="btnSeleccionar"><span>☑️</span> <span id="txtSeleccionar">Seleccionar</span></button>
+      </div>
+    </section>
+
+    <div class="gv-search"><span>🔍</span><input type="search" id="gvBuscar" placeholder="Buscar por marca, modelo, ubicación o vendedor..."></div>
+
+    <div class="gv-selbar" id="gvSelbar">
+      <b id="gvSelCount">0 seleccionados</b>
+      <button type="button" id="selTodos">Seleccionar página</button>
+      <button type="button" id="selArchivar">📦 Archivar</button>
+      <button type="button" class="danger" id="selEliminar">🗑️ Eliminar</button>
+    </div>
+
+    <h2 class="gv-title" id="gvTitulo">🚗 Vehículos Activos</h2>
+    <div class="gv-pager" id="gvPagerTop"></div>
+    <div class="gv-grid" id="gvGrid"></div>
+    <div class="gv-pager" id="gvPagerBottom" style="margin-top:28px"></div>
   </div>
 </main>
+<div class="gv-toast" id="gvToast"></div>
 
 <!-- ================= VENTANA FLOTANTE (MODAL) ================= -->
 <div class="modal-overlay" id="modalPublicar">
@@ -195,6 +312,7 @@
 
 <script type="module">
   import * as fb from './firebase-config.js';
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import { CATEGORIAS, MARCAS, PROVINCIAS, COMBUSTIBLES, TRANSMISIONES, TRACCIONES, CONDICIONES, OFERTAS, COLORES, EXTRAS, opcionesHtml } from './vehiculos-data.js';
 
   const $ = id => document.getElementById(id);
@@ -231,6 +349,9 @@
     $('boxAlquiler').style.display = alq ? '' : 'none';
     $('boxMonedaAlq').style.display = alq ? '' : 'none';
   });
+
+  let editId = null; // id del vehículo que se está editando (null = publicación nueva)
+  const etiquetaBoton = () => { $('btnEnviar').textContent = editId ? '💾 Guardar cambios' : '🚀 Publicar vehículo'; };
 
   // ---------- Fotos ----------
   let fotos = []; // { blob, url }
@@ -269,6 +390,7 @@
     const urls = [];
     const usaStorage = fb.storage && fb.ref && fb.uploadBytes && fb.getDownloadURL;
     for (let i = 0; i < fotos.length; i++) {
+      if (fotos[i].remota) { urls.push(fotos[i].url); continue; } // foto que ya estaba guardada
       if (usaStorage) {
         const r = fb.ref(fb.storage, `vehiculos/${uid}/${Date.now()}_${i}.jpg`);
         await fb.uploadBytes(r, fotos[i].blob);
@@ -295,7 +417,7 @@
     if (!fotos.length) { msg('Sube al menos una foto.', 'err'); return; }
     if (!fb.addDoc || !fb.collection || !fb.db) { msg('Falta exportar addDoc, collection y db desde firebase-config.js.', 'err'); return; }
 
-    $('btnEnviar').disabled = true; $('btnEnviar').textContent = 'Publicando...';
+    $('btnEnviar').disabled = true; $('btnEnviar').textContent = 'Guardando...';
     try {
       const imagenes = await subirFotos(user.uid);
       const sector = v('sector');
@@ -318,13 +440,21 @@
         imagenes, premium: false, archivada: false,
         creadoPorUid: user.uid, creadoEn: fb.serverTimestamp ? fb.serverTimestamp() : new Date().toISOString()
       };
-      await fb.addDoc(fb.collection(fb.db, 'vehiculos'), data);
-      msg('✅ ¡Vehículo publicado! Redirigiendo al catálogo...', 'ok');
-      setTimeout(() => location.href = 'vehiculos.html', 1500);
+      if (editId) {
+        // Al editar no se tocan el dueño, la fecha, ni el estado de archivada/destacada
+        ['creadoPorUid', 'creadoEn', 'premium', 'archivada'].forEach(k => delete data[k]);
+        await fb.updateDoc(fb.doc(fb.db, 'vehiculos', editId), data);
+        msg('✅ ¡Cambios guardados!', 'ok');
+      } else {
+        await fb.addDoc(fb.collection(fb.db, 'vehiculos'), data);
+        msg('✅ ¡Vehículo publicado!', 'ok');
+      }
+      setTimeout(() => { cerrarModal(); cargarVehiculos(); }, 900);
     } catch (err) {
       console.error(err);
-      msg('No se pudo publicar: ' + (err.message || err), 'err');
-      $('btnEnviar').disabled = false; $('btnEnviar').textContent = '🚀 Publicar vehículo';
+      msg('No se pudo guardar: ' + (err.message || err), 'err');
+    } finally {
+      $('btnEnviar').disabled = false; etiquetaBoton();
     }
   });
 
@@ -334,10 +464,229 @@
   const modal = $('modalPublicar');
   const abrirModal = () => { modal.classList.add('open'); document.body.classList.add('modal-abierto'); modal.querySelector('.modal-container').scrollTop = 0; };
   const cerrarModal = () => { modal.classList.remove('open'); document.body.classList.remove('modal-abierto'); };
-  $('btnAbrirPublicar').addEventListener('click', abrirModal);
+
+  function abrirNuevo() {
+    editId = null;
+    $('form').reset(); fotos = []; pintarPreview(); $('msg').textContent = ''; $('msg').className = 'form-msg';
+    $('tipo').innerHTML = '<option value="">Primero elige la categoría</option>';
+    $('boxAlquiler').style.display = 'none'; $('boxMonedaAlq').style.display = 'none';
+    ajustarCampos();
+    $('modalTitulo').textContent = '🚗 Publicar vehículo'; etiquetaBoton();
+    abrirModal();
+  }
+  function abrirEditar(d) {
+    editId = d.id;
+    $('form').reset(); $('msg').textContent = ''; $('msg').className = 'form-msg';
+    $('categoria').value = d.categoria || ''; $('categoria').dispatchEvent(new Event('change'));
+    $('tipo').value = d.tipo || '';
+    ['oferta','condicion','marca','modelo','anio','version','km','kmUnidad','motor','combustible','transmision','traccion','color','puertas','pasajeros','precio','moneda','precioAlquiler','monedaAlquiler','provincia','sector','whatsapp','vendedor','descripcion','linkVideo']
+      .forEach(id => { if (d[id] !== undefined && d[id] !== null) $(id).value = d[id]; });
+    ['negociable','financiamiento','permuta','papelesAlDia','unicoDueno','importado'].forEach(id => { $(id).checked = !!d[id]; });
+    document.querySelectorAll('input[name=extra]').forEach(x => { x.checked = (d.extras || []).includes(x.value); });
+    $('oferta').dispatchEvent(new Event('change')); ajustarCampos();
+    fotos = (d.imagenes || []).map(u => ({ url: u, remota: true })); pintarPreview();
+    $('modalTitulo').textContent = '✏️ Editar vehículo'; etiquetaBoton();
+    abrirModal();
+  }
+  $('btnAbrirPublicar').addEventListener('click', abrirNuevo);
   $('btnCerrarPublicar').addEventListener('click', cerrarModal);
   modal.addEventListener('mousedown', e => { if (e.target === modal) cerrarModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) cerrarModal(); });
+
+  // =====================================================
+  //  PANEL DE GESTIÓN (lista, búsqueda, archivar, etc.)
+  // =====================================================
+  const POR_PAGINA = 12;
+  let todos = [], vista = 'activas', busqueda = '', pagina = 1;
+  let modoSel = false, seleccion = new Set(), esAdmin = false, uid = null, imprimiendo = false;
+
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const aMs = v => (v && v.toMillis) ? v.toMillis() : (Date.parse(v) || 0);
+  const moneda = m => m === 'USD' ? 'US$' : 'RD$';
+  const fmt = n => Number(n || 0).toLocaleString('es-DO');
+  const sinImagen = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#1a1a1d"/><text x="50%" y="50%" fill="#555" font-size="60" text-anchor="middle" dominant-baseline="middle">🚗</text></svg>');
+  let toastT;
+  const toast = t => { const el = $('gvToast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 2600); };
+
+  async function cargarVehiculos() {
+    if (!uid) { renderSinSesion(); return; }
+    $('gvGrid').innerHTML = '<div class="gv-empty" style="grid-column:1/-1">Cargando vehículos...</div>';
+    try {
+      const ref = fb.collection(fb.db, 'vehiculos');
+      const snap = await fb.getDocs(esAdmin ? ref : fb.query(ref, fb.where('creadoPorUid', '==', uid)));
+      todos = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => aMs(b.creadoEn) - aMs(a.creadoEn));
+      render();
+    } catch (err) {
+      console.error(err);
+      $('gvGrid').innerHTML = `<div class="gv-empty" style="grid-column:1/-1"><b>No se pudieron cargar los vehículos</b>${esc(err.code || err.message || '')}</div>`;
+    }
+  }
+
+  function renderSinSesion() {
+    $('gvGrid').innerHTML = '<div class="gv-empty" style="grid-column:1/-1"><b>Inicia sesión para gestionar tus vehículos</b><a href="login.html">Ir a iniciar sesión</a></div>';
+    $('gvPagerTop').innerHTML = ''; $('gvPagerBottom').innerHTML = '';
+  }
+
+  const listaFiltrada = () => todos.filter(v => (vista === 'archivadas') === !!v.archivada)
+    .filter(v => !busqueda || norm([v.titulo, v.marca, v.modelo, v.ubicacion, v.vendedor, v.tipo].join(' ')).includes(busqueda));
+
+  function paginador(total) {
+    if (total <= 1) return '';
+    const set = new Set([1, total, pagina - 1, pagina, pagina + 1]);
+    const nums = [...set].filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+    let h = `<button data-p="1" ${pagina === 1 ? 'disabled' : ''} title="Primera">⏮</button><button data-p="${pagina - 1}" ${pagina === 1 ? 'disabled' : ''}>‹ Anterior</button>`;
+    let prev = 0;
+    nums.forEach(n => { if (n - prev > 1) h += '<span class="gap">…</span>'; h += `<button data-p="${n}" class="${n === pagina ? 'on' : ''}">${n}</button>`; prev = n; });
+    h += `<button data-p="${pagina + 1}" ${pagina === total ? 'disabled' : ''}>Siguiente ›</button><button data-p="${total}" ${pagina === total ? 'disabled' : ''} title="Última">⏭</button>`;
+    return `<div class="gv-pager-in">${h}</div>`;
+  }
+
+  function tarjeta(v) {
+    const alq = String(v.oferta || '').includes('Alquiler');
+    const precio = v.precio ? `${moneda(v.moneda)} ${fmt(v.precio)}` : (v.precioAlquiler ? `${moneda(v.monedaAlquiler)} ${fmt(v.precioAlquiler)} / alquiler` : 'Precio a consultar');
+    const detalle = [v.anio, v.km ? `${fmt(v.km)} ${v.kmUnidad || 'km'}` : '', v.transmision].filter(Boolean).join(' · ');
+    const arch = !!v.archivada;
+    return `<article class="gv-card ${seleccion.has(v.id) ? 'sel' : ''}" data-id="${esc(v.id)}">
+      <div class="gv-img">
+        <img src="${esc((v.imagenes && v.imagenes[0]) || sinImagen)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${sinImagen}'">
+        <span class="gv-badge">${esc(v.oferta || (alq ? 'Alquiler' : 'Venta'))}</span>
+        ${v.condicion ? `<span class="gv-badge cond">${esc(v.condicion)}</span>` : ''}
+        ${v.premium ? '<span class="gv-star">⭐ Destacado</span>' : ''}
+        ${modoSel ? `<input type="checkbox" class="gv-check" ${seleccion.has(v.id) ? 'checked' : ''}>` : ''}
+      </div>
+      <div class="gv-body">
+        <h3>${esc(v.titulo || 'Vehículo')}</h3>
+        <div class="gv-price">${esc(precio)}</div>
+        <div class="gv-meta">${esc(detalle)}</div>
+        <div class="gv-meta">📍 ${esc(v.ubicacion || '—')}</div>
+        ${esAdmin ? `<div class="gv-meta">👤 ${esc(v.vendedor || 'Sin nombre')}</div>` : ''}
+        <div class="gv-actions">
+          <button type="button" data-a="edit">✏️ Editar</button>
+          <button type="button" class="small" data-a="star" title="${v.premium ? 'Quitar destacado' : 'Destacar'}">${v.premium ? '★' : '☆'}</button>
+          <button type="button" data-a="arch">${arch ? '♻️ Restaurar' : '📦 Archivar'}</button>
+          <button type="button" class="small del" data-a="del" title="Eliminar">🗑️</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    const lista = listaFiltrada();
+    const totalPag = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+    if (pagina > totalPag) pagina = totalPag;
+    const visibles = imprimiendo ? lista : lista.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+
+    const nArch = todos.filter(v => v.archivada).length;
+    $('txtArchivadas').textContent = vista === 'archivadas' ? 'Ver Activas' : `Ver Archivadas (${nArch})`;
+    $('btnArchivadas').classList.toggle('on', vista === 'archivadas');
+    $('gvTitulo').textContent = vista === 'archivadas' ? '🗄️ Vehículos Archivados' : '🚗 Vehículos Activos';
+    $('gvAdmin').style.display = esAdmin ? '' : 'none';
+
+    $('gvGrid').innerHTML = visibles.length ? visibles.map(tarjeta).join('')
+      : `<div class="gv-empty" style="grid-column:1/-1"><b>${busqueda ? 'Sin resultados' : (vista === 'archivadas' ? 'No hay vehículos archivados' : 'Aún no tienes vehículos publicados')}</b>${busqueda ? 'Prueba con otra búsqueda.' : (vista === 'archivadas' ? '' : 'Toca “Publicar Nuevo Vehículo” para empezar.')}</div>`;
+    const pg = paginador(totalPag);
+    $('gvPagerTop').innerHTML = pg; $('gvPagerBottom').innerHTML = pg;
+
+    $('gvSelbar').classList.toggle('show', modoSel);
+    $('gvSelCount').textContent = `${seleccion.size} seleccionado${seleccion.size === 1 ? '' : 's'}`;
+    $('selArchivar').textContent = vista === 'archivadas' ? '♻️ Restaurar' : '📦 Archivar';
+    $('txtSeleccionar').textContent = modoSel ? 'Cancelar selección' : 'Seleccionar';
+    $('btnSeleccionar').classList.toggle('on', modoSel);
+  }
+
+  // ---- Acciones por vehículo ----
+  const porId = id => todos.find(v => v.id === id);
+  async function archivar(ids, valor) {
+    await Promise.all(ids.map(id => fb.updateDoc(fb.doc(fb.db, 'vehiculos', id), { archivada: valor })));
+    ids.forEach(id => { const v = porId(id); if (v) v.archivada = valor; });
+  }
+  async function eliminar(ids) {
+    await Promise.all(ids.map(id => fb.deleteDoc(fb.doc(fb.db, 'vehiculos', id))));
+    todos = todos.filter(v => !ids.includes(v.id));
+  }
+
+  $('gvGrid').addEventListener('click', async e => {
+    const card = e.target.closest('.gv-card'); if (!card) return;
+    const id = card.dataset.id, v = porId(id); if (!v) return;
+    const btn = e.target.closest('button[data-a]');
+    if (modoSel && !btn) { seleccion.has(id) ? seleccion.delete(id) : seleccion.add(id); render(); return; }
+    if (!btn) return;
+    try {
+      switch (btn.dataset.a) {
+        case 'edit': abrirEditar(v); break;
+        case 'star': await fb.updateDoc(fb.doc(fb.db, 'vehiculos', id), { premium: !v.premium }); v.premium = !v.premium; render(); toast(v.premium ? '⭐ Vehículo destacado' : 'Destacado quitado'); break;
+        case 'arch': await archivar([id], !v.archivada); render(); toast(v.archivada ? '📦 Vehículo archivado' : '♻️ Vehículo restaurado'); break;
+        case 'del': if (confirm(`¿Eliminar “${v.titulo || 'este vehículo'}” para siempre? Esta acción no se puede deshacer.`)) { await eliminar([id]); render(); toast('🗑️ Vehículo eliminado'); } break;
+      }
+    } catch (err) { console.error(err); toast('No se pudo completar la acción: ' + (err.code || err.message)); }
+  });
+
+  // ---- Paginación, búsqueda, vista ----
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.gv-pager button[data-p]');
+    if (!b || b.disabled) return;
+    pagina = +b.dataset.p; render();
+    document.querySelector('.gv-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  let tBusq;
+  $('gvBuscar').addEventListener('input', e => { clearTimeout(tBusq); tBusq = setTimeout(() => { busqueda = norm(e.target.value.trim()); pagina = 1; render(); }, 200); });
+  $('btnArchivadas').addEventListener('click', () => { vista = vista === 'archivadas' ? 'activas' : 'archivadas'; pagina = 1; seleccion.clear(); render(); });
+
+  // ---- Seleccionar varios ----
+  $('btnSeleccionar').addEventListener('click', () => { modoSel = !modoSel; seleccion.clear(); render(); });
+  $('selTodos').addEventListener('click', () => {
+    const lista = listaFiltrada().slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+    lista.forEach(v => seleccion.add(v.id)); render();
+  });
+  $('selArchivar').addEventListener('click', async () => {
+    if (!seleccion.size) return toast('Selecciona al menos un vehículo');
+    try { await archivar([...seleccion], vista !== 'archivadas'); toast(vista === 'archivadas' ? '♻️ Vehículos restaurados' : '📦 Vehículos archivados'); seleccion.clear(); render(); }
+    catch (err) { console.error(err); toast('No se pudo completar la acción'); }
+  });
+  $('selEliminar').addEventListener('click', async () => {
+    if (!seleccion.size) return toast('Selecciona al menos un vehículo');
+    if (!confirm(`¿Eliminar ${seleccion.size} vehículo(s) para siempre? Esta acción no se puede deshacer.`)) return;
+    try { await eliminar([...seleccion]); seleccion.clear(); render(); toast('🗑️ Vehículos eliminados'); }
+    catch (err) { console.error(err); toast('No se pudo eliminar'); }
+  });
+
+  // ---- Descargar Excel (CSV que abre Excel) y PDF (imprimir → guardar como PDF) ----
+  $('btnExcel').addEventListener('click', () => {
+    const lista = listaFiltrada();
+    if (!lista.length) return toast('No hay vehículos para exportar');
+    const cols = [['Título', v => v.titulo], ['Categoría', v => v.categoria], ['Tipo', v => v.tipo], ['Oferta', v => v.oferta], ['Condición', v => v.condicion],
+      ['Año', v => v.anio], ['Kilometraje', v => v.km ? `${v.km} ${v.kmUnidad || 'km'}` : ''], ['Precio', v => v.precio], ['Moneda', v => v.moneda],
+      ['Provincia', v => v.provincia], ['Sector', v => v.sector], ['Vendedor', v => v.vendedor], ['WhatsApp', v => v.whatsapp],
+      ['Estado', v => v.archivada ? 'Archivada' : 'Activa'], ['Destacado', v => v.premium ? 'Sí' : 'No'],
+      ['Publicado', v => aMs(v.creadoEn) ? new Date(aMs(v.creadoEn)).toLocaleDateString('es-DO') : '']];
+    const celda = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
+    const csv = [cols.map(c => celda(c[0])).join(','), ...lista.map(v => cols.map(c => celda(c[1](v))).join(','))].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `vehiculos-${vista}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('📊 Archivo descargado');
+  });
+  $('btnPdf').addEventListener('click', () => {
+    if (!listaFiltrada().length) return toast('No hay vehículos para exportar');
+    imprimiendo = true; render();
+    setTimeout(() => window.print(), 150);
+  });
+  window.addEventListener('afterprint', () => { if (imprimiendo) { imprimiendo = false; render(); } });
+
+  // ---- Sesión: quién es y si es admin ----
+  onAuthStateChanged(fb.auth, async user => {
+    uid = user ? user.uid : null; esAdmin = false;
+    if (user) {
+      try {
+        const s = await fb.getDoc(fb.doc(fb.db, 'usuarios', user.uid));
+        const rol = s.exists() ? String(s.data().rol || '').toLowerCase() : '';
+        esAdmin = rol === 'admin' || rol === 'superadmin';
+      } catch (e) { /* si no se puede leer el rol, se trata como usuario normal */ }
+    }
+    cargarVehiculos();
+  });
 </script>
 
 <!-- Campanita de notificaciones y menú de perfil (compartido con inicio-vehiculos.html, comunidad.html y vehiculos.html) -->
