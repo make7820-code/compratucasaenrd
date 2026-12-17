@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehículos | Compra tu coche en RD</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Compra tu coche en RD">
+  <meta property="og:title" content="Vehículos en venta y alquiler | Compra tu coche en RD">
+  <meta property="og:description" content="Carros, jeepetas, camionetas, motores, camiones y más en República Dominicana.">
+  <link rel="icon" type="image/x-icon" href="assets/icono.ico?v=2">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vehiculos.css">
+  <script>
+    (function(){var t=localStorage.getItem('app_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);})();
+  </script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand-text"><img src="assets/mi-carro.png" alt="Compra tu coche en RD" class="brand-logo" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='assets/mi-carro.jpg'}else if(this.dataset.t==1){this.dataset.t=2;this.src='assets/mi-carro.jpeg'}else if(this.dataset.t==2){this.dataset.t=3;this.src='assets/mi-carro.webp'}else{this.replaceWith(document.createTextNode('Compra tu coche en RD'))}"></a>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html" class="nav-link">🏠 Inicio</a>
+      <a href="vehiculos.html" class="nav-link active">🚗 Vehículos</a>
+      <a href="comunidad.html" class="nav-link">👥 Comunidad</a>
+      <a href="blog.html" class="nav-link">📰 Blog</a>
+      <a href="nosotros.html" class="nav-link">ℹ️ Nosotros</a>
+      <a href="publicar-vehiculo.html" class="nav-link">🤝 Vender</a>
+    </nav>
+    <div class="header-right">
+      <a href="publicar-vehiculo.html" class="btn-publicar">➕ Publicar</a>
+      <a href="login.html" class="login-btn" id="loginBtn">🔐 Iniciar sesión</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="main-page-wrapper">
+  <section class="hero">
+    <div class="hero-eyebrow">🚘 CATÁLOGO EXCLUSIVO</div>
+    <h1>Encuentra Tu Próximo Vehículo</h1>
+    <p>Carros, jeepetas, motores, camionetas, camiones y más, en toda República Dominicana.</p>
+    <div class="hero-cta-row">
+      <button type="button" id="btnFavoritos" class="hero-cta"><span id="favIcon">❤️</span> <span id="favText">Ver Mis Favoritos</span></button>
+      <button type="button" id="btnPremium" class="hero-cta gold"><span id="premIcon">💎</span> <span id="premText">Catálogo Premium</span></button>
+    </div>
+    <span class="counter-badge">🚗 <span id="countNum">0</span> vehículos disponibles</span>
+  </section>
+
+  <div class="layout">
+    <aside class="filters-sidebar">
+      <h3>🔍 Filtros de Búsqueda</h3>
+
+      <div class="filter-group"><label>Búsqueda</label>
+        <input type="text" id="fSearch" placeholder="Ej: Corolla 2018, jeepeta 4x4, motor 150cc...">
+      </div>
+      <div class="filter-group"><label>Categoría</label>
+        <select id="fCategoria"><option value="">Todas</option></select>
+      </div>
+      <div class="filter-group"><label>Tipo de vehículo</label>
+        <select id="fTipo"><option value="">Todos</option></select>
+      </div>
+      <div class="filter-group"><label>Marca</label>
+        <select id="fMarca"><option value="">Todas</option></select>
+      </div>
+      <div class="filter-group"><label>Modelo</label>
+        <input type="text" id="fModelo" placeholder="Ej: Civic, CR-V, XTZ...">
+      </div>
+      <div class="filter-group"><label>Precio</label>
+        <div class="filter-row"><input type="number" id="fPrecioMin" placeholder="Menor"><input type="number" id="fPrecioMax" placeholder="Mayor"></div>
+      </div>
+      <div class="filter-group"><label>Moneda</label>
+        <select id="fMoneda"><option value="">Todas</option><option value="DOP">RD$ (Pesos)</option><option value="USD">US$ (Dólares)</option></select>
+      </div>
+      <div class="filter-group"><label>Año</label>
+        <div class="filter-row"><input type="number" id="fAnioMin" placeholder="Desde"><input type="number" id="fAnioMax" placeholder="Hasta"></div>
+      </div>
+      <div class="filter-group"><label>Kilometraje máximo</label>
+        <input type="number" id="fKmMax" placeholder="Ej: 80000">
+      </div>
+      <div class="filter-group"><label>Condición</label>
+        <select id="fCondicion"><option value="">Todas</option></select>
+      </div>
+      <div class="filter-group"><label>Oferta</label>
+        <select id="fOferta"><option value="">Todas</option></select>
+      </div>
+      <div class="filter-group"><label>Combustible</label>
+        <select id="fCombustible"><option value="">Todos</option></select>
+      </div>
+      <div class="filter-group"><label>Transmisión</label>
+        <select id="fTransmision"><option value="">Todas</option></select>
+      </div>
+      <div class="filter-group"><label>Color</label>
+        <select id="fColor"><option value="">Todos</option></select>
+      </div>
+      <div class="filter-group"><label>Provincia</label>
+        <select id="fProvincia"><option value="">Todas</option></select>
+      </div>
+
+      <div class="switch-row"><span>💳 Solo con financiamiento</span><div class="filter-switch" id="swFin" role="button" tabindex="0"></div></div>
+      <div class="switch-row"><span>🔄 Solo los que aceptan permuta</span><div class="filter-switch" id="swPerm" role="button" tabindex="0"></div></div>
+      <div class="switch-row"><span>🤝 Solo precio negociable</span><div class="filter-switch" id="swNeg" role="button" tabindex="0"></div></div>
+      <div class="switch-row"><span>📄 Solo con papeles al día</span><div class="filter-switch" id="swLegal" role="button" tabindex="0"></div></div>
+
+      <button class="btn-aplicar" id="btnAplicar">🔍 Aplicar Filtros</button>
+      <button class="btn-limpiar" id="btnLimpiar">Limpiar filtros</button>
+    </aside>
+
+    <main class="content-area">
+      <div class="pagination top" id="pagTop" style="display:none"></div>
+      <div class="vehicles-grid" id="grid"><div class="msg-full">Cargando vehículos desde la base de datos...</div></div>
+      <div class="pagination" id="pagBottom" style="display:none"></div>
+    </main>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-container">
+    <div>
+      <h3>Compra tu coche en RD</h3>
+      <p style="font-size:14px;line-height:1.6">Tu aliado confiable para comprar, vender o alquilar vehículos en República Dominicana: carros, motores, camiones y más.</p>
+    </div>
+    <div>
+      <h3>Navegación Rápida</h3>
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="vehiculos.html">Vehículos</a></li>
+        <li><a href="publicar-vehiculo.html">Publicar un vehículo</a></li>
+        <li><a href="nosotros.html">Acerca de Nosotros</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Contacto Directo</h3>
+      <ul>
+        <li>📍 República Dominicana, Santo Domingo Este</li>
+        <li>📞 +1 (849) 857-2321</li>
+        <li>✉️ <a href="mailto:Danieldecena63@gmail.com">Danieldecena63@gmail.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Compra tu coche en RD. Todos los derechos reservados.</div>
+</footer>
+
+<script type="module">
+  import * as fb from './firebase-config.js';
+  import { CATEGORIAS, MARCAS, PROVINCIAS, COMBUSTIBLES, TRANSMISIONES, CONDICIONES, OFERTAS, COLORES, fmtPrecio, opcionesHtml } from './vehiculos-data.js';
+
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const FALLBACK_IMG = 'assets/coche-placeholder.png';
+  const POR_PAGINA = 9;
+
+  // ---------- Llenar filtros ----------
+  $('fCategoria').innerHTML += Object.keys(CATEGORIAS).map(c => `<option value="${c}">${c}</option>`).join('');
+  const llenarTipos = () => {
+    const cat = $('fCategoria').value;
+    const tipos = cat ? CATEGORIAS[cat] : Object.values(CATEGORIAS).flat();
+    $('fTipo').innerHTML = '<option value="">Todos</option>' + tipos.map(t => `<option value="${t}">${t}</option>`).join('');
+  };
+  llenarTipos();
+  $('fMarca').innerHTML += opcionesHtml(MARCAS);
+  $('fCondicion').innerHTML += opcionesHtml(CONDICIONES);
+  $('fOferta').innerHTML += opcionesHtml(OFERTAS);
+  $('fCombustible').innerHTML += opcionesHtml(COMBUSTIBLES);
+  $('fTransmision').innerHTML += opcionesHtml(TRANSMISIONES);
+  $('fColor').innerHTML += opcionesHtml(COLORES);
+  $('fProvincia').innerHTML += opcionesHtml(PROVINCIAS);
+
+  // ---------- Estado ----------
+  let vehiculos = [];
+  let pagina = 1;
+  let soloFav = false, soloPrem = false;
+  const sw = { fin:false, perm:false, neg:false, legal:false };
+
+  const truthy = v => v === true || v === 'true' || v === 'si' || v === 'sí' || v === 1 || v === 'on';
+  const getFavs = () => JSON.parse(localStorage.getItem('mis_favoritos_vehiculos') || '[]');
+
+  // ---------- Carga desde Firestore ----------
+  async function cargar() {
+    let snap = null;
+    for (const nombre of ['vehiculos', 'coches', 'vehicles']) {
+      try {
+        const s = await fb.getDocs(fb.collection(fb.db, nombre));
+        if (!s.empty) { snap = s; break; }
+      } catch (e) { console.warn('No se pudo leer la colección', nombre, e); }
+    }
+    if (!snap) {
+      $('grid').innerHTML = '<div class="msg-full">❌ No hay vehículos publicados en este momento. ¡Sé el primero en publicar uno!</div>';
+      return;
+    }
+    snap.forEach(d => {
+      const v = d.data();
+      if (v.archivada === true || v.archivado === true) return;
+      const imgs = Array.isArray(v.imagenes) && v.imagenes.length ? v.imagenes : (v.image ? [v.image] : []);
+      vehiculos.push({
+        id: d.id,
+        titulo: v.titulo || [v.marca, v.modelo, v.anio].filter(Boolean).join(' ') || 'Vehículo sin título',
+        categoria: v.categoria || '',
+        tipo: v.tipo || 'Vehículo',
+        marca: v.marca || '', modelo: v.modelo || '',
+        anio: parseInt(v.anio, 10) || 0,
+        precioNum: parseFloat(String(v.precio ?? '').replace(/[^0-9]/g, '')) || 0,
+        moneda: (v.moneda || 'DOP').toUpperCase() === 'USD' ? 'USD' : 'DOP',
+        precioAlquiler: v.precioAlquiler || '', monedaAlquiler: (v.monedaAlquiler || v.moneda || 'DOP').toUpperCase(),
+        oferta: v.oferta || v.operacion || 'Venta',
+        condicion: v.condicion || '',
+        km: parseFloat(String(v.km ?? v.kilometraje ?? '').replace(/[^0-9.]/g, '')) || 0,
+        kmUnidad: v.kmUnidad || 'km',
+        combustible: v.combustible || '', transmision: v.transmision || '',
+        traccion: v.traccion || '', motor: v.motor || v.cilindrada || '',
+        color: v.color || '', puertas: v.puertas || '',
+        ubicacion: v.ubicacion || [v.sector, v.provincia].filter(Boolean).join(', ') || 'República Dominicana',
+        provincia: v.provincia || '',
+        descripcion: v.descripcion || '',
+        extras: Array.isArray(v.extras) ? v.extras : [],
+        imagenes: imgs,
+        whatsapp: String(v.whatsapp || v.agenteWhatsapp || '').replace(/[^0-9]/g, ''),
+        financiamiento: truthy(v.financiamiento), permuta: truthy(v.permuta),
+        negociable: truthy(v.negociable), papeles: truthy(v.papelesAlDia),
+        premium: truthy(v.premium)
+      });
+    });
+    $('grid').innerHTML = '';
+    filtrar();
+  }
+
+  // ---------- Filtrado ----------
+  function filtrar(reset = true) {
+    if (reset) pagina = 1;
+    const txt = $('fSearch').value.toLowerCase().trim();
+    const tokens = txt.split(/\s+/).filter(Boolean);
+    const val = id => $(id).value;
+    const pMin = parseFloat(val('fPrecioMin')) || 0, pMax = parseFloat(val('fPrecioMax')) || Infinity;
+    const aMin = parseInt(val('fAnioMin'), 10) || 0, aMax = parseInt(val('fAnioMax'), 10) || Infinity;
+    const kmMax = parseFloat(val('fKmMax')) || Infinity;
+    const modelo = val('fModelo').toLowerCase().trim();
+    const favs = getFavs();
+
+    const res = vehiculos.filter(v => {
+      const hay = [v.titulo, v.marca, v.modelo, v.anio, v.tipo, v.categoria, v.ubicacion, v.color, v.combustible,
+        v.transmision, v.traccion, v.motor, v.descripcion, v.condicion, v.oferta, v.extras.join(' ')].join(' ').toLowerCase();
+      return (!soloFav || favs.includes(v.id))
+        && (!soloPrem || v.premium)
+        && tokens.every(t => hay.includes(t))
+        && (!val('fCategoria') || v.categoria === val('fCategoria'))
+        && (!val('fTipo') || v.tipo === val('fTipo'))
+        && (!val('fMarca') || v.marca === val('fMarca'))
+        && (!modelo || v.modelo.toLowerCase().includes(modelo))
+        && (!val('fMoneda') || v.moneda === val('fMoneda'))
+        && v.precioNum >= pMin && v.precioNum <= pMax
+        && (v.anio === 0 ? (!aMin && aMax === Infinity) : (v.anio >= aMin && v.anio <= aMax))
+        && (kmMax === Infinity || v.km <= kmMax)
+        && (!val('fCondicion') || v.condicion === val('fCondicion'))
+        && (!val('fOferta') || v.oferta.includes(val('fOferta')))
+        && (!val('fCombustible') || v.combustible === val('fCombustible'))
+        && (!val('fTransmision') || v.transmision === val('fTransmision'))
+        && (!val('fColor') || v.color === val('fColor'))
+        && (!val('fProvincia') || v.provincia === val('fProvincia') || v.ubicacion.includes(val('fProvincia')))
+        && (!sw.fin || v.financiamiento) && (!sw.perm || v.permuta)
+        && (!sw.neg || v.negociable) && (!sw.legal || v.papeles);
+    });
+
+    $('countNum').textContent = res.length;
+    const totalPag = Math.max(1, Math.ceil(res.length / POR_PAGINA));
+    if (pagina > totalPag) pagina = totalPag;
+    const visibles = res.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+
+    $('grid').innerHTML = visibles.length
+      ? visibles.map(cardHtml).join('')
+      : '<div class="msg-full">❌ No se encontraron vehículos con los filtros seleccionados.</div>';
+    pintarPaginacion(res.length, totalPag);
+  }
+
+  // ---------- Tarjeta ----------
+  function badgeOferta(o) {
+    const l = o.toLowerCase();
+    if (l.includes('permuta')) return '#8b5cf6';
+    if (l.includes('&')) return '#3b82f6';
+    if (l.includes('alquiler')) return '#eab308';
+    return '#10b981';
+  }
+
+  function cardHtml(v) {
+    const imgs = v.imagenes.length ? v.imagenes : [FALLBACK_IMG];
+    const favs = getFavs();
+    const precio = fmtPrecio(v.precioNum, v.moneda);
+    const alq = v.precioAlquiler ? `<small>🔑 Alquiler: ${fmtPrecio(v.precioAlquiler, v.monedaAlquiler)}</small>` : '';
+    const specs = [
+      v.anio ? `📅 ${v.anio}` : '',
+      (v.km || v.condicion === 'Nuevo') ? `🛣️ ${v.condicion === 'Nuevo' && !v.km ? '0' : v.km.toLocaleString('es-DO')} ${esc(v.kmUnidad)}` : '',
+      v.combustible && v.combustible !== 'No aplica' ? `⛽ ${esc(v.combustible)}` : '',
+      v.transmision && v.transmision !== 'No aplica' ? `⚙️ ${esc(v.transmision)}` : '',
+      v.motor ? `🔧 ${esc(v.motor)}` : '',
+      v.traccion && v.traccion !== 'No aplica' ? `🛞 ${esc(v.traccion)}` : '',
+      v.color ? `🎨 ${esc(v.color)}` : ''
+    ].filter(Boolean).map(s => `<span>${s}</span>`).join('');
+
+    const wa = v.whatsapp
+      ? `<a class="btn-wa" target="_blank" rel="noopener" onclick="event.stopPropagation()" href="https://wa.me/${v.whatsapp}?text=${encodeURIComponent('Hola, me interesa el ' + v.titulo + ' que vi en Compra tu coche en RD.')}">📱 Escribir por WhatsApp</a>` : '';
+
+    return `
+    <div class="vehicle-card" data-id="${v.id}">
+      <div class="img-container" data-i="0" data-n="${imgs.length}">
+        <div class="badges">
+          <span class="badge" style="background:${badgeOferta(v.oferta)};${v.oferta === 'Alquiler' ? 'color:#1a1a1a' : ''}">${esc(v.oferta)}</span>
+          ${v.condicion ? `<span class="badge" style="background:#52525b">${esc(v.condicion)}</span>` : ''}
+          ${v.premium ? `<span class="badge" style="background:linear-gradient(135deg,#fde047,#f59e0b);color:#1a1a1a">⭐ Premium</span>` : ''}
+        </div>
+        <div class="track">${imgs.map(u => `<div class="slide"><img src="${esc(u)}" alt="${esc(v.titulo)}" draggable="false" oncontextmenu="return false" onerror="this.src='${FALLBACK_IMG}'"></div>`).join('')}</div>
+        ${imgs.length > 1 ? `<button class="car-btn car-prev" data-dir="-1">❮</button><button class="car-btn car-next" data-dir="1">❯</button>
+        <div class="dots">${imgs.map((_, i) => `<span class="dot ${i === 0 ? 'active' : ''}"></span>`).join('')}</div>` : ''}
+        <button class="fav-btn" data-fav="${v.id}" title="Guardar en Favoritos">${favs.includes(v.id) ? '❤️' : '🤍'}</button>
+      </div>
+      <div class="card-body" data-link="detalle-vehiculo.html?id=${v.id}">
+        <div class="v-type">${esc(v.tipo)}${v.categoria ? ' · ' + esc(v.categoria.replace(/^\S+\s/, '')) : ''}</div>
+        <h3 class="v-title"><a href="detalle-vehiculo.html?id=${v.id}">${esc(v.titulo)}</a></h3>
+        <p class="v-loc">📍 ${esc(v.ubicacion)}</p>
+        <div class="v-price">${precio}${alq}</div>
+        <div class="specs">${specs}</div>
+        <div class="pills">
+          ${v.financiamiento ? '<span class="pill fin">💳 Financiamiento</span>' : ''}
+          ${v.permuta ? '<span class="pill perm">🔄 Acepta permuta</span>' : ''}
+          ${v.negociable ? '<span class="pill neg">🤝 Negociable</span>' : ''}
+          ${v.papeles ? '<span class="pill legal">📄 Papeles al día</span>' : ''}
+        </div>
+        ${wa}
+      </div>
+    </div>`;
+  }
+
+  // ---------- Eventos de tarjetas (delegación) ----------
+  $('grid').addEventListener('click', e => {
+    const fav = e.target.closest('[data-fav]');
+    if (fav) {
+      e.stopPropagation();
+      const id = fav.dataset.fav;
+      let f = getFavs();
+      f = f.includes(id) ? f.filter(x => x !== id) : [...f, id];
+      localStorage.setItem('mis_favoritos_vehiculos', JSON.stringify(f));
+      fav.textContent = f.includes(id) ? '❤️' : '🤍';
+      if (soloFav) filtrar(false);
+      return;
+    }
+    const nav = e.target.closest('.car-btn');
+    if (nav) {
+      e.stopPropagation();
+      const c = nav.closest('.img-container');
+      const n = +c.dataset.n;
+      const i = (+c.dataset.i + +nav.dataset.dir + n) % n;
+      c.dataset.i = i;
+      c.querySelector('.track').style.transform = `translateX(-${i * 100}%)`;
+      c.querySelectorAll('.dot').forEach((d, k) => d.classList.toggle('active', k === i));
+      return;
+    }
+    const body = e.target.closest('.card-body');
+    if (body && !e.target.closest('a')) location.href = body.dataset.link;
+  });
+
+  // Bloquear clic derecho / arrastre en fotos
+  document.addEventListener('contextmenu', e => { if (e.target.closest('.vehicle-card img')) e.preventDefault(); });
+
+  // ---------- Paginación ----------
+  function pintarPaginacion(total, totalPag) {
+    const wraps = [$('pagTop'), $('pagBottom')];
+    if (total <= POR_PAGINA) { wraps.forEach(w => { w.style.display = 'none'; w.innerHTML = ''; }); return; }
+    const set = new Set([1, totalPag]);
+    for (let p = pagina - 1; p <= pagina + 1; p++) if (p >= 1 && p <= totalPag) set.add(p);
+    let nums = '', prev = 0;
+    [...set].sort((a, b) => a - b).forEach(p => {
+      if (prev && p - prev > 1) nums += '<span style="color:var(--text-muted)">…</span>';
+      nums += `<button class="pg-num ${p === pagina ? 'active' : ''}" data-p="${p}">${p}</button>`;
+      prev = p;
+    });
+    wraps.forEach(w => {
+      w.style.display = 'flex';
+      w.innerHTML = `<button class="pg-btn" data-p="1" ${pagina === 1 ? 'disabled' : ''}>⏮</button>
+        <button class="pg-btn" data-p="${pagina - 1}" ${pagina === 1 ? 'disabled' : ''}>❮ Anterior</button>${nums}
+        <button class="pg-btn" data-p="${pagina + 1}" ${pagina === totalPag ? 'disabled' : ''}>Siguiente ❯</button>
+        <button class="pg-btn" data-p="${totalPag}" ${pagina === totalPag ? 'disabled' : ''}>⏭</button>`;
+    });
+  }
+  wraps_listener();
+  function wraps_listener() {
+    [$('pagTop'), $('pagBottom')].forEach(w => w.addEventListener('click', e => {
+      const b = e.target.closest('[data-p]');
+      if (!b || b.disabled) return;
+      pagina = +b.dataset.p;
+      filtrar(false);
+      window.scrollTo({ top: $('pagTop').getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' });
+    }));
+  }
+
+  // ---------- Controles ----------
+  $('fCategoria').addEventListener('change', () => { llenarTipos(); filtrar(); });
+  ['fTipo','fMarca','fMoneda','fCondicion','fOferta','fCombustible','fTransmision','fColor','fProvincia'].forEach(id => $(id).addEventListener('change', () => filtrar()));
+  ['fSearch','fModelo','fPrecioMin','fPrecioMax','fAnioMin','fAnioMax','fKmMax'].forEach(id => $(id).addEventListener('input', () => filtrar()));
+  $('btnAplicar').addEventListener('click', () => filtrar());
+
+  const bindSwitch = (id, key) => {
+    const el = $(id);
+    const t = () => { sw[key] = !sw[key]; el.classList.toggle('on', sw[key]); filtrar(); };
+    el.addEventListener('click', t);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+  };
+  bindSwitch('swFin', 'fin'); bindSwitch('swPerm', 'perm'); bindSwitch('swNeg', 'neg'); bindSwitch('swLegal', 'legal');
+
+  $('btnLimpiar').addEventListener('click', () => {
+    document.querySelectorAll('.filters-sidebar input, .filters-sidebar select').forEach(el => el.value = '');
+    llenarTipos();
+    Object.keys(sw).forEach(k => sw[k] = false);
+    document.querySelectorAll('.filter-switch').forEach(s => s.classList.remove('on'));
+    filtrar();
+  });
+
+  $('btnFavoritos').addEventListener('click', () => {
+    soloFav = !soloFav;
+    $('btnFavoritos').style.background = soloFav ? '#10b981' : '';
+    $('favIcon').textContent = soloFav ? '🚗' : '❤️';
+    $('favText').textContent = soloFav ? 'Ver Todos los Vehículos' : 'Ver Mis Favoritos';
+    filtrar();
+  });
+  $('btnPremium').addEventListener('click', () => {
+    soloPrem = !soloPrem;
+    $('btnPremium').style.background = soloPrem ? '#10b981' : '';
+    $('btnPremium').style.color = soloPrem ? '#fff' : '';
+    $('premIcon').textContent = soloPrem ? '🚗' : '💎';
+    $('premText').textContent = soloPrem ? 'Ver Todos los Vehículos' : 'Catálogo Premium';
+    filtrar();
+  });
+
+  // Menú móvil
+  $('menuToggle').addEventListener('click', () => $('mainNav').classList.toggle('open'));
+
+  // Sesión: si hay usuario, el botón cambia a "Mi cuenta"
+  if (fb.auth && fb.auth.onAuthStateChanged) {
+    fb.auth.onAuthStateChanged(u => {
+      if (u) { $('loginBtn').textContent = '👤 Mi cuenta'; $('loginBtn').href = 'perfil.html'; }
+    });
+  }
+
+  cargar();
+</script>
+</body>
+</html>
