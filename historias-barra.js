@@ -7,6 +7,21 @@ const caja = document.createElement('div');
 caja.style.cssText = 'display:inline-flex; align-items:center; margin:0 8px; vertical-align:middle;';
 let detener = null;
 
+let ventana = null;
+function abrirVentana(url) {
+  cerrarVentana();
+  ventana = document.createElement('iframe');
+  ventana.src = url;
+  ventana.title = 'Historias';
+  ventana.allow = 'autoplay';
+  ventana.style.cssText = 'position:fixed; inset:0; width:100%; height:100%; border:0; z-index:100000; background:transparent; color-scheme:normal;';
+  document.body.append(ventana);
+}
+function cerrarVentana() { ventana?.remove(); ventana = null; }
+window.addEventListener('message', e => {
+  if (e.origin === location.origin && e.data === 'cerrar-historias') cerrarVentana();
+});
+
 function circulo(historia, indice) {
   const a = document.createElement('a');
   a.href = historia ? `/historias.html?autor=${historia.autorUid}` : '/historias.html';
@@ -18,6 +33,7 @@ function circulo(historia, indice) {
   else if (historia.tipo === 'video') { dentro.muted = true; dentro.preload = 'metadata'; dentro.src = historia.url + '#t=0.1'; }
   else dentro.src = historia.url;
   a.append(dentro);
+  if (historia) a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); abrirVentana(a.href); });
   return a;
 }
 
