@@ -1511,6 +1511,7 @@
                 propertyPrice: propertyPrice,
                 mensaje: texto,
                 sender: 'agent',
+                senderId: miUid,
                 timestamp: serverTimestamp()
               });
               // No hace falta recargar la página: el listener en tiempo real
@@ -1543,6 +1544,7 @@
                   mensaje: "🔒 Esta conversación ha sido finalizada.",
                   tipo: "sistema",
                   sender: 'agent',
+                  senderId: miUid,
                   timestamp: serverTimestamp()
                 });
 
