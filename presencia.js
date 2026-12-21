@@ -42,9 +42,48 @@ export function observarPresencia(otroUid, elemento) {
     elemento.style.color = activo ? '#22c55e' : '#71717a';
   };
   let reloj;
-  const parar = onSnapshot(doc(db, "presencia", otroUid), snap => { datos = snap.data(); pintar(); });
+  elemento.textContent = 'Consultando estado...';
+  elemento.style.color = '#71717a';
+  const parar = onSnapshot(doc(db, "presencia", otroUid),
+    snap => { datos = snap.data(); pintar(); },
+    error => {
+      console.error("Presencia:", error);
+      elemento.textContent = error.code === 'permission-denied'
+        ? '⚠ Falta el permiso de presencia en Firestore'
+        : '⚠ No se pudo ver el estado (' + error.code + ')';
+      clearInterval(reloj);
+    });
   reloj = setInterval(() => {
     if (!elemento.isConnected) { parar(); clearInterval(reloj); return; } // chat cerrado
     pintar();
   }, 15000);
 }
+
+// "En línea" dentro del menú del perfil (encima de "Ir al Perfil")
+function pintarMenu() {
+  document.querySelectorAll('a, button').forEach(opcion => {
+    if (opcion.textContent.trim().toLowerCase() !== 'ir al perfil') return;
+    let estado = opcion.parentElement.querySelector(':scope > .estado-menu');
+    if (!estado) {
+      estado = document.createElement('div');
+      estado.className = 'estado-menu';
+      estado.style.cssText = 'padding:4px 12px 8px; font-size:12px; font-weight:600; text-align:left;';
+      opcion.before(estado);
+    }
+    const texto = !uid ? '' : navigator.onLine ? '● En línea' : '○ Sin internet';
+    // Solo escribe si cambió, para no disparar el observador sin fin
+    if (estado.textContent !== texto) {
+      estado.textContent = texto;
+      estado.style.color = navigator.onLine ? '#22c55e' : '#71717a';
+    }
+  });
+}
+let pendiente = false;
+new MutationObserver(() => {
+  if (pendiente) return;
+  pendiente = true;
+  setTimeout(() => { pendiente = false; pintarMenu(); }, 300);
+}).observe(document.body, { childList: true, subtree: true });
+window.addEventListener('online', pintarMenu);
+window.addEventListener('offline', pintarMenu);
+onAuthStateChanged(auth, () => pintarMenu());
