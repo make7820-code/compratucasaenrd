@@ -59,7 +59,9 @@
 
   <script type="module">
     import { auth, db, doc, getDoc } from './firebase-config.js';
-    import { observarPresencia } from './presencia.js';
+    // Carga segura: si presencia.js falla, la página sigue funcionando
+      const cargaPresencia = import('./presencia.js').catch(e => console.error('No cargó presencia.js:', e));
+      const observarPresencia = (uid, el) => cargaPresencia.then(m => m?.observarPresencia(uid, el));
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
