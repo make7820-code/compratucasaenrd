@@ -24,7 +24,7 @@ window.addEventListener('message', e => {
 
 function circulo(historia, indice) {
   const a = document.createElement('a');
-  a.href = historia ? `/historias.html?autor=${historia.autorUid}` : '/historias.html';
+  a.href = historia ? `/historias.html?autor=${historia.como === 'empresa' ? 'empresa' : historia.autorUid}` : '/historias.html';
   a.title = historia ? `Historia de ${historia.autorNombre}` : 'Historias';
   a.style.cssText = `display:flex; width:40px; height:40px; box-sizing:border-box; padding:2px; border-radius:50%; flex:none; position:relative; z-index:${3 - indice}; margin-left:${indice ? '-10px' : '0'}; background:${historia ? 'linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)' : '#52525b'};`;
   const dentro = document.createElement(!historia ? 'span' : historia.tipo === 'video' ? 'video' : 'img');
@@ -39,7 +39,7 @@ function circulo(historia, indice) {
 
 function pintar(historias) {
   const ultimas = new Map();                       // la más reciente de cada agente
-  historias.forEach(h => ultimas.set(h.autorUid, h));
+  historias.forEach(h => ultimas.set(h.como === 'empresa' ? 'empresa' : h.autorUid, h));
   const lista = [...ultimas.values()].sort((a, b) => (b.creado?.seconds || 9e9) - (a.creado?.seconds || 9e9)).slice(0, 3);
   caja.replaceChildren(...(lista.length ? lista.map(circulo) : [circulo(null, 0)]));
 }
