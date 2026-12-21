@@ -65,6 +65,12 @@
   #lista div{padding:10px 0;border-bottom:1px solid #2a2a2e}
   .flecha{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;font-size:22px;cursor:pointer;z-index:4}
   .flecha{display:none}
+  #responder{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.75));z-index:2}
+  #responder[hidden]{display:none}
+  #responder input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:10px 16px;color:#fff;font-size:14px}
+  #responder input::placeholder{color:#e4e4e7}
+  #responder .icono{font-size:24px}
+  #pie{bottom:72px!important}
   #autor{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #hora{white-space:nowrap;flex:none}
   #avatar,.icono{flex:none}
@@ -127,6 +133,11 @@
     </div>
     <p id="pie"></p>
     <button class="icono" id="vistas">👁 Visto por</button>
+    <div id="responder">
+      <input type="text" id="respuesta" maxlength="500" autocomplete="off">
+      <button class="icono" id="like" aria-label="Me gusta">🤍</button>
+      <button class="icono" id="enviar" aria-label="Enviar">➤</button>
+    </div>
     <div id="lista"></div>
   </div>
   <button class="flecha" id="despues" aria-label="Siguiente">›</button>
@@ -233,6 +244,15 @@
       .then(r => { if (grupo[pos] === h) $('vistas').textContent = `👁 Visto por ${r.size}`; })
       .catch(e => console.error('Vistas:', e));
 
+    // Responder y dar me gusta (en historias de otros)
+    $('responder').hidden = h.autorUid === yo.uid;
+    $('respuesta').value = '';
+    $('respuesta').placeholder = `Responder a ${h.autorNombre}...`;
+    $('like').textContent = '🤍';
+    if (h.autorUid !== yo.uid) getDoc(doc(db, 'historias', h.id, 'likes', yo.uid))
+      .then(l => { if (grupo[pos] === h && l.exists()) $('like').textContent = '❤️'; })
+      .catch(e => console.error('Like:', e));
+
     // Registrar la vista (solo la primera vez y si no es mía)
     if (h.autorUid !== yo.uid) {
       try {
@@ -264,7 +284,7 @@
   };
   $('lista').onclick = () => mostrar();
   document.addEventListener('keydown', e => {
-    if ($('visor').hidden) return;
+    if ($('visor').hidden || e.target.tagName === 'INPUT') return;
     if (e.key === 'ArrowRight') siguiente();
     if (e.key === 'ArrowLeft') $('antes').click();
   });
@@ -276,15 +296,73 @@
     const barra = $('progreso').children[pos]?.firstChild;
     if (barra) barra.style.animationPlayState = 'paused';
     const snap = await getDocs(query(collection(db, 'historias', grupo[pos].id, 'vistas'), orderBy('vistoEn', 'desc')));
+    const likes = new Set((await getDocs(collection(db, 'historias', grupo[pos].id, 'likes'))).docs.map(x => x.id));
     const filas = snap.docs.map(x => {
       const v = x.data(), fila = document.createElement('div');
-      fila.textContent = `${v.nombre}${v.usuario ? ' (@' + v.usuario + ')' : ''} · ${v.vistoEn?.toDate().toLocaleString('es-DO') || ''}`;
+      fila.textContent = `${likes.has(x.id) ? '❤️ ' : ''}${v.nombre}${v.usuario ? ' (@' + v.usuario + ')' : ''} · ${v.vistoEn?.toDate().toLocaleString('es-DO') || ''}`;
       return fila;
     });
     const total = document.createElement('strong');
-    total.textContent = `${snap.size} ${snap.size === 1 ? 'persona la vio' : 'personas la vieron'}`;
+    total.textContent = `${snap.size} ${snap.size === 1 ? 'persona la vio' : 'personas la vieron'} · ❤️ ${likes.size}`;
     $('lista').replaceChildren(total, ...filas);
   };
+
+  const pausar = () => {
+    clearTimeout(reloj);
+    $('medio').querySelector('video')?.pause();
+    const barra = $('progreso').children[pos]?.firstChild;
+    if (barra) barra.style.animationPlayState = 'paused';
+  };
+  $('respuesta').onfocus = pausar;
+  const reanudar = e => {
+    if (!$('respuesta').value && !$('responder').contains(e.relatedTarget) && !$('visor').hidden) mostrar();
+  };
+  $('respuesta').onblur = reanudar;
+
+  $('like').onclick = async () => {
+    const h = grupo[pos], v = doc(db, 'historias', h.id, 'likes', yo.uid);
+    const tenia = $('like').textContent === '❤️';
+    $('like').textContent = tenia ? '🤍' : '❤️';
+    try {
+      if (tenia) await deleteDoc(v);
+      else await setDoc(v, { nombre: yo.nombre, usuario: yo.usuario, creado: serverTimestamp() });
+    } catch (e) {
+      console.error('Like:', e);
+      $('like').textContent = tenia ? '❤️' : '🤍';
+    }
+  };
+
+  // La respuesta llega al chat del agente que publicó la historia
+  async function enviarRespuesta() {
+    const h = grupo[pos], texto = $('respuesta').value.trim();
+    if (!texto || $('enviar').disabled) return;
+    pausar();
+    $('enviar').disabled = true;
+    try {
+      const hora = h.creado?.toDate().toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' }) || '';
+      await addDoc(collection(db, 'mensajes'), {
+        userId: yo.uid,
+        propertyId: `perfil-agente-${h.autorUid}`,
+        propertyTitle: `Historia de ${h.autorNombre}`,
+        propertyImage: h.tipo === 'imagen' ? h.url : '/assets/mi-logo.png',
+        propertyPrice: '',
+        mensaje: `📸 Respuesta a la historia de las ${hora}${h.texto ? ' (' + h.texto + ')' : ''}: ${texto}`,
+        historiaId: h.id,
+        sender: 'user',
+        leidoPorUsuario: true,
+        timestamp: serverTimestamp()
+      });
+      $('respuesta').value = '';
+      $('respuesta').placeholder = '✔ Enviado. Míralo en Mensajes';
+      $('respuesta').onblur = null;
+      $('respuesta').blur();
+      $('respuesta').onblur = reanudar;
+      setTimeout(() => { if (grupo[pos] === h && !$('visor').hidden) mostrar(); }, 1500);
+    } catch (e) { alert('No se pudo enviar: ' + e.message); }
+    $('enviar').disabled = false;
+  }
+  $('enviar').onclick = enviarRespuesta;
+  $('respuesta').onkeydown = e => { if (e.key === 'Enter') enviarRespuesta(); };
 
   $('borrar').onclick = async () => {
     clearTimeout(reloj);
