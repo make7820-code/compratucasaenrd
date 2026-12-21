@@ -59,6 +59,7 @@
 
   <script type="module">
     import { auth, db, doc, getDoc } from './firebase-config.js';
+    import { observarPresencia } from './presencia.js';
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -273,6 +274,13 @@
 
       nodos.push(tarjetaId(uid, esPropio));
       cont.replaceChildren(...nodos);
+
+      // Estado en línea del cliente, debajo de su nombre
+      if (!esPropio) {
+        const estado = el('div', { style: 'font-size:13px; margin-bottom:6px' });
+        cont.querySelector('h1').after(estado);
+        observarPresencia(uid, estado);
+      }
     }
 
     onAuthStateChanged(auth, async (user) => {
