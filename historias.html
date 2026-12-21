@@ -30,6 +30,8 @@
   .circulo{background:none;border:0;color:#e4e4e7;cursor:pointer;width:84px;flex:none;font-size:12px}
   .circulo img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid transparent;background:linear-gradient(#121216,#121216) padding-box,linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5) border-box;padding:2px}
   #publicar{display:flex;flex-direction:column;gap:14px}
+  #como{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;accent-color:#ef4444}
+  #como[hidden]{display:none}
   #publicar strong{font-family:Poppins,sans-serif;font-size:17px}
   #publicar[hidden],#visor[hidden]{display:none}
   .zona{border:2px dashed rgba(255,255,255,.18);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;color:#a1a1aa;font-size:14px}
@@ -98,6 +100,11 @@
   <div id="publicar" hidden>
     <strong>Nueva historia</strong>
     <label class="zona" for="archivo" id="zona">📷 Toca para elegir una foto o video (máx. 30 MB)</label>
+    <div id="como" hidden>
+      <span>Publicar como:</span>
+      <label><input type="radio" name="como" value="empresa"> 🏢 Empresa</label>
+      <label><input type="radio" name="como" value="agente" checked> 👤 Agente (yo)</label>
+    </div>
     <input type="file" id="archivo" accept="image/*,video/*" hidden>
     <input type="text" id="texto" maxlength="150" placeholder="Escribe el precio, sector o una descripción">
     <button class="btn" id="subir">Publicar historia</button>
@@ -149,15 +156,16 @@
       usuario: d.username || '', foto: d.fotoPerfil || ''
     };
     $('publicar').hidden = !ROLES.includes(yo.rol);
+    $('como').hidden = !['admin', 'superadmin'].includes(yo.rol);
     const hace24 = Timestamp.fromMillis(Date.now() - 86400000);
     onSnapshot(query(collection(db, 'historias'), where('creado', '>', hace24), orderBy('creado')), snap => {
       historias = snap.docs.map(x => ({ id: x.id, ...x.data() }));
       pintarBarra();
       // Si se llegó tocando un círculo de la barra, abrir esa historia
       const autor = new URLSearchParams(location.search).get('autor');
-      if (autor && !abierta && historias.some(x => x.autorUid === autor)) {
+      if (autor && !abierta && historias.some(x => clave(x) === autor)) {
         abierta = true;
-        grupo = historias.filter(x => x.autorUid === autor);
+        grupo = historias.filter(x => clave(x) === autor);
         pos = 0;
         mostrar();
       }
@@ -166,10 +174,13 @@
 
   const foto = (url, uid) => url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${uid}`;
 
+  // Las historias de la empresa van juntas; las de cada agente, aparte
+  const clave = h => h.como === 'empresa' ? 'empresa' : h.autorUid;
+
   function pintarBarra() {
     $('aviso').textContent = historias.length ? '' : 'No hay historias en las últimas 24 horas.';
-    $('barra').replaceChildren(...[...new Set(historias.map(h => h.autorUid))].map(uid => {
-      const suyas = historias.filter(h => h.autorUid === uid);
+    $('barra').replaceChildren(...[...new Set(historias.map(clave))].map(uid => {
+      const suyas = historias.filter(h => clave(h) === uid);
       const b = document.createElement('button');
       b.className = 'circulo';
       const img = document.createElement('img');
@@ -204,6 +215,7 @@
     $('sonido').textContent = '🔊';
     if (h.tipo === 'video') {
       medio.playsInline = true;
+      medio.disablePictureInPicture = true;
       medio.onended = siguiente;
       medio.ontimeupdate = () => {
         const b = $('progreso').children[pos]?.firstChild;
@@ -304,8 +316,12 @@
     try {
       const ruta = `historias/${yo.uid}/${Date.now()}`;
       await uploadBytes(ref(storage, ruta), f, { contentType: f.type });
+      const comoEmpresa = !$('como').hidden && document.querySelector('input[name=como]:checked').value === 'empresa';
       await addDoc(collection(db, 'historias'), {
-        autorUid: yo.uid, autorNombre: yo.nombre, autorFoto: yo.foto,
+        autorUid: yo.uid,
+        como: comoEmpresa ? 'empresa' : 'agente',
+        autorNombre: comoEmpresa ? 'Compra tu casa en RD' : yo.nombre,
+        autorFoto: comoEmpresa ? '/assets/mi-logo.png' : yo.foto,
         url: await getDownloadURL(ref(storage, ruta)), ruta,
         tipo: f.type.startsWith('video') ? 'video' : 'imagen',
         texto: $('texto').value.trim(), creado: serverTimestamp()
