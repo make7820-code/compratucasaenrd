@@ -28,7 +28,17 @@ export function observarPresencia(otroUid, elemento) {
   const pintar = () => {
     const vez = datos?.ultimaVez?.toMillis?.() || 0;
     const activo = datos?.enLinea && Date.now() - vez < LIMITE;
-    elemento.textContent = activo ? '● En línea' : '○ Desconectado';
+    let texto = '○ Sin conexión registrada';
+    if (vez) {
+      const f = new Date(vez);
+      const hora = f.toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' });
+      const ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
+      const dia = f.toDateString() === new Date().toDateString() ? 'hoy'
+        : f.toDateString() === ayer.toDateString() ? 'ayer'
+        : 'el ' + f.toLocaleDateString('es-DO', { day: 'numeric', month: 'short', year: 'numeric' });
+      texto = `○ Última conexión ${dia} a las ${hora}`;
+    }
+    elemento.textContent = activo ? '● En línea' : texto;
     elemento.style.color = activo ? '#22c55e' : '#71717a';
   };
   let reloj;
