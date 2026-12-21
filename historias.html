@@ -62,11 +62,16 @@
   #lista:empty{display:none}
   #lista div{padding:10px 0;border-bottom:1px solid #2a2a2e}
   .flecha{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;font-size:22px;cursor:pointer;z-index:4}
+  .flecha{display:none}
+  #autor{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #hora{white-space:nowrap;flex:none}
+  #avatar,.icono{flex:none}
+  .cabeza{pointer-events:none}
+  .cabeza .icono{pointer-events:auto}
+  #medio{-webkit-tap-highlight-color:transparent;user-select:none}
   @media(max-width:600px){
     #visor{gap:0}
     .ventana{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
-    .flecha{position:absolute;top:50%;width:30px;height:30px;opacity:.7}
-    #antes{left:6px} #despues{right:6px}
   }
   html.modo-ventana,.modo-ventana body{background:transparent;color-scheme:normal}
   .modo-ventana header,.modo-ventana main{display:none}
@@ -211,6 +216,11 @@
     const puedeGestionar = h.autorUid === yo.uid || ['admin', 'superadmin'].includes(yo.rol);
     $('vistas').hidden = $('borrar').hidden = !puedeGestionar;
 
+    $('vistas').textContent = '👁 Visto por';
+    if (puedeGestionar) getDocs(collection(db, 'historias', h.id, 'vistas'))
+      .then(r => { if (grupo[pos] === h) $('vistas').textContent = `👁 Visto por ${r.size}`; })
+      .catch(e => console.error('Vistas:', e));
+
     // Registrar la vista (solo la primera vez y si no es mía)
     if (h.autorUid !== yo.uid) {
       try {
@@ -233,7 +243,8 @@
   // Como en Instagram: tocar la izquierda retrocede, la derecha avanza
   $('medio').onclick = e => {
     const zona = $('medio').getBoundingClientRect();
-    if (e.clientX - zona.left < zona.width / 3) $('antes').click(); else siguiente();
+    const x = (e.clientX - zona.left) / zona.width;
+    if (x < 0.3) $('antes').click(); else if (x > 0.7) siguiente();
   };
   $('sonido').onclick = () => {
     const v = $('medio').querySelector('video');
