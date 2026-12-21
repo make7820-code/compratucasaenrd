@@ -4,37 +4,71 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Historias | Compra tu casa en RD</title>
+<link rel="icon" href="assets/icono.ico?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;background:#0b0b0e;color:#fff;font-family:Inter,Arial,sans-serif}
-  main{max-width:700px;margin:auto;padding:20px}
-  a{color:#fff;text-decoration:none}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:#fff;font-family:Inter,sans-serif;background:linear-gradient(rgba(11,11,14,.82),rgba(11,11,14,.92)),url('assets/mi-zona.png') center/cover fixed #0b0b0e}
+  header{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
+  .barra-sup{max-width:1100px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand-logo{height:46px}
+  nav{display:flex;gap:4px;flex-wrap:wrap}
+  nav a{color:#d4d4d8;text-decoration:none;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px}
+  nav a:hover,nav a.activo{background:rgba(239,68,68,.15);color:#ef4444}
+  main{max-width:760px;margin:36px auto;padding:0 20px}
+  h1{font-family:Poppins,sans-serif;font-size:28px;margin:0}
+  .sub{color:#a1a1aa;font-size:14px;margin:4px 0 22px}
+  .tarjeta,#publicar{background:rgba(18,18,22,.92);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.5);margin-bottom:20px}
+  #aviso{color:#a1a1aa;font-size:14px;text-align:center}
+  #aviso:empty{display:none}
   button,input{font:inherit}
-  .btn{background:#ef4444;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
-  #barra{display:flex;gap:16px;overflow-x:auto;padding:20px 0}
-  .circulo{background:none;border:0;color:#fff;cursor:pointer;width:80px;flex:none;font-size:12px}
-  .circulo img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #ef4444;padding:2px}
-  #publicar{background:#18181b;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .btn{background:#ef4444;color:#fff;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;font-weight:600}
+  .btn:hover{background:#dc2626}
+  .btn:disabled{opacity:.6}
+  #barra{display:flex;gap:18px;overflow-x:auto}
+  #barra:empty{display:none}
+  .circulo{background:none;border:0;color:#e4e4e7;cursor:pointer;width:84px;flex:none;font-size:12px}
+  .circulo img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid transparent;background:linear-gradient(#121216,#121216) padding-box,linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5) border-box;padding:2px}
+  #publicar{display:flex;flex-direction:column;gap:14px}
+  #publicar strong{font-family:Poppins,sans-serif;font-size:17px}
   #publicar[hidden],#visor[hidden]{display:none}
-  input[type=text]{background:#0b0b0e;border:1px solid #333;border-radius:8px;padding:10px;color:#fff}
-  #visor{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;z-index:10;padding:12px;box-sizing:border-box}
+  .zona{border:2px dashed rgba(255,255,255,.18);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;color:#a1a1aa;font-size:14px}
+  .zona:hover{border-color:#ef4444;color:#fff}
+  .zona img,.zona video{max-width:100%;max-height:260px;border-radius:10px;display:block;margin:auto}
+  input[type=text]{background:#18181b;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;color:#fff;outline:0}
+  input[type=text]:focus{border-color:#ef4444}
+  #visor{position:fixed;inset:0;background:rgba(0,0,0,.97);display:flex;flex-direction:column;align-items:center;z-index:1000;padding:14px}
   .arriba,.abajo{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  #medio{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
-  #medio img,#medio video{max-width:100%;max-height:100%}
+  #medio{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin-top:10px}
+  #medio img,#medio video{max-width:100%;max-height:100%;border-radius:14px}
   #lista{width:100%;max-width:460px;max-height:35vh;overflow-y:auto;font-size:13px}
-  #lista div{padding:6px 0;border-bottom:1px solid #222}
+  #lista div{padding:8px 0;border-bottom:1px solid #222}
 </style>
 </head>
 <body>
+<header>
+  <div class="barra-sup">
+    <a href="index.html"><img src="assets/mi-logo.png" alt="Compra tu casa en RD" class="brand-logo"></a>
+    <nav>
+      <a href="index.html">🏠 Inicio</a>
+      <a href="propiedades.html">🏢 Propiedades</a>
+      <a href="blog.html">📰 Blog</a>
+      <a href="mensajes.html">💬 Mensajes</a>
+      <a href="historias.html" class="activo">📸 Historias</a>
+      <a href="perfil.html">👤 Mi Perfil</a>
+    </nav>
+  </div>
+</header>
 <main>
-  <a href="index.html">← Inicio</a>
   <h1>Historias</h1>
-  <div id="aviso">Cargando...</div>
-  <div id="barra"></div>
+  <p class="sub">Fotos y videos de propiedades publicados en las últimas 24 horas.</p>
+  <div class="tarjeta"><div id="barra"></div><div id="aviso">Cargando...</div></div>
   <div id="publicar" hidden>
-    <strong>Publicar historia (dura 24 horas)</strong>
-    <input type="file" id="archivo" accept="image/*,video/*">
-    <input type="text" id="texto" maxlength="150" placeholder="Texto: precio, sector...">
-    <button class="btn" id="subir">Publicar</button>
+    <strong>Nueva historia</strong>
+    <label class="zona" for="archivo" id="zona">📷 Toca para elegir una foto o video (máx. 30 MB)</label>
+    <input type="file" id="archivo" accept="image/*,video/*" hidden>
+    <input type="text" id="texto" maxlength="150" placeholder="Escribe el precio, sector o una descripción">
+    <button class="btn" id="subir">Publicar historia</button>
   </div>
 </main>
 <div id="visor" hidden>
@@ -59,7 +93,7 @@
 
   const $ = id => document.getElementById(id);
   const ROLES = ['agente', 'agentepro', 'admin', 'superadmin'];
-  let yo, historias = [], grupo = [], pos = 0, reloj;
+  let yo, historias = [], grupo = [], pos = 0, reloj, abierta = false;
 
   onAuthStateChanged(auth, async user => {
     if (!user) { $('aviso').textContent = 'Inicia sesión para ver las historias.'; return; }
@@ -74,6 +108,14 @@
     onSnapshot(query(collection(db, 'historias'), where('creado', '>', hace24), orderBy('creado')), snap => {
       historias = snap.docs.map(x => ({ id: x.id, ...x.data() }));
       pintarBarra();
+      // Si se llegó tocando un círculo de la barra, abrir esa historia
+      const autor = new URLSearchParams(location.search).get('autor');
+      if (autor && !abierta && historias.some(x => x.autorUid === autor)) {
+        abierta = true;
+        grupo = historias.filter(x => x.autorUid === autor);
+        pos = 0;
+        mostrar();
+      }
     }, e => $('aviso').textContent = 'No se pudieron cargar: ' + e.message);
   });
 
@@ -151,6 +193,16 @@
     } catch (e) { alert('No se pudo eliminar: ' + e.message); }
   };
 
+  const zonaTexto = $('zona').textContent;
+  $('archivo').onchange = () => {
+    const f = $('archivo').files[0];
+    if (!f) { $('zona').textContent = zonaTexto; return; }
+    const v = document.createElement(f.type.startsWith('video') ? 'video' : 'img');
+    v.src = URL.createObjectURL(f);
+    v.muted = true;
+    $('zona').replaceChildren(v);
+  };
+
   $('subir').onclick = async () => {
     const f = $('archivo').files[0];
     if (!f) return alert('Elige una foto o un video.');
@@ -167,9 +219,10 @@
         texto: $('texto').value.trim(), creado: serverTimestamp()
       });
       $('archivo').value = $('texto').value = '';
+      $('zona').textContent = zonaTexto;
     } catch (e) { alert('No se pudo publicar: ' + e.message); }
     $('subir').disabled = false;
-    $('subir').textContent = 'Publicar';
+    $('subir').textContent = 'Publicar historia';
   };
 </script>
 </body>
