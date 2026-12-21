@@ -37,16 +37,37 @@
   .zona img,.zona video{max-width:100%;max-height:260px;border-radius:10px;display:block;margin:auto}
   input[type=text]{background:#18181b;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;color:#fff;outline:0}
   input[type=text]:focus{border-color:#ef4444}
-  #visor{position:fixed;inset:0;background:rgba(0,0,0,.97);display:flex;flex-direction:column;align-items:center;z-index:1000;padding:14px}
-  .arriba,.abajo{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  #medio{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin-top:10px}
-  #medio img,#medio video{max-width:100%;max-height:100%;border-radius:14px}
-  #lista{width:100%;max-width:460px;max-height:35vh;overflow-y:auto;font-size:13px}
-  #lista div{padding:8px 0;border-bottom:1px solid #222}
-  /* Ventana emergente */
-  #visor{background:rgba(0,0,0,.72);justify-content:center}
-  .ventana{width:min(430px,100%);height:min(720px,100%);display:flex;flex-direction:column;align-items:center;background:#121216;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.7)}
-  #medio{background:#000;border-radius:14px;overflow:hidden}
+  /* Visor estilo Instagram */
+  #visor{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;gap:16px}
+  .ventana{position:relative;height:min(92vh,820px);aspect-ratio:9/16;max-width:100vw;background:#111;border-radius:12px;overflow:hidden}
+  #medio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #medio img,#medio video{width:100%;height:100%;object-fit:contain}
+  .cabeza{position:absolute;top:0;left:0;right:0;padding:12px 12px 36px;background:linear-gradient(rgba(0,0,0,.7),transparent);z-index:2}
+  #progreso{display:flex;gap:4px;margin-bottom:10px}
+  #progreso i{flex:1;height:2px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
+  #progreso b{display:block;height:100%;width:0;background:#fff}
+  #progreso b.visto{width:100%}
+  #progreso b.foto{animation:llenar 6s linear forwards}
+  @keyframes llenar{to{width:100%}}
+  .fila{display:flex;align-items:center;gap:10px;text-shadow:0 1px 3px #000}
+  #avatar{width:34px;height:34px;border-radius:50%;object-fit:cover}
+  #autor{font-size:14px;font-weight:600}
+  #hora{font-size:13px;color:#d4d4d8;margin-right:auto}
+  .icono{background:none;border:0;color:#fff;cursor:pointer;padding:4px 6px;font-size:18px;line-height:1}
+  .icono[hidden]{display:none}
+  #pie{position:absolute;left:0;right:0;bottom:52px;margin:0;padding:8px 16px;text-align:center;text-shadow:0 1px 4px #000;pointer-events:none}
+  #pie:empty{display:none}
+  #vistas{position:absolute;left:12px;bottom:12px;font-size:14px;font-weight:600;text-shadow:0 1px 4px #000;z-index:2}
+  #lista{position:absolute;left:0;right:0;bottom:0;max-height:55%;overflow-y:auto;background:#1c1c1f;border-radius:16px 16px 0 0;padding:16px;font-size:13px;z-index:3;cursor:pointer}
+  #lista:empty{display:none}
+  #lista div{padding:10px 0;border-bottom:1px solid #2a2a2e}
+  .flecha{width:36px;height:36px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;font-size:22px;cursor:pointer;z-index:4}
+  @media(max-width:600px){
+    #visor{gap:0}
+    .ventana{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+    .flecha{position:absolute;top:50%;width:30px;height:30px;opacity:.7}
+    #antes{left:6px} #despues{right:6px}
+  }
   html.modo-ventana,.modo-ventana body{background:transparent;color-scheme:normal}
   .modo-ventana header,.modo-ventana main{display:none}
 </style>
@@ -78,18 +99,25 @@
   </div>
 </main>
 <div id="visor" hidden>
+  <button class="flecha" id="antes" aria-label="Anterior">‹</button>
   <div class="ventana">
-  <div class="arriba"><strong id="autor"></strong><button class="btn" id="cerrar">×</button></div>
-  <div id="medio"></div>
-  <p id="pie"></p>
-  <div class="abajo">
-    <button class="btn" id="antes">‹</button>
-    <button class="btn" id="vistas">👁 Vistas</button>
-    <button class="btn" id="borrar">Eliminar</button>
-    <button class="btn" id="despues">›</button>
+    <div id="medio"></div>
+    <div class="cabeza">
+      <div id="progreso"></div>
+      <div class="fila">
+        <img id="avatar" alt="">
+        <strong id="autor"></strong>
+        <span id="hora"></span>
+        <button class="icono" id="sonido" aria-label="Sonido">🔊</button>
+        <button class="icono" id="borrar" title="Eliminar">🗑</button>
+        <button class="icono" id="cerrar" aria-label="Cerrar">✕</button>
+      </div>
+    </div>
+    <p id="pie"></p>
+    <button class="icono" id="vistas">👁 Visto por</button>
+    <div id="lista"></div>
   </div>
-  <div id="lista"></div>
-  </div>
+  <button class="flecha" id="despues" aria-label="Siguiente">›</button>
 </div>
 
 <script>
@@ -154,13 +182,32 @@
     $('visor').hidden = false;
     $('lista').replaceChildren();
     const hora = h.creado?.toDate().toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' }) || 'ahora';
-    $('autor').textContent = `${h.autorNombre} · ${hora}  (${pos + 1}/${grupo.length})`;
+    $('autor').textContent = h.autorNombre;
+    $('hora').textContent = hora;
+    $('avatar').src = foto(h.autorFoto, h.autorUid);
     $('pie').textContent = h.texto || '';
+    $('progreso').replaceChildren(...grupo.map((_, i) => {
+      const tramo = document.createElement('i'), relleno = document.createElement('b');
+      if (i < pos) relleno.className = 'visto';
+      if (i === pos && h.tipo !== 'video') relleno.className = 'foto';
+      tramo.append(relleno);
+      return tramo;
+    }));
     const medio = document.createElement(h.tipo === 'video' ? 'video' : 'img');
     medio.src = h.url;
-    if (h.tipo === 'video') { medio.controls = medio.autoplay = medio.playsInline = true; medio.onended = siguiente; }
-    else reloj = setTimeout(siguiente, 6000);
+    $('sonido').hidden = h.tipo !== 'video';
+    $('sonido').textContent = '🔊';
+    if (h.tipo === 'video') {
+      medio.playsInline = true;
+      medio.onended = siguiente;
+      medio.ontimeupdate = () => {
+        const b = $('progreso').children[pos]?.firstChild;
+        if (b && medio.duration) b.style.width = `${medio.currentTime / medio.duration * 100}%`;
+      };
+    } else reloj = setTimeout(siguiente, 6000);
     $('medio').replaceChildren(medio);
+    // Si el navegador no deja sonar solo, empieza silenciado
+    if (h.tipo === 'video') medio.play().catch(() => { medio.muted = true; $('sonido').textContent = '🔇'; medio.play().catch(() => {}); });
     const puedeGestionar = h.autorUid === yo.uid || ['admin', 'superadmin'].includes(yo.rol);
     $('vistas').hidden = $('borrar').hidden = !puedeGestionar;
 
@@ -183,11 +230,28 @@
 
   $('cerrar').onclick = cerrar;
   $('despues').onclick = siguiente;
+  // Como en Instagram: tocar la izquierda retrocede, la derecha avanza
+  $('medio').onclick = e => {
+    const zona = $('medio').getBoundingClientRect();
+    if (e.clientX - zona.left < zona.width / 3) $('antes').click(); else siguiente();
+  };
+  $('sonido').onclick = () => {
+    const v = $('medio').querySelector('video');
+    if (v) { v.muted = !v.muted; $('sonido').textContent = v.muted ? '🔇' : '🔊'; }
+  };
+  $('lista').onclick = () => mostrar();
+  document.addEventListener('keydown', e => {
+    if ($('visor').hidden) return;
+    if (e.key === 'ArrowRight') siguiente();
+    if (e.key === 'ArrowLeft') $('antes').click();
+  });
   $('antes').onclick = () => { pos = Math.max(0, pos - 1); mostrar(); };
 
   $('vistas').onclick = async () => {
     clearTimeout(reloj);
     $('medio').querySelector('video')?.pause();
+    const barra = $('progreso').children[pos]?.firstChild;
+    if (barra) barra.style.animationPlayState = 'paused';
     const snap = await getDocs(query(collection(db, 'historias', grupo[pos].id, 'vistas'), orderBy('vistoEn', 'desc')));
     const filas = snap.docs.map(x => {
       const v = x.data(), fila = document.createElement('div');
