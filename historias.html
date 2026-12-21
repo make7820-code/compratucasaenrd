@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Historias | Compra tu casa en RD</title>
+<style>
+  body{margin:0;background:#0b0b0e;color:#fff;font-family:Inter,Arial,sans-serif}
+  main{max-width:700px;margin:auto;padding:20px}
+  a{color:#fff;text-decoration:none}
+  button,input{font:inherit}
+  .btn{background:#ef4444;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+  #barra{display:flex;gap:16px;overflow-x:auto;padding:20px 0}
+  .circulo{background:none;border:0;color:#fff;cursor:pointer;width:80px;flex:none;font-size:12px}
+  .circulo img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #ef4444;padding:2px}
+  #publicar{background:#18181b;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  #publicar[hidden],#visor[hidden]{display:none}
+  input[type=text]{background:#0b0b0e;border:1px solid #333;border-radius:8px;padding:10px;color:#fff}
+  #visor{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;z-index:10;padding:12px;box-sizing:border-box}
+  .arriba,.abajo{width:100%;max-width:460px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #medio{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+  #medio img,#medio video{max-width:100%;max-height:100%}
+  #lista{width:100%;max-width:460px;max-height:35vh;overflow-y:auto;font-size:13px}
+  #lista div{padding:6px 0;border-bottom:1px solid #222}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">← Inicio</a>
+  <h1>Historias</h1>
+  <div id="aviso">Cargando...</div>
+  <div id="barra"></div>
+  <div id="publicar" hidden>
+    <strong>Publicar historia (dura 24 horas)</strong>
+    <input type="file" id="archivo" accept="image/*,video/*">
+    <input type="text" id="texto" maxlength="150" placeholder="Texto: precio, sector...">
+    <button class="btn" id="subir">Publicar</button>
+  </div>
+</main>
+<div id="visor" hidden>
+  <div class="arriba"><strong id="autor"></strong><button class="btn" id="cerrar">×</button></div>
+  <div id="medio"></div>
+  <p id="pie"></p>
+  <div class="abajo">
+    <button class="btn" id="antes">‹</button>
+    <button class="btn" id="vistas">👁 Vistas</button>
+    <button class="btn" id="borrar">Eliminar</button>
+    <button class="btn" id="despues">›</button>
+  </div>
+  <div id="lista"></div>
+</div>
+
+<script type="module" src="presencia.js"></script>
+<script type="module">
+  import { auth, db, storage, collection, addDoc, getDocs, doc, getDoc, deleteDoc, onSnapshot, query, where, ref, uploadBytes, getDownloadURL } from './firebase-config.js';
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { setDoc, orderBy, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { deleteObject } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  const $ = id => document.getElementById(id);
+  const ROLES = ['agente', 'agentepro', 'admin', 'superadmin'];
+  let yo, historias = [], grupo = [], pos = 0, reloj;
+
+  onAuthStateChanged(auth, async user => {
+    if (!user) { $('aviso').textContent = 'Inicia sesión para ver las historias.'; return; }
+    const d = (await getDoc(doc(db, 'usuarios', user.uid))).data() || {};
+    yo = {
+      uid: user.uid, rol: d.rol,
+      nombre: `${d.nombres || ''} ${d.apellidos || ''}`.trim() || user.email.split('@')[0],
+      usuario: d.username || '', foto: d.fotoPerfil || ''
+    };
+    $('publicar').hidden = !ROLES.includes(yo.rol);
+    const hace24 = Timestamp.fromMillis(Date.now() - 86400000);
+    onSnapshot(query(collection(db, 'historias'), where('creado', '>', hace24), orderBy('creado')), snap => {
+      historias = snap.docs.map(x => ({ id: x.id, ...x.data() }));
+      pintarBarra();
+    }, e => $('aviso').textContent = 'No se pudieron cargar: ' + e.message);
+  });
+
+  const foto = (url, uid) => url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${uid}`;
+
+  function pintarBarra() {
+    $('aviso').textContent = historias.length ? '' : 'No hay historias en las últimas 24 horas.';
+    $('barra').replaceChildren(...[...new Set(historias.map(h => h.autorUid))].map(uid => {
+      const suyas = historias.filter(h => h.autorUid === uid);
+      const b = document.createElement('button');
+      b.className = 'circulo';
+      const img = document.createElement('img');
+      img.src = foto(suyas[0].autorFoto, uid);
+      b.append(img, document.createElement('br'), suyas[0].autorNombre);
+      b.onclick = () => { grupo = suyas; pos = 0; mostrar(); };
+      return b;
+    }));
+  }
+
+  async function mostrar() {
+    clearTimeout(reloj);
+    const h = grupo[pos];
+    if (!h) return cerrar();
+    $('visor').hidden = false;
+    $('lista').replaceChildren();
+    const hora = h.creado?.toDate().toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' }) || 'ahora';
+    $('autor').textContent = `${h.autorNombre} · ${hora}  (${pos + 1}/${grupo.length})`;
+    $('pie').textContent = h.texto || '';
+    const medio = document.createElement(h.tipo === 'video' ? 'video' : 'img');
+    medio.src = h.url;
+    if (h.tipo === 'video') { medio.controls = medio.autoplay = medio.playsInline = true; medio.onended = siguiente; }
+    else reloj = setTimeout(siguiente, 6000);
+    $('medio').replaceChildren(medio);
+    const puedeGestionar = h.autorUid === yo.uid || ['admin', 'superadmin'].includes(yo.rol);
+    $('vistas').hidden = $('borrar').hidden = !puedeGestionar;
+
+    // Registrar la vista (solo la primera vez y si no es mía)
+    if (h.autorUid !== yo.uid) {
+      try {
+        const v = doc(db, 'historias', h.id, 'vistas', yo.uid);
+        if (!(await getDoc(v)).exists())
+          await setDoc(v, { nombre: yo.nombre, usuario: yo.usuario, vistoEn: serverTimestamp() });
+      } catch (e) { console.error('Vista:', e); }
+    }
+  }
+  const siguiente = () => { pos++; mostrar(); };
+  function cerrar() { clearTimeout(reloj); $('visor').hidden = true; $('medio').replaceChildren(); }
+
+  $('cerrar').onclick = cerrar;
+  $('despues').onclick = siguiente;
+  $('antes').onclick = () => { pos = Math.max(0, pos - 1); mostrar(); };
+
+  $('vistas').onclick = async () => {
+    clearTimeout(reloj);
+    $('medio').querySelector('video')?.pause();
+    const snap = await getDocs(query(collection(db, 'historias', grupo[pos].id, 'vistas'), orderBy('vistoEn', 'desc')));
+    const filas = snap.docs.map(x => {
+      const v = x.data(), fila = document.createElement('div');
+      fila.textContent = `${v.nombre}${v.usuario ? ' (@' + v.usuario + ')' : ''} · ${v.vistoEn?.toDate().toLocaleString('es-DO') || ''}`;
+      return fila;
+    });
+    const total = document.createElement('strong');
+    total.textContent = `${snap.size} ${snap.size === 1 ? 'persona la vio' : 'personas la vieron'}`;
+    $('lista').replaceChildren(total, ...filas);
+  };
+
+  $('borrar').onclick = async () => {
+    clearTimeout(reloj);
+    const h = grupo[pos];
+    if (!confirm('¿Eliminar esta historia?')) return;
+    try {
+      await deleteDoc(doc(db, 'historias', h.id));
+      deleteObject(ref(storage, h.ruta)).catch(() => {});
+      cerrar();
+    } catch (e) { alert('No se pudo eliminar: ' + e.message); }
+  };
+
+  $('subir').onclick = async () => {
+    const f = $('archivo').files[0];
+    if (!f) return alert('Elige una foto o un video.');
+    if (!/^(image|video)\//.test(f.type) || f.size > 30 * 1024 * 1024) return alert('Solo fotos o videos de hasta 30 MB.');
+    $('subir').disabled = true;
+    $('subir').textContent = 'Subiendo...';
+    try {
+      const ruta = `historias/${yo.uid}/${Date.now()}`;
+      await uploadBytes(ref(storage, ruta), f, { contentType: f.type });
+      await addDoc(collection(db, 'historias'), {
+        autorUid: yo.uid, autorNombre: yo.nombre, autorFoto: yo.foto,
+        url: await getDownloadURL(ref(storage, ruta)), ruta,
+        tipo: f.type.startsWith('video') ? 'video' : 'imagen',
+        texto: $('texto').value.trim(), creado: serverTimestamp()
+      });
+      $('archivo').value = $('texto').value = '';
+    } catch (e) { alert('No se pudo publicar: ' + e.message); }
+    $('subir').disabled = false;
+    $('subir').textContent = 'Publicar';
+  };
+</script>
+</body>
+</html>
