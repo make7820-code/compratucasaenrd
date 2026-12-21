@@ -1217,6 +1217,12 @@
           const urlChat = new URLSearchParams(location.search);
           if (urlChat.get('propiedadId') === propertyId) verAgente(urlChat.get('destinatario'));
           if ((propertyId || '').startsWith('perfil-agente-')) verAgente(propertyId.replace('perfil-agente-', ''));
+          // Si nadie ha respondido todavía, mostrar al agente que publicó la propiedad
+          if (propertyId && !esChatDirecto) {
+            getDoc(doc(db, "propiedades", propertyId))
+              .then(p => { if (!agenteObservado) verAgente(p.data()?.creadoPorUid); })
+              .catch(e => console.error("No se pudo buscar el agente:", e));
+          }
 
           onSnapshot(qMsgs, (snapshot) => {
             const mensajesList = [];
