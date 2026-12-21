@@ -6,19 +6,40 @@ import { doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.co
 const LATIDO = 60000;   // avisa cada 60 s que sigo aquí
 const LIMITE = 150000;  // sin avisos en 2.5 min = desconectado
 let uid = null;
+let modo = null;          // 'linea' | 'ocupado' | 'desconectado'
+let dejarDeLeerMiEstado = null;
 
-function marcar(enLinea) {
-  if (!uid) return;
-  setDoc(doc(db, "presencia", uid), { enLinea, ultimaVez: serverTimestamp() })
+function marcar(visible) {
+  if (!uid || !modo) return;
+  const datos = { modo, enLinea: visible && modo !== 'desconectado' };
+  if (modo !== 'desconectado') datos.ultimaVez = serverTimestamp();
+  setDoc(doc(db, "presencia", uid), datos, { merge: true })
     .catch(e => console.error("Presencia:", e));
+}
+const visible = () => document.visibilityState === 'visible';
+
+function elegirModo(nuevo) {
+  if (!uid) return;
+  modo = nuevo;
+  setDoc(doc(db, "presencia", uid), { modo, enLinea: modo !== 'desconectado', ultimaVez: serverTimestamp() }, { merge: true })
+    .catch(e => console.error("Presencia:", e));
+  pintarMenu();
 }
 
 onAuthStateChanged(auth, user => {
+  if (dejarDeLeerMiEstado) dejarDeLeerMiEstado();
   uid = user ? user.uid : null;
-  if (document.visibilityState === 'visible') marcar(true);
+  modo = null;
+  if (!uid) return;
+  let primera = true;
+  dejarDeLeerMiEstado = onSnapshot(doc(db, "presencia", uid), snap => {
+    modo = snap.data()?.modo || 'linea';
+    if (primera) { primera = false; marcar(visible()); }
+    pintarMenu();
+  }, e => console.error("Presencia:", e));
 });
-setInterval(() => { if (document.visibilityState === 'visible') marcar(true); }, LATIDO);
-document.addEventListener('visibilitychange', () => marcar(document.visibilityState === 'visible'));
+setInterval(() => { if (visible()) marcar(true); }, LATIDO);
+document.addEventListener('visibilitychange', () => marcar(visible()));
 window.addEventListener('pagehide', () => marcar(false));
 
 // Muestra el estado de otra persona dentro de un elemento
@@ -38,8 +59,9 @@ export function observarPresencia(otroUid, elemento) {
         : 'el ' + f.toLocaleDateString('es-DO', { day: 'numeric', month: 'short', year: 'numeric' });
       texto = `○ Última conexión ${dia} a las ${hora}`;
     }
-    elemento.textContent = activo ? '● En línea' : texto;
-    elemento.style.color = activo ? '#22c55e' : '#71717a';
+    const ocupado = activo && datos.modo === 'ocupado';
+    elemento.textContent = ocupado ? '⛔ No molestar' : activo ? '● En línea' : texto;
+    elemento.style.color = ocupado ? '#f59e0b' : activo ? '#22c55e' : '#ef4444';
   };
   let reloj;
   elemento.textContent = 'Consultando estado...';
@@ -59,23 +81,54 @@ export function observarPresencia(otroUid, elemento) {
   }, 15000);
 }
 
-// "En línea" dentro del menú del perfil (encima de "Ir al Perfil")
+// Botones de estado en el menú del perfil y color del círculo de la foto
+const ESTADOS = [
+  ['linea', 'En línea', '#22c55e'],
+  ['ocupado', 'No molestar', '#f59e0b'],
+  ['desconectado', 'Sin conexión', '#ef4444']
+];
+
+function pintarAvatar(img) {
+  if (!img) return;
+  const color = !navigator.onLine ? '#ef4444' : ESTADOS.find(e => e[0] === modo)?.[2];
+  if (color) img.style.setProperty('border', `2px solid ${color}`, 'important');
+}
+
 function pintarMenu() {
+  pintarAvatar(document.querySelector('#profileBtn img, .profile-dropdown-container img'));
   document.querySelectorAll('a, button').forEach(opcion => {
     if (opcion.textContent.trim().toLowerCase() !== 'ir al perfil') return;
-    let estado = opcion.parentElement.querySelector(':scope > .estado-menu');
-    if (!estado) {
-      estado = document.createElement('div');
-      estado.className = 'estado-menu';
-      estado.style.cssText = 'padding:4px 12px 8px; font-size:12px; font-weight:600; text-align:left;';
-      opcion.before(estado);
+
+    // Foto junto a este menú (por si la página usa otros nombres)
+    let nodo = opcion.parentElement;
+    for (let i = 0; i < 3 && nodo && nodo !== document.body; i++, nodo = nodo.parentElement) {
+      const img = nodo.querySelector('img');
+      if (img) { pintarAvatar(img); break; }
     }
-    const texto = !uid ? '' : navigator.onLine ? '● En línea' : '○ Sin internet';
-    // Solo escribe si cambió, para no disparar el observador sin fin
-    if (estado.textContent !== texto) {
-      estado.textContent = texto;
-      estado.style.color = navigator.onLine ? '#22c55e' : '#71717a';
+
+    let caja = opcion.parentElement.querySelector(':scope > .estado-menu');
+    if (!uid || !modo) { if (caja) caja.remove(); return; }
+    if (!caja) {
+      caja = document.createElement('div');
+      caja.className = 'estado-menu';
+      caja.style.cssText = 'display:flex; flex-direction:column; border-bottom:1px solid rgba(128,128,128,0.25); margin-bottom:6px; padding-bottom:6px;';
+      ESTADOS.forEach(([valor, nombre, color]) => {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.dataset.modo = valor;
+        boton.style.cssText = 'display:flex; align-items:center; gap:10px; width:100%; border:none; border-radius:6px; padding:6px 8px; cursor:pointer; color:inherit; font-family:inherit; font-size:12px; font-weight:600; text-align:left;';
+        const punto = document.createElement('span');
+        punto.style.cssText = `width:10px; height:10px; border-radius:50%; background:${color};`;
+        boton.append(punto, nombre);
+        boton.addEventListener('click', e => { e.stopPropagation(); elegirModo(valor); });
+        caja.append(boton);
+      });
+      opcion.before(caja);
     }
+    caja.style.color = getComputedStyle(opcion).color;
+    caja.querySelectorAll('button').forEach(b => {
+      b.style.background = b.dataset.modo === modo ? 'rgba(128,128,128,0.25)' : 'transparent';
+    });
   });
 }
 let pendiente = false;
@@ -86,4 +139,3 @@ new MutationObserver(() => {
 }).observe(document.body, { childList: true, subtree: true });
 window.addEventListener('online', pintarMenu);
 window.addEventListener('offline', pintarMenu);
-onAuthStateChanged(auth, () => pintarMenu());
