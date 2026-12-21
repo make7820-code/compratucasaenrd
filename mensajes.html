@@ -1213,6 +1213,9 @@
             actual.replaceWith(nuevo);
             observarPresencia(uid, nuevo);
           };
+          // Si viene de "Enviar mensaje" en una propiedad, el agente llega en la dirección
+          const urlChat = new URLSearchParams(location.search);
+          if (urlChat.get('propiedadId') === propertyId) verAgente(urlChat.get('destinatario'));
           if ((propertyId || '').startsWith('perfil-agente-')) verAgente(propertyId.replace('perfil-agente-', ''));
 
           onSnapshot(qMsgs, (snapshot) => {
