@@ -94,7 +94,54 @@ function pintarAvatar(img) {
   if (color) img.style.setProperty('border', `2px solid ${color}`, 'important');
 }
 
+function crearBotones() {
+  const caja = document.createElement('div');
+  caja.className = 'estado-menu';
+  caja.style.cssText = 'display:flex; flex-direction:column; border-bottom:1px solid rgba(128,128,128,0.25); margin-bottom:6px; padding-bottom:6px;';
+  ESTADOS.forEach(([valor, nombre, color]) => {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.dataset.modo = valor;
+    boton.style.cssText = 'display:flex; align-items:center; gap:10px; width:100%; border:none; border-radius:6px; padding:6px 8px; cursor:pointer; color:inherit; font-family:inherit; font-size:12px; font-weight:600; text-align:left;';
+    const punto = document.createElement('span');
+    punto.style.cssText = `width:10px; height:10px; border-radius:50%; background:${color};`;
+    boton.append(punto, nombre);
+    boton.addEventListener('click', e => { e.stopPropagation(); elegirModo(valor); });
+    caja.append(boton);
+  });
+  return caja;
+}
+
+function marcarBoton(caja, colorTexto) {
+  caja.style.color = colorTexto;
+  caja.querySelectorAll('button').forEach(b => {
+    b.style.background = b.dataset.modo === modo ? 'rgba(128,128,128,0.25)' : 'transparent';
+  });
+}
+
+// Tarjeta grande de "Mi Perfil" (perfil.html)
+function pintarTarjeta() {
+  const foto = document.getElementById('mainAvatarImg');
+  const datos = document.querySelector('.profile-meta-box');
+  if (!foto || !datos || !uid || !modo) return;
+  const [, nombre, color] = ESTADOS.find(e => e[0] === modo) || ESTADOS[0];
+  const actual = navigator.onLine ? color : '#ef4444';
+  foto.style.setProperty('border-color', actual, 'important');
+  const punto = document.querySelector('.profile-status-dot');
+  if (punto) punto.style.background = actual;
+  const valor = datos.querySelector('.status-active-text');
+  if (valor) {
+    const texto = navigator.onLine ? nombre : 'Sin internet';
+    if (valor.textContent !== texto) valor.textContent = texto;
+    valor.style.color = actual;
+  }
+  let caja = datos.parentElement.querySelector(':scope > .estado-menu');
+  if (!caja) { caja = crearBotones(); datos.before(caja); }
+  marcarBoton(caja, getComputedStyle(datos).color);
+}
+
 function pintarMenu() {
+  pintarTarjeta();
   pintarAvatar(document.querySelector('#profileBtn img, .profile-dropdown-container img'));
   document.querySelectorAll('a, button').forEach(opcion => {
     if (opcion.textContent.trim().toLowerCase() !== 'ir al perfil') return;
@@ -109,26 +156,10 @@ function pintarMenu() {
     let caja = opcion.parentElement.querySelector(':scope > .estado-menu');
     if (!uid || !modo) { if (caja) caja.remove(); return; }
     if (!caja) {
-      caja = document.createElement('div');
-      caja.className = 'estado-menu';
-      caja.style.cssText = 'display:flex; flex-direction:column; border-bottom:1px solid rgba(128,128,128,0.25); margin-bottom:6px; padding-bottom:6px;';
-      ESTADOS.forEach(([valor, nombre, color]) => {
-        const boton = document.createElement('button');
-        boton.type = 'button';
-        boton.dataset.modo = valor;
-        boton.style.cssText = 'display:flex; align-items:center; gap:10px; width:100%; border:none; border-radius:6px; padding:6px 8px; cursor:pointer; color:inherit; font-family:inherit; font-size:12px; font-weight:600; text-align:left;';
-        const punto = document.createElement('span');
-        punto.style.cssText = `width:10px; height:10px; border-radius:50%; background:${color};`;
-        boton.append(punto, nombre);
-        boton.addEventListener('click', e => { e.stopPropagation(); elegirModo(valor); });
-        caja.append(boton);
-      });
+      caja = crearBotones();
       opcion.before(caja);
     }
-    caja.style.color = getComputedStyle(opcion).color;
-    caja.querySelectorAll('button').forEach(b => {
-      b.style.background = b.dataset.modo === modo ? 'rgba(128,128,128,0.25)' : 'transparent';
-    });
+    marcarBoton(caja, getComputedStyle(opcion).color);
   });
 }
 let pendiente = false;
