@@ -868,6 +868,7 @@
 
     <script type="module">
       import { auth, db } from '../firebase-config.js';
+      import { observarPresencia } from '../presencia.js';
       import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
       import { doc, getDoc, setDoc, deleteDoc, collection, query, getDocs, addDoc, onSnapshot, orderBy, serverTimestamp, where, updateDoc, writeBatch, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -1395,6 +1396,7 @@
                 <div>
                   <div class="chat-prop-name" style="cursor:pointer;" title="Ver perfil de ${clientName}" onclick="window.location.href='../perfilCliente.html?id=${clientId}'">${clientName}</div>
                   <div class="chat-prop-price">${propertyTitle}</div>
+                  <div id="estadoCliente" style="font-size:12px;"></div>
                 </div>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
@@ -1417,6 +1419,7 @@
                 </div>`
             }
           `;
+          observarPresencia(clientId, document.getElementById('estadoCliente'));
 
           if (esSolicitud) {
             cargarPerfilBusqueda(propertyId);
@@ -1891,6 +1894,7 @@
                 <div>
                   <div class="chat-prop-name" id="chatNombreAgenteInterno" style="color:${colorPorRol(otroRol)}; cursor:pointer;" title="Ver perfil de ${otroNombre}">${otroNombre}</div>
                   <div class="chat-prop-price">Conversación interna del equipo</div>
+                  <div id="estadoAgente" style="font-size:12px;"></div>
                 </div>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
@@ -1912,6 +1916,7 @@
                 </div>`
             }
           `;
+          observarPresencia(otroUid, document.getElementById('estadoAgente'));
 
           const messagesBox = document.getElementById('chatMessagesBoxInterno');
           const closeBtn = document.getElementById('chatCloseBtnInterno');
