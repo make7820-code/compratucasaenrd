@@ -170,3 +170,6 @@ new MutationObserver(() => {
 }).observe(document.body, { childList: true, subtree: true });
 window.addEventListener('online', pintarMenu);
 window.addEventListener('offline', pintarMenu);
+
+// Círculos de historias en la barra de arriba
+import('./historias-barra.js').catch(e => console.error('Historias:', e));
