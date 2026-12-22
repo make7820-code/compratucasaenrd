@@ -2382,8 +2382,18 @@
         const SINONIMOS_AMUEBLADO = new Set(['amueblado','amoblado','amueblada','amoblada']);
         const SINONIMOS_EXTRANJEROS = new Set(['extranjero','extranjeros','extranjera','extranjeras']);
 
+        // Ignora mayúsculas y acentos: "Habitación" = "habitacion", "baño" = "bano"
+        const normalizar = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const NUMEROS_EN_LETRAS = { uno: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6' };
+        const RELLENO = new Set(['cerca','precio','pesos','sector','zona','mi','tengo','busca','ver']);
+        // "casas" encuentra "casa" y "locales" encuentra "local"
+        const contienePalabra = (texto, p) => texto.includes(p) ||
+          (p.length > 3 && p.endsWith('s') && texto.includes(p.slice(0, -1))) ||
+          (p.length > 4 && p.endsWith('es') && texto.includes(p.slice(0, -2)));
+
         function tokenizarBusqueda(texto) {
-          return texto.split(/\s+/).map(t => t.replace(/[.,;:()¿?¡!"']/g, '')).filter(Boolean);
+          texto = normalizar(texto).replace(/(\d)[.,](?=\d{3})/g, '$1');
+          return texto.split(/\s+/).map(t => t.replace(/[.,;:()¿?¡!"']/g, '')).filter(Boolean).map(t => NUMEROS_EN_LETRAS[t] || t);
         }
 
         /* Cuando el usuario escribe un número suelto (ej. "2 baños" o "3 habitaciones"),
@@ -2401,7 +2411,7 @@
         }
 
         function tokenSatisfecho(token, idx, tokens, datos) {
-          if (STOPWORDS_BUSQUEDA.has(token)) return true;
+          if (STOPWORDS_BUSQUEDA.has(token) || RELLENO.has(token)) return true;
           if (PALABRAS_HABITACION.has(token)) return true;
           if (PALABRAS_BANO.has(token)) return true;
           if (PALABRAS_PARQUEO.has(token)) return true;
@@ -2428,7 +2438,7 @@
           if (SINONIMOS_VENTA.has(token)) return datos.offer.includes('venta');
           if (SINONIMOS_AMUEBLADO.has(token)) return datos.amueblado;
           if (SINONIMOS_EXTRANJEROS.has(token)) return datos.extranjeros;
-          return datos.haystack.includes(token);
+          return contienePalabra(datos.haystack, token);
         }
 
         function cumpleBusquedaInteligente(tokens, datos) {
@@ -2477,9 +2487,9 @@
             let cumpleFavoritos = !soloFavoritosActivo || favoritos.includes(cardId);
             let cumplePremium = !soloPremiumActivo || premium;
             let cumpleTexto = cumpleBusquedaInteligente(tokensBusqueda, {
-              haystack: `${title} ${location} ${(type || '').toLowerCase()} ${(offer || '').toLowerCase()} ${nivel} ${desc} ${agentName} ${palabrasTipoParq}`,
-              type: (type || '').toLowerCase(),
-              offer: (offer || '').toLowerCase(),
+              haystack: normalizar(`${title} ${location} ${type} ${offer} ${nivel} ${desc} ${agentName} ${palabrasTipoParq}`),
+              type: normalizar(type),
+              offer: normalizar(offer),
               habs,
               banos,
               parqueos,
@@ -2488,9 +2498,9 @@
               extranjeros
             });
             let cumplePrecio = (price >= pMin && price <= pMax) || (priceAlt > 0 && priceAlt >= pMin && priceAlt <= pMax);
-            let cumpleProv = provVal === '' || location.includes(provVal);
-            let cumpleMun = munVal === '' || location.includes(munVal);
-            let cumpleDis = disVal === '' || location.includes(disVal);
+            let cumpleProv = provVal === '' || normalizar(location).includes(normalizar(provVal));
+            let cumpleMun = munVal === '' || normalizar(location).includes(normalizar(munVal));
+            let cumpleDis = disVal === '' || normalizar(location).includes(normalizar(disVal));
             let cumpleTipo = tipoVal === '' || type === tipoVal;
             let cumpleOferta = ofertaVal === '' || offer === ofertaVal || offer.includes(ofertaVal) ||
               (ofertaVal === 'Compra/Alquiler' && offer === 'Venta & Alquiler');
@@ -2527,7 +2537,7 @@
           // (2+ caracteres) coincide con el nombre de algún agente.
           document.querySelectorAll('.agent-result-card').forEach(card => {
             const nombreAgente = card.getAttribute('data-agent-name') || '';
-            const coincide = texto.length >= 2 && nombreAgente.includes(texto);
+            const coincide = texto.length >= 2 && normalizar(nombreAgente).includes(normalizar(texto));
             card.style.display = coincide ? 'flex' : 'none';
           });
         }
