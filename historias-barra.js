@@ -1,11 +1,15 @@
 // Círculos de historias en la barra de arriba. Lo carga presencia.js
-import { auth, db, collection, query, where, onSnapshot } from './firebase-config.js';
+import { auth, db, collection, query, where, onSnapshot, doc, getDoc } from './firebase-config.js';
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { orderBy, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const caja = document.createElement('div');
 caja.style.cssText = 'display:inline-flex; align-items:center; margin:0 8px; vertical-align:middle;';
 let detener = null;
+let puedePublicar = false;
+let actuales = [];
+const ROLES = ['agente', 'agentepro', 'admin', 'superadmin'];
+const URL_PUBLICAR = '/historias.html?publicar=1';
 
 let ventana = null;
 function abrirVentana(url) {
@@ -37,11 +41,26 @@ function circulo(historia, indice) {
   return a;
 }
 
+// El "+" estilo Instagram para publicar sin salir de la página
+function botonMas() {
+  const a = document.createElement('a');
+  a.href = URL_PUBLICAR;
+  a.title = 'Publicar historia';
+  a.setAttribute('aria-label', 'Publicar historia');
+  a.textContent = '+';
+  a.style.cssText = 'display:flex; align-items:center; justify-content:center; width:20px; height:20px; box-sizing:border-box; border-radius:50%; flex:none; align-self:flex-end; position:relative; z-index:5; margin-left:-12px; background:#0095f6; border:2px solid #000; color:#fff; font:700 16px/1 Arial,sans-serif; text-decoration:none;';
+  a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); abrirVentana(URL_PUBLICAR); });
+  return a;
+}
+
 function pintar(historias) {
+  actuales = historias;
   const ultimas = new Map();                       // la más reciente de cada agente
   historias.forEach(h => ultimas.set(h.como === 'empresa' ? 'empresa' : h.autorUid, h));
   const lista = [...ultimas.values()].sort((a, b) => (b.creado?.seconds || 9e9) - (a.creado?.seconds || 9e9)).slice(0, 3);
-  caja.replaceChildren(...(lista.length ? lista.map(circulo) : [circulo(null, 0)]));
+  const circulos = lista.length ? lista.map(circulo) : [circulo(null, 0)];
+  if (puedePublicar) circulos.push(botonMas());
+  caja.replaceChildren(...circulos);
 }
 
 // Busca la campana o el perfil para ponerse al lado
@@ -65,8 +84,17 @@ new MutationObserver(() => {
 
 onAuthStateChanged(auth, user => {
   if (detener) detener();
+  puedePublicar = false;
   if (!user) { caja.remove(); return; }
   pintar([]);
+  // Solo agentes y administradores ven el "+"
+  getDoc(doc(db, 'usuarios', user.uid))
+    .then(d => {
+      if (auth.currentUser?.uid !== user.uid) return;
+      puedePublicar = ROLES.includes(d.data()?.rol);
+      pintar(actuales);
+    })
+    .catch(e => console.error('Historias (rol):', e));
   colocar();
   const hace24 = Timestamp.fromMillis(Date.now() - 86400000);
   detener = onSnapshot(query(collection(db, 'historias'), where('creado', '>', hace24), orderBy('creado')),
