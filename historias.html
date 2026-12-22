@@ -83,6 +83,13 @@
   }
   html.modo-ventana,.modo-ventana body{background:transparent;color-scheme:normal}
   .modo-ventana header,.modo-ventana main{display:none}
+  /* Ventana emergente solo para publicar (botón "+") */
+  .modo-ventana.publicando main{display:flex;position:fixed;inset:0;max-width:none;margin:0;padding:16px;overflow-y:auto;background:rgba(0,0,0,.88)}
+  .modo-ventana.publicando main>:not(#publicar){display:none}
+  .modo-ventana.publicando #publicar{margin:auto;width:100%;max-width:440px}
+  .titulo-publicar{display:flex;justify-content:space-between;align-items:center}
+  #cerrarPublicar{display:none}
+  .publicando #cerrarPublicar{display:block}
 </style>
 </head>
 <body>
@@ -104,7 +111,10 @@
   <p class="sub">Fotos y videos de propiedades publicados en las últimas 24 horas.</p>
   <div class="tarjeta"><div id="barra"></div><div id="aviso">Cargando...</div></div>
   <div id="publicar" hidden>
-    <strong>Nueva historia</strong>
+    <div class="titulo-publicar">
+      <strong>Nueva historia</strong>
+      <button type="button" class="icono" id="cerrarPublicar" aria-label="Cerrar">✕</button>
+    </div>
     <label class="zona" for="archivo" id="zona">📷 Toca para elegir una foto o video (máx. 30 MB)</label>
     <div id="como" hidden>
       <span>Publicar como:</span>
@@ -146,7 +156,10 @@
 <script>
   // Dentro de la ventana emergente no hace falta: la página de fondo ya avisa la presencia
   if (window === window.parent) import('./presencia.js');
-  else document.documentElement.classList.add('modo-ventana');
+  else {
+    document.documentElement.classList.add('modo-ventana');
+    if (new URLSearchParams(location.search).has('publicar')) document.documentElement.classList.add('publicando');
+  }
 </script>
 <script type="module">
   import { auth, db, storage, collection, addDoc, getDocs, doc, getDoc, deleteDoc, onSnapshot, query, where, ref, uploadBytes, getDownloadURL } from './firebase-config.js';
@@ -377,6 +390,12 @@
     } catch (e) { alert('No se pudo eliminar: ' + e.message); }
   };
 
+  const enVentanaPublicar = document.documentElement.classList.contains('publicando');
+  // No cerrar mientras se está subiendo
+  const cerrarPublicar = () => { if (!$('subir').disabled) cerrar(); };
+  $('cerrarPublicar').onclick = cerrarPublicar;
+  if (enVentanaPublicar) document.querySelector('main').onclick = e => { if (e.target === e.currentTarget) cerrarPublicar(); };
+
   const zonaTexto = $('zona').textContent;
   $('archivo').onchange = () => {
     const f = $('archivo').files[0];
@@ -408,6 +427,7 @@
       });
       $('archivo').value = $('texto').value = '';
       $('zona').textContent = zonaTexto;
+      if (enVentanaPublicar) cerrar();
     } catch (e) { alert('No se pudo publicar: ' + e.message); }
     $('subir').disabled = false;
     $('subir').textContent = 'Publicar historia';
