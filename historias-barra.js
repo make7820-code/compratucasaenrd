@@ -51,7 +51,9 @@ function colocar() {
     || [...document.querySelectorAll('header button, nav button')].find(b => b.textContent.includes('🔔'));
   const lugar = campana?.parentElement
     || document.querySelector('.profile-dropdown-container, #profileBtn');
-  if (lugar) lugar.before(caja);
+  if (!lugar) return;
+  lugar.before(caja);
+  Object.assign(caja.parentElement.style, { display: 'flex', flexDirection: 'row', alignItems: 'center' });
 }
 
 let pendiente = false;
