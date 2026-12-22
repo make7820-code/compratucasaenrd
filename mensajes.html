@@ -1187,6 +1187,17 @@
             window.history.replaceState({}, document.title, window.location.pathname);
           });
 
+      // Miniatura de la historia a la que se respondió (solo archivos de Firebase)
+      function miniaturaHistoria(m) {
+        const url = m.historiaUrl || '';
+        if (!/^https:\/\/firebasestorage\.googleapis\.com\/[^"'<>\s]+$/.test(url)) return '';
+        const estilo = 'width:72px; height:120px; object-fit:cover; border-radius:10px; display:block; background:#000;';
+        const media = m.historiaTipo === 'video'
+          ? `<video src="${url}#t=0.1" muted preload="metadata" style="${estilo}"></video>`
+          : `<img src="${url}" alt="Historia" style="${estilo}">`;
+        return `<a href="${url}" target="_blank" rel="noopener" style="display:inline-block; margin-bottom:8px; border-left:3px solid rgba(255,255,255,0.5); padding-left:8px;">${media}</a>`;
+      }
+
           const renderMessagesList = (mensajesList) => {
             messagesBox.innerHTML = '';
             if (mensajesList.length === 0) {
@@ -1206,6 +1217,7 @@
               const bubble = document.createElement('div');
               bubble.className = `message-bubble ${isOutgoing ? 'outgoing' : 'incoming'}`;
               bubble.innerHTML = `
+                ${miniaturaHistoria(msgData)}
                 <div>${msgData.mensaje || msgData.text || ''}</div>
                 <div class="message-time">${msgData.timestamp?.toDate ? new Date(msgData.timestamp.toDate()).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'Hace un momento'}</div>
               `;
