@@ -562,7 +562,53 @@
       });
     </script>
 
-<script src="deslizar.js" data-destino="inicio-vehiculos.html" data-lado="der" data-texto="Vehículos"></script>
+<!-- Botón deslizable "Vehículos": solo lo ven admin, superadmin, agente y agentepro.
+         Para cualquier otra persona (visitante sin sesión o cliente) ni siquiera se carga. -->
+    <script type="module">
+      import { auth, db, doc, getDoc } from './firebase-config.js';
+      import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+      const ROLES_CON_VEHICULOS = ['admin', 'superadmin', 'agente', 'agentepro'];
+      let scriptBoton = null;
+      let nodosBoton = [];
+
+      function ocultarBotonVehiculos() {
+        nodosBoton.forEach(n => n.remove());
+        nodosBoton = [];
+        if (scriptBoton) { scriptBoton.remove(); scriptBoton = null; }
+      }
+
+      function mostrarBotonVehiculos() {
+        if (scriptBoton) return; // ya está cargado
+        const antes = new Set(Array.from(document.body.children));
+        const s = document.createElement('script');
+        s.src = 'deslizar.js';
+        s.setAttribute('data-destino', 'inicio-vehiculos.html');
+        s.setAttribute('data-lado', 'der');
+        s.setAttribute('data-texto', 'Vehículos');
+        s.onload = () => {
+          // Guarda lo que creó el botón para poder quitarlo si la persona cierra sesión.
+          setTimeout(() => {
+            nodosBoton = Array.from(document.body.children).filter(n => !antes.has(n) && n !== s);
+          }, 300);
+        };
+        scriptBoton = s;
+        document.body.appendChild(s);
+      }
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) { ocultarBotonVehiculos(); return; }
+        try {
+          const snap = await getDoc(doc(db, 'usuarios', user.uid));
+          const rol = snap.exists() ? String(snap.data().rol || '').trim().toLowerCase() : '';
+          if (ROLES_CON_VEHICULOS.includes(rol)) mostrarBotonVehiculos();
+          else ocultarBotonVehiculos();
+        } catch (e) {
+          console.warn('No se pudo verificar el rol para el botón de Vehículos:', e);
+          ocultarBotonVehiculos();
+        }
+      });
+    </script>
     <script type="module" src="presencia.js"></script>
 </body>
 </html>
