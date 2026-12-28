@@ -372,6 +372,16 @@
       .seccion-opciones input:checked + span { background:#3b82f6; border-color:#3b82f6; }
       .seccion-opciones input:focus-visible + span { outline:2px solid #fff; outline-offset:2px; }
       .form-mensaje a { color:#fff; display:inline-block; margin:10px 8px 0 0; padding:9px 16px; border-radius:999px; background:#3b82f6; text-decoration:none; font-weight:700; }
+      .site-header .header-inner { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; }
+      .site-header .dos-logos { justify-self:start; }
+      .site-header .main-nav { display:flex; justify-content:center; align-items:center; gap:32px; margin:0; }
+      .site-header #authContainer { justify-self:end; }
+      @media (max-width: 700px) {
+        .site-header .header-inner { grid-template-columns:1fr; justify-items:center; }
+        .site-header .dos-logos, .site-header #authContainer { justify-self:center; }
+        .site-header .main-nav { gap:18px; flex-wrap:wrap; }
+        .panel-wrapper { padding-top:240px; }
+      }
     </style>
 </head>
 <body>
@@ -383,12 +393,8 @@
           <a href="inicio-vehiculos.html" class="brand" title="Ir a Vehículos"><img src="assets/mi-carro.png" alt="Ir a Vehículos" class="brand-logo"></a>
         </div>
         <nav class="main-nav">
-          <a href="index.html" class="nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
-          <a href="propiedades.html" class="nav-link"><span class="nav-emoji">🏢</span> Propiedades</a>
-          <a href="comunidad.html" class="nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
           <a href="blog.html" class="nav-link"><span class="nav-emoji">📰</span> Blog</a>
           <a href="blog-vehiculos.html" class="nav-link"><span class="nav-emoji">🚗</span> Blog Vehículos</a>
-          <a href="nosotros.html" class="nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
         </nav>
         <div id="authContainer"></div>
       </div>
