@@ -364,20 +364,30 @@
         .footer-container { grid-template-columns: 1fr; }
         .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
       }
+      .dos-logos { display:flex; align-items:center; gap:10px; }
+      .dos-logos .brand-logo { max-height:56px; width:auto; max-width:28vw; }
+      .seccion-opciones { display:flex; gap:10px; flex-wrap:wrap; }
+      .seccion-opciones input { position:absolute; opacity:0; }
+      .seccion-opciones span { display:block; padding:12px 18px; border-radius:12px; border:1px solid rgba(255,255,255,0.15); font-weight:700; cursor:pointer; }
+      .seccion-opciones input:checked + span { background:#3b82f6; border-color:#3b82f6; }
+      .seccion-opciones input:focus-visible + span { outline:2px solid #fff; outline-offset:2px; }
+      .form-mensaje a { color:#fff; display:inline-block; margin:10px 8px 0 0; padding:9px 16px; border-radius:999px; background:#3b82f6; text-decoration:none; font-weight:700; }
     </style>
 </head>
 <body>
 
     <header class="site-header">
       <div class="header-inner">
-        <a href="index.html" class="brand">
-          <img src="assets/mi-logo.png" alt="Compra tu casa en RD" class="brand-logo" onerror="this.style.display='none'">
-        </a>
+        <div class="dos-logos">
+          <a href="index.html" class="brand" title="Ir a Viviendas"><img src="assets/mi-logo.png" alt="Ir a Viviendas" class="brand-logo"></a>
+          <a href="inicio-vehiculos.html" class="brand" title="Ir a Vehículos"><img src="assets/mi-carro.png" alt="Ir a Vehículos" class="brand-logo"></a>
+        </div>
         <nav class="main-nav">
           <a href="index.html" class="nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
           <a href="propiedades.html" class="nav-link"><span class="nav-emoji">🏢</span> Propiedades</a>
           <a href="comunidad.html" class="nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
           <a href="blog.html" class="nav-link"><span class="nav-emoji">📰</span> Blog</a>
+          <a href="blog-vehiculos.html" class="nav-link"><span class="nav-emoji">🚗</span> Blog Vehículos</a>
           <a href="nosotros.html" class="nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
         </nav>
         <div id="authContainer"></div>
@@ -404,6 +414,15 @@
           <div class="form-grupo">
             <label for="campoTitulo">Título del artículo</label>
             <input type="text" id="campoTitulo" class="form-input" placeholder="Ej: 5 consejos para comprar tu primera casa en RD" required maxlength="120">
+          </div>
+
+          <div class="form-grupo">
+            <label>¿Dónde quieres publicar?</label>
+            <div class="seccion-opciones">
+              <label><input type="radio" name="seccion" value="viviendas" checked><span>🏠 Viviendas (Blog)</span></label>
+              <label><input type="radio" name="seccion" value="vehiculos"><span>🚗 Vehículos</span></label>
+              <label><input type="radio" name="seccion" value="ambos"><span>🔁 Ambos blogs</span></label>
+            </div>
           </div>
 
           <div class="form-row">
@@ -625,6 +644,30 @@
         lector.readAsDataURL(archivo);
       });
 
+      // ===== Sección y categorías =====
+      const SECCIONES = {
+        viviendas: { nombre: 'Blog de Viviendas', categorias: ['Mercado Inmobiliario', 'Consejos de Compra', 'Nuevos Proyectos', 'Alquiler', 'Decoración y Hogar', 'Legal y Financiamiento', 'General'] },
+        vehiculos: { nombre: 'Blog de Vehículos', categorias: ['Mercado Automotriz', 'Consejos de Compra', 'Nuevos Modelos', 'Mantenimiento', 'Limpieza y Lavado', 'Alquiler de Vehículos', 'Venta de Vehículos', 'Eléctricos e Híbridos', 'Motocicletas', 'Seguros', 'Legal y Financiamiento', 'General'] },
+        ambos: { nombre: 'ambos blogs', categorias: ['Consejos de Compra', 'Legal y Financiamiento', 'General'] }
+      };
+      const seccionElegida = () => document.querySelector('input[name="seccion"]:checked').value;
+
+      function actualizarSeccion() {
+        const s = SECCIONES[seccionElegida()];
+        document.getElementById('campoCategoria').innerHTML = s.categorias.map(c => `<option value="${c}">${c}</option>`).join('');
+        actualizarBoton();
+      }
+      function actualizarBoton() {
+        document.getElementById('btnPublicarArticulo').textContent = document.getElementById('campoPublicarYa').checked
+          ? `Publicar en ${SECCIONES[seccionElegida()].nombre}` : 'Guardar borrador';
+      }
+      document.querySelectorAll('input[name="seccion"]').forEach(r => r.addEventListener('change', actualizarSeccion));
+      document.getElementById('campoPublicarYa').addEventListener('change', actualizarBoton);
+
+      const seccionURL = new URLSearchParams(location.search).get('seccion');
+      if (SECCIONES[seccionURL]) document.querySelector(`input[name="seccion"][value="${seccionURL}"]`).checked = true;
+      actualizarSeccion();
+
       // ===== Envío del formulario =====
       const formArticulo = document.getElementById('formArticulo');
       const btnPublicarArticulo = document.getElementById('btnPublicarArticulo');
@@ -641,6 +684,7 @@
         const resumen = document.getElementById('campoResumen').value.trim();
         const contenido = document.getElementById('campoContenido').value.trim();
         const publicarYa = document.getElementById('campoPublicarYa').checked;
+        const seccion = seccionElegida();
 
         if (!titulo || !resumen || !contenido) {
           formMensaje.textContent = 'Completa el título, el resumen y el contenido.';
@@ -670,6 +714,7 @@
           await addDoc(collection(db, "articulosBlog"), {
             titulo,
             categoria,
+            seccion,
             autor,
             resumen,
             contenido,
@@ -680,11 +725,20 @@
           });
 
           formMensaje.textContent = publicarYa
-            ? '¡Artículo publicado! Ya aparece en la página de Blog.'
+            ? `¡Artículo publicado en ${SECCIONES[seccion].nombre}!`
             : 'Artículo guardado como borrador.';
           formMensaje.className = 'form-mensaje ok';
 
+          if (publicarYa) {
+            let enlaces = '';
+            if (seccion !== 'vehiculos') enlaces += '<a href="blog.html">🏠 Ver Blog</a>';
+            if (seccion !== 'viviendas') enlaces += '<a href="blog-vehiculos.html">🚗 Ver Blog Vehículos</a>';
+            formMensaje.innerHTML += '<br>' + enlaces;
+          }
+
           formArticulo.reset();
+          document.querySelector(`input[name="seccion"][value="${seccion}"]`).checked = true;
+          actualizarSeccion();
           document.getElementById('campoAutor').value = autor;
           imagenPreview.style.display = 'none';
           imagenPreview.src = '';
@@ -699,7 +753,7 @@
           formMensaje.className = 'form-mensaje error';
         } finally {
           btnPublicarArticulo.disabled = false;
-          btnPublicarArticulo.textContent = 'Publicar Artículo';
+          actualizarBoton();
         }
       });
 
@@ -779,6 +833,23 @@
         btnEliminar.textContent = 'Eliminar';
         btnEliminar.onclick = () => eliminarArticulo(art);
 
+        const selSeccion = document.createElement('select');
+        selSeccion.className = 'form-select';
+        selSeccion.setAttribute('aria-label', 'Blog donde aparece');
+        selSeccion.innerHTML = '<option value="viviendas">🏠 Viviendas</option><option value="vehiculos">🚗 Vehículos</option><option value="ambos">🔁 Ambos</option>';
+        selSeccion.value = art.seccion || 'viviendas';
+        selSeccion.onchange = async () => {
+          try {
+            await updateDoc(doc(db, "articulosBlog", art.id), { seccion: selSeccion.value });
+            art.seccion = selSeccion.value;
+          } catch (err) {
+            console.error('Error cambiando la sección:', err);
+            alert('No se pudo cambiar el blog del artículo.');
+            selSeccion.value = art.seccion || 'viviendas';
+          }
+        };
+
+        acciones.appendChild(selSeccion);
         acciones.appendChild(btnToggle);
         acciones.appendChild(btnEliminar);
 
