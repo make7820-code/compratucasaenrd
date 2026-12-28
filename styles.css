@@ -1355,3 +1355,20 @@ body.light-mode .theme-btn.active {
     gap:16px;
   }
 }
+
+/* ---- PANTALLAS MEDIANAS: que quepan todos los botones ---- */
+@media (min-width:901px) and (max-width:1450px){
+  .header-inner{padding:0 16px;gap:12px}
+  .site-header .header-inner .brand{transform:translateX(0) !important}
+  .main-nav{gap:2px}
+  .nav-link{padding:10px 9px;font-size:14px;gap:5px}
+}
+@media (min-width:901px) and (max-width:1150px){
+  .nav-emoji{display:none}
+  .nav-link{padding:8px 7px;font-size:13px}
+}
+@media (min-width:901px) and (max-width:980px){
+  .header-inner{padding:0 8px;gap:6px}
+  .main-nav{gap:0}
+  .nav-link{padding:8px 4px;font-size:12.5px}
+}
