@@ -19,23 +19,58 @@
     html{background:#17171a!important}
     body{background:transparent!important}
     .page-bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.5);pointer-events:none}
-    .site-header,.main-page-wrapper{position:relative;z-index:1}
-    .site-header{position:sticky;top:0;z-index:50}
+    .main-page-wrapper{position:relative;z-index:1}
+    .site-header{z-index:50}
     .main-page-wrapper,.main-page-wrapper .hero,.main-page-wrapper .layout{background:transparent!important}
     /* Contenedor de sesión (lo rellena notifications.js, igual que en inicio) */
     #authContainer{display:flex;align-items:center;gap:15px}
   </style>
 <style>
-/* Barra igual que la de inicio-vehiculos */
-.site-header{background:#000!important;height:auto!important;padding:0!important;border-bottom:0!important}
-.site-header .header-inner{max-width:1204px!important;width:100%!important;margin:0 auto!important;height:80px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px}
-.site-header .brand-logo{height:38px!important;width:auto!important;max-width:none!important}
-.site-header .main-nav .nav-link{font-family:Inter,sans-serif!important;font-size:15px!important;font-weight:600!important;color:#f4f4f5!important;padding:10px 16px!important;border:0!important;border-radius:999px!important;white-space:nowrap}
-.site-header .main-nav .nav-link.active{color:#ef4444!important;background:rgba(239,68,68,.12)!important;box-shadow:0 0 18px rgba(239,68,68,.25)!important}
-.site-header .nav-emoji{margin-right:6px}
-.site-header .header-right{display:flex!important;align-items:center!important;gap:16px}
-@media(max-width:1250px){.site-header .header-inner{padding:0 16px!important}.site-header .main-nav .nav-link{font-size:13.5px!important;padding:8px 9px!important}}
-@media(max-width:768px){.site-header .header-inner{height:64px!important}}
+      /* Estilos para la campanita de notificaciones (igual que en comunidad-vehiculos.html) */
+      @keyframes ringBell {
+        0% { transform: rotate(0deg); }
+        20% { transform: rotate(15deg); }
+        40% { transform: rotate(-15deg); }
+        60% { transform: rotate(10deg); }
+        80% { transform: rotate(-10deg); }
+        100% { transform: rotate(0deg); }
+      }
+
+      .bell-ringing {
+        animation: ringBell 1s infinite ease-in-out;
+        display: inline-block;
+      }
+
+      .notification-dropdown {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 50px;
+        background: #18181b;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px;
+        width: 300px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        z-index: 1000;
+        overflow: hidden;
+      }
+
+      .notification-item {
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        cursor: pointer;
+        transition: background 0.2s;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .notification-item:hover {
+        background: rgba(255,255,255,0.05);
+      }
+
+/* La barra toma su aspecto de styles.css (ver script tras el header) */
+html:not(.barra-lista) .site-header{visibility:hidden}
 </style>
 </head>
 <body data-notif-modo="vehiculos">
@@ -152,32 +187,111 @@
 
     <!-- ================= HEADER ================= -->
     <header class="site-header">
-  <div class="header-inner">
-    <a href="inicio-vehiculos.html" class="brand-text"><img src="assets/mi-carro.png" alt="Compra tu coche en RD" class="brand-logo" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='assets/mi-carro.jpg'}else if(this.dataset.t==1){this.dataset.t=2;this.src='assets/mi-carro.jpeg'}else if(this.dataset.t==2){this.dataset.t=3;this.src='assets/mi-carro.webp'}else{this.replaceWith(document.createTextNode('Compra tu coche en RD'))}"></a>
-    <nav class="main-nav" id="mainNav">
-      <a href="inicio-vehiculos.html" class="nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
-      <a href="vehiculos.html" class="nav-link active"><span class="nav-emoji">🚗</span> Vehículos</a>
-      <a href="inicio-vehiculos.html#servicios" class="nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
-      <a href="comunidad-vehiculos.html" class="nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
-      <a href="blog-vehiculos.html" class="nav-link"><span class="nav-emoji">📰</span> Blog</a>
-      <a href="nosotros-vehiculos.html" class="nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
-      <a href="vender-vehiculos.html" class="nav-link"><span class="nav-emoji">🤝</span> Vender</a>
-    </nav>
-    <div class="header-right">
-      <div id="authContainer">
-        <a href="login.html" class="login-btn">
-          <span>🔐</span> <span>Iniciar sesión</span>
+      <div class="header-inner">
+        
+        <!-- LOGO PRINCIPAL -->
+        <a href="inicio-vehiculos.html" class="brand">
+          <img src="assets/mi-carro.png" alt="Compra tu vehículo en RD" class="brand-logo">
         </a>
-      </div>
-      <div class="lang-switcher" id="langSwitcher" translate="no">
+
+        <!-- NAVEGACIÓN PRINCIPAL (desktop) -->
+        <nav class="main-nav" id="mainNav">
+          <a href="inicio-vehiculos.html" class="nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
+          <a href="vehiculos.html" class="nav-link active"><span class="nav-emoji">🚗</span> Vehículos</a>
+          <a href="inicio-vehiculos.html#servicios" class="nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
+<a href="comunidad-vehiculos.html" class="nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
+          <a href="blog-vehiculos.html" class="nav-link"><span class="nav-emoji">📰</span> Blog</a>
+          <a href="nosotros-vehiculos.html" class="nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
+          <a href="vender-vehiculos.html" class="nav-link"><span class="nav-emoji">🤝</span> Vender</a>
+        </nav>
+
+        <!-- BOTÓN LOGIN + HAMBURGUESA -->
+        <div class="header-right">
+          <div id="authContainer">
+            <a href="login.html" class="login-btn">
+              <span>🔐</span> <span>Iniciar sesión</span>
+            </a>
+          </div>
+
+          <!-- Selector de idioma (banderitas) -->
+          <div class="lang-switcher" id="langSwitcher" translate="no">
             <button type="button" class="lang-flag active" data-lang="es" title="Español" onclick="cambiarIdiomaPagina('es')"><img src="assets/DO.png" alt="Español"></button>
             <button type="button" class="lang-flag" data-lang="en" title="English" onclick="cambiarIdiomaPagina('en')"><img src="assets/estados-unidos.png" alt="English"></button>
             <button type="button" class="lang-flag" data-lang="ht" title="Kreyòl Ayisyen" onclick="cambiarIdiomaPagina('ht')"><img src="assets/haiti.png" alt="Kreyòl"></button>
           </div>
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
-    </div>
-  </div>
-</header>
+
+          <!-- BOTÓN HAMBURGUESA (solo se ve en móvil) -->
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- MENÚ MÓVIL DESPLEGABLE -->
+      <nav class="mobile-nav" id="mobileNav">
+        <a href="inicio-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
+        <a href="vehiculos.html" class="mobile-nav-link active"><span class="nav-emoji">🚗</span> Vehículos</a>
+        <a href="inicio-vehiculos.html#servicios" class="mobile-nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
+<a href="comunidad-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
+        <a href="blog-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">📰</span> Blog</a>
+        <a href="nosotros-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
+        <a href="vender-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🤝</span> Vender</a>
+      </nav>
+    </header>
+<script>
+/* Aplica a esta barra SOLO las reglas de la barra que hay en styles.css */
+(function(){
+  var BARRA=/\.(site-header|header-inner|header-right|brand-logo|brand|main-nav|nav-link|nav-emoji|mobile-nav-link|mobile-nav|menu-toggle|login-btn|profile-dropdown-container|profile-menu-section-title|profile-menu-divider|profile-menu-item|profile-menu|profile-theme-selector|theme-btn)(?![\w-])/;
+  var BASE={':root':'.site-header','html':'.site-header','body':'.site-header','*':':where(.site-header) *','a':':where(.site-header) a'};
+  function partes(s){return s.split(/,(?![^(]*\))/).map(function(x){return x.trim();});}
+  function copiar(reglas){
+    return Array.prototype.map.call(reglas,function(r){
+      if(r.media){var d=copiar(r.cssRules);return d?'@media '+r.media.mediaText+'{'+d+'}':'';}
+      if(!r.selectorText)return '';
+      var sel=partes(r.selectorText).map(function(s){return BARRA.test(s)?s:BASE[s];}).filter(Boolean);
+      if(!sel.length)return '';
+      var css=r.style.cssText;
+      /* de body/html solo interesa la letra, el color y las variables */
+      if(/^(html|body)$/.test(r.selectorText.trim()))css=css.split(';').filter(function(p){return /^\s*(--|font|color|line-height|letter-spacing)/.test(p);}).join(';');
+      return sel.join(',')+'{'+css+'}';
+    }).join('\n');
+  }
+  function limpiar(cont){
+    for(var k=cont.cssRules.length-1;k>=0;k--){
+      var r=cont.cssRules[k];
+      if(r.media){limpiar(r);continue;}
+      if(!r.selectorText)continue;
+      var quedan=partes(r.selectorText).filter(function(s){return !BARRA.test(s);});
+      if(!quedan.length)cont.deleteRule(k);else r.selectorText=quedan.join(',');
+    }
+  }
+  function lista(){document.documentElement.classList.add('barra-lista');}
+  function aplicar(){
+    var link=document.createElement('link');
+    link.rel='stylesheet';link.href='styles.css';link.media='not all';
+    link.onload=function(){
+      try{
+        var css=copiar(link.sheet.cssRules);
+        Array.prototype.forEach.call(document.styleSheets,function(h){
+          if(h.href&&h.href.indexOf('vehiculos.css')>-1)limpiar(h);
+        });
+        var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+        var cab=document.querySelector('.site-header');
+        if(getComputedStyle(cab).position==='fixed')
+          document.querySelector('.main-page-wrapper').style.paddingTop=cab.offsetHeight+'px';
+      }catch(e){console.warn('No se pudo copiar la barra de styles.css',e);}
+      lista();
+    };
+    link.onerror=lista;
+    document.head.appendChild(link);
+  }
+  window.addEventListener('load',aplicar);
+  setTimeout(lista,3000);
+})();
+</script>
 
 <div class="main-page-wrapper">
   <section class="hero">
@@ -572,8 +686,24 @@
     filtrar();
   });
 
-  // Menú móvil
-  $('menuToggle').addEventListener('click', () => $('mainNav').classList.toggle('open'));
+  // Menú móvil (igual que en inicio)
+      const menuToggle = document.getElementById('menuToggle');
+      const mobileNav = document.getElementById('mobileNav');
+
+      menuToggle.addEventListener('click', () => {
+        const isOpen = mobileNav.classList.toggle('open');
+        menuToggle.classList.toggle('active');
+        menuToggle.setAttribute('aria-expanded', isOpen);
+      });
+
+      // Cierra el menú al tocar un link
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileNav.classList.remove('open');
+          menuToggle.classList.remove('active');
+          menuToggle.setAttribute('aria-expanded', false);
+        });
+      });
 
   cargar();
 </script>
