@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunidad | Compra tu vehículo en RD</title>
+    <link rel="icon" type="image/x-icon" href="assets/icono.ico?v=2">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=stylesheet" rel="stylesheet">
+    <!-- Hoja de Estilos -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+      /* Fondo general de la página unificado con la imagen de la bandera */
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: url('assets/mi-fondo-carro.png') no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+      }
+
+      /* Capa oscura general para mantener legibilidad en toda la pantalla */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: rgba(11, 11, 14, 0.82); /* Ajusta la opacidad si lo quieres más claro u oscuro */
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* Asegurar que todo el contenido esté por encima de la capa oscura */
+      header, .hero, .main-page-wrapper, footer {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Hero integrado a pantalla completa de arriba a abajo */
+      .hero {
+        position: relative;
+        min-height: 380px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        overflow: hidden;
+        background: transparent !important;
+        padding-top: 90px;
+        padding-bottom: 40px;
+      }
+
+      .hero::before {
+        display: none; /* Eliminamos capas internas duplicadas */
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        padding: 0 24px;
+      }
+
+      /* Corrección para alinear perfectamente los elementos del header */
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      #authContainer {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      /* Contenedor general sin espacios ni franjas */
+      .main-page-wrapper {
+        position: relative;
+        background: transparent;
+        padding-top: 20px;
+        padding-bottom: 60px;
+      }
+
+      .community-hero-overlap,
+      .community-layout-overlap {
+        position: relative;
+        z-index: 2;
+      }
+
+      .community-layout-overlap {
+        display: flex;
+        gap: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+        align-items: flex-start;
+      }
+
+      .community-content-area {
+        flex-grow: 1;
+      }
+
+      .recommended-sidebar {
+        width: 400px;
+        flex-shrink: 0;
+        background: rgba(18, 18, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      }
+
+      .recommended-sidebar:hover {
+        transform: translateY(-4px);
+        border-color: rgba(59, 130, 246, 0.4);
+        box-shadow: 0 25px 50px rgba(59, 130, 246, 0.15), 0 20px 40px rgba(0,0,0,0.6);
+      }
+
+      .recommended-sidebar h3 {
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .recommended-user-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .recommended-user-item:last-child {
+        margin-bottom: 0;
+      }
+      .user-info-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex: 1;
+        margin-right: 12px;
+      }
+      
+      .avatar-wrapper {
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .user-avatar-small {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #27272a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #a1a1aa;
+        font-size: 14px;
+      }
+
+      .rank-badge {
+        position: absolute;
+        bottom: -2px;
+        right: -4px;
+        font-size: 13px;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        z-index: 3;
+      }
+
+      .user-details {
+        min-width: 0;
+      }
+      .user-details h4 {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .user-details span {
+        color: #a1a1aa;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .follow-btn {
+        background: rgba(59, 130, 246, 0.15);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        width: 85px;
+        text-align: center;
+      }
+      .follow-btn:hover {
+        background: #3b82f6;
+        color: #fff;
+      }
+      .follow-btn.following {
+        background: #3b82f6;
+        color: #fff;
+        border-color: #3b82f6;
+      }
+
+      .agent-search-box-container {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .agent-search-box-container input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 10px 14px;
+        color: #fff;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s;
+        box-sizing: border-box;
+      }
+      .agent-search-box-container input:focus {
+        border-color: #3b82f6;
+      }
+      #resultadosBusquedaAgentes {
+        margin-top: 16px;
+        max-height: 320px;
+        overflow-y: auto;
+      }
+      #resultadosBusquedaAgentes .recommended-user-item {
+        margin-bottom: 14px;
+      }
+      #resultadosBusquedaAgentes p {
+        margin: 0;
+      }
+
+      .community-tabs {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .tab-btn {
+        flex: 1;
+        background: rgba(18, 18, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #a1a1aa;
+        padding: 14px 20px;
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        transition: color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+      }
+
+      .tab-btn:hover {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .tab-btn.active {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        color: #fff;
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.5);
+        transform: translateY(-2px);
+      }
+
+      .request-banner {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, rgba(30, 27, 75, 0.85) 0%, rgba(15, 23, 42, 0.9) 100%);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      }
+
+      .request-banner::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 60%);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+      }
+
+      .request-banner:hover {
+        transform: translateY(-4px);
+        border-color: rgba(59, 130, 246, 0.4);
+        box-shadow: 0 20px 45px rgba(59, 130, 246, 0.2), 0 15px 35px rgba(0,0,0,0.4);
+      }
+
+      .request-banner:hover::after {
+        opacity: 1;
+      }
+
+      .tab-content-container {
+        margin-top: 24px;
+      }
+
+      .tab-pane {
+        display: none;
+      }
+
+      .tab-pane.active {
+        display: block;
+        animation: fadeIn 0.4s ease forwards;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .empty-state-card {
+        background: rgba(18, 18, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 50px 30px;
+        text-align: center;
+        color: #a1a1aa;
+        font-size: 15px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+      }
+
+      /* Tarjeta de Solicitud Activa */
+      .solicitud-activa-card {
+        background: rgba(18, 18, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        border-radius: 16px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+
+
+
+
+      .login-btn {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        border-color: rgba(59, 130, 246, 0.6);
+      }
+
+      /* Estilos para notificaciones */
+      @keyframes ringBell {
+        0% { transform: rotate(0deg); }
+        20% { transform: rotate(15deg); }
+        40% { transform: rotate(-15deg); }
+        60% { transform: rotate(10deg); }
+        80% { transform: rotate(-10deg); }
+        100% { transform: rotate(0deg); }
+      }
+
+      .bell-ringing {
+        animation: ringBell 1s infinite ease-in-out;
+        display: inline-block;
+      }
+
+      @keyframes greenPulse {
+        0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+        70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+      }
+
+      .profile-avatar-active {
+        border: 2px solid #22c55e !important;
+        animation: greenPulse 1.5s infinite;
+      }
+
+      .notification-dropdown {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 50px;
+        background: #18181b;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px;
+        width: 300px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        z-index: 1000;
+        overflow: hidden;
+      }
+
+      .notification-item {
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        cursor: pointer;
+        transition: background 0.2s;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .notification-item:hover {
+        background: rgba(255,255,255,0.05);
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .community-layout-overlap {
+        animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+      }
+
+      @media(max-width: 900px) {
+        .community-layout-overlap {
+          flex-direction: column;
+        }
+        .recommended-sidebar {
+          width: 100%;
+        }
+        .request-banner {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      /* ===== MODAL: NUEVA SOLICITUD DE BÚSQUEDA ===== */
+      .solicitud-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        z-index: 3000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      .solicitud-modal-overlay.active {
+        display: flex;
+      }
+
+      .solicitud-modal-box {
+        background: #18181b;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 30px;
+        width: 100%;
+        max-width: 550px;
+        max-height: 90vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+        animation: fadeInUp 0.3s ease;
+      }
+
+      .solicitud-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .solicitud-modal-header h3 {
+        color: #fff;
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .solicitud-modal-close {
+        background: none;
+        border: none;
+        color: #a1a1aa;
+        font-size: 22px;
+        cursor: pointer;
+        line-height: 1;
+        padding: 4px;
+        transition: color 0.2s ease;
+      }
+
+      .solicitud-modal-close:hover {
+        color: #fff;
+      }
+
+      .solicitud-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .solicitud-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .solicitud-field.full-width {
+        grid-column: 1 / -1;
+      }
+
+      .solicitud-field label {
+        color: #d4d4d8;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .solicitud-field input,
+      .solicitud-field select,
+      .solicitud-field textarea {
+        background: #fff;
+        color: #18181b;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 16px;
+        font-family: 'Inter', sans-serif;
+        outline: none;
+        box-sizing: border-box;
+        width: 100%;
+        transition: box-shadow 0.2s ease;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+
+      .solicitud-field input:focus,
+      .solicitud-field select:focus,
+      .solicitud-field textarea:focus {
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+      }
+
+      .solicitud-field textarea {
+        resize: vertical;
+        min-height: 90px;
+        font-family: 'Inter', sans-serif;
+      }
+
+      .solicitud-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 14px;
+        margin-top: 10px;
+      }
+
+      .solicitud-btn-cancel {
+        background: none;
+        border: none;
+        color: #a1a1aa;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 12px 16px;
+        transition: color 0.2s ease;
+      }
+
+      .solicitud-btn-cancel:hover {
+        color: #fff;
+      }
+
+      .solicitud-btn-submit {
+        background: #3b82f6;
+        color: #fff;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        transition: all 0.3s ease;
+      }
+
+      .solicitud-btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(59, 130, 246, 0.6);
+      }
+
+      .solicitud-btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      @media(max-width: 640px) {
+        .solicitud-modal-overlay {
+          padding: 0;
+          align-items: stretch;
+          justify-content: stretch;
+        }
+
+        .solicitud-modal-box {
+          max-width: 100%;
+          width: 100%;
+          /* Se usa % en vez de dvh: el overlay padre ya cubre toda la pantalla
+             con position:fixed + width/height:100%, y % es compatible con
+             cualquier WebView (a diferencia de dvh, que algunas apps/WebView
+             no reconocen y terminan dejando la caja del modal sin altura). */
+          height: 100%;
+          max-height: 100%;
+          border-radius: 0;
+          padding: 20px 18px 24px;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .solicitud-modal-header {
+          flex-shrink: 0;
+        }
+
+        .solicitud-modal-header h3 {
+          font-size: 18px;
+        }
+
+        form#solicitudForm {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+
+        .solicitud-form-grid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+
+        .solicitud-field label {
+          font-size: 13.5px;
+        }
+
+        .solicitud-field input,
+        .solicitud-field select,
+        .solicitud-field textarea {
+          padding: 14px 16px;
+          font-size: 16px;
+        }
+
+        .solicitud-field textarea {
+          min-height: 110px;
+        }
+
+        .solicitud-modal-actions {
+          gap: 10px;
+          flex-shrink: 0;
+          padding-top: 14px;
+        }
+
+        .solicitud-btn-submit,
+        .solicitud-btn-cancel {
+          flex: 1;
+          text-align: center;
+          padding: 15px 16px;
+          font-size: 15px;
+        }
+      }
+
+      /* ===== AVISO PROPIO (reemplaza alert() nativo) =====
+         Algunas apps que muestran esta página dentro de un WebView no
+         despliegan los alert() de JavaScript, así que este aviso se dibuja
+         directamente en la página para garantizar que siempre se vea. */
+      #avisoPropioToast {
+        position: fixed;
+        left: 50%;
+        bottom: 30px;
+        transform: translateX(-50%) translateY(20px);
+        max-width: min(90vw, 420px);
+        background: #18181b;
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 14px;
+        padding: 16px 20px;
+        font-size: 14.5px;
+        line-height: 1.4;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+        z-index: 5000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+      #avisoPropioToast.mostrar {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+        pointer-events: auto;
+      }
+      #avisoPropioToast.exito { border-color: rgba(16, 185, 129, 0.5); }
+      #avisoPropioToast.error { border-color: rgba(239, 68, 68, 0.5); }
+    </style>
+</head>
+<body>
+
+    <!-- Aviso propio en pantalla (reemplaza alert() nativo, que algunas apps
+         que envuelven esta página en un WebView no llegan a mostrar) -->
+    <div id="avisoPropioToast"></div>
+
+    <!-- ================= HEADER ================= -->
+    <script>try{localStorage.setItem('modoSitio','carros');}catch(e){}</script>
+
+
+    <!-- ================= TRADUCTOR DE PÁGINA (Google Translate oculto) ================= -->
+    <div id="google_translate_element" style="display:none;"></div>
+    <style>
+      /* Oculta la barra superior por defecto de Google Translate */
+      .goog-te-banner-frame.skiptranslate { display: none !important; }
+      body { top: 0px !important; }
+      .goog-tooltip, .goog-tooltip:hover { display: none !important; }
+      .goog-text-highlight { background: none !important; box-shadow: none !important; }
+
+      /* Selector de idioma con banderitas */
+      .lang-switcher {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .lang-flag {
+        width: 26px;
+        height: 26px;
+        line-height: 1;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+        border-radius: 50%;
+        opacity: 0.55;
+        overflow: hidden;
+        transition: opacity 0.2s, box-shadow 0.2s, transform 0.15s;
+      }
+      .lang-flag img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        display: block;
+      }
+      .lang-flag:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+      .lang-flag.active {
+        opacity: 1;
+        box-shadow: 0 0 0 2px #ef4444;
+      }
+
+      /* En teléfono el selector de idioma se ve mal (se amontona junto al
+         botón de menú), así que se quita del todo en móvil y solo se
+         muestra en pantallas de escritorio/tablet. */
+      @media (max-width: 768px) {
+        .lang-switcher {
+          display: none !important;
+        }
+      }
+    </style>
+    <script>
+      function googleTranslateElementInit() {
+        new google.translate.TranslateElement(
+          { pageLanguage: 'es', includedLanguages: 'en,es,ht', autoDisplay: false },
+          'google_translate_element'
+        );
+        const idiomaGuardado = localStorage.getItem('idiomaSitio');
+        if (idiomaGuardado && idiomaGuardado !== 'es') {
+          cambiarIdiomaPagina(idiomaGuardado, false);
+        } else {
+          marcarBanderaActiva('es');
+        }
+      }
+
+      function cambiarIdiomaPagina(lang, guardar = true) {
+        if (guardar) localStorage.setItem('idiomaSitio', lang);
+        let intentos = 0;
+        const intervalo = setInterval(() => {
+          const combo = document.querySelector('.goog-te-combo');
+          intentos++;
+          if (combo) {
+            combo.value = lang;
+            combo.dispatchEvent(new Event('change', { bubbles: true }));
+            clearInterval(intervalo);
+            marcarBanderaActiva(lang);
+          } else if (intentos > 15) {
+            clearInterval(intervalo);
+            /* Respaldo para Safari/iOS: cuando el widget de Google Translate
+               no carga el combo (bloqueado por ITP u otras restricciones),
+               se usa la cookie googtrans + recarga, que es el método que
+               sí funciona de forma consistente en iPhone. */
+            aplicarTraduccionPorCookie(lang);
+          }
+        }, 200);
+      }
+
+      function aplicarTraduccionPorCookie(lang) {
+        const host = location.hostname;
+        if (lang === 'es') {
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + host + ';';
+        } else {
+          document.cookie = 'googtrans=/es/' + lang + '; path=/;';
+          document.cookie = 'googtrans=/es/' + lang + '; path=/; domain=' + host + ';';
+        }
+        location.reload();
+      }
+
+      function marcarBanderaActiva(lang) {
+        document.querySelectorAll('.lang-flag').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+      }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <!-- ================= HEADER ================= -->
+    <header class="site-header">
+      <div class="header-inner">
+        
+        <!-- LOGO PRINCIPAL -->
+        <a href="inicio-vehiculos.html" class="brand">
+          <img src="assets/mi-carro.png" alt="Compra tu vehículo en RD" class="brand-logo">
+        </a>
+
+        <!-- NAVEGACIÓN PRINCIPAL (desktop) -->
+        <nav class="main-nav" id="mainNav">
+          <a href="inicio-vehiculos.html" class="nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
+          <a href="vehiculos.html" class="nav-link"><span class="nav-emoji">🚗</span> Vehículos</a>
+          <a href="inicio-vehiculos.html#servicios" class="nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
+<a href="comunidad-vehiculos.html" class="nav-link active"><span class="nav-emoji">👥</span> Comunidad</a>
+          <a href="blog-vehiculos.html" class="nav-link"><span class="nav-emoji">📰</span> Blog</a>
+          <a href="nosotros-vehiculos.html" class="nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
+          <a href="vender-vehiculos.html" class="nav-link"><span class="nav-emoji">🤝</span> Vender</a>
+        </nav>
+
+        <!-- BOTÓN LOGIN + HAMBURGUESA -->
+        <div class="header-right">
+          <div id="authContainer">
+            <a href="login.html" class="login-btn">
+              <span>🔐</span> <span>Iniciar sesión</span>
+            </a>
+          </div>
+
+          <!-- Selector de idioma (banderitas) -->
+          <div class="lang-switcher" id="langSwitcher" translate="no">
+            <button type="button" class="lang-flag active" data-lang="es" title="Español" onclick="cambiarIdiomaPagina('es')"><img src="assets/DO.png" alt="Español"></button>
+            <button type="button" class="lang-flag" data-lang="en" title="English" onclick="cambiarIdiomaPagina('en')"><img src="assets/estados-unidos.png" alt="English"></button>
+            <button type="button" class="lang-flag" data-lang="ht" title="Kreyòl Ayisyen" onclick="cambiarIdiomaPagina('ht')"><img src="assets/haiti.png" alt="Kreyòl"></button>
+          </div>
+
+          <!-- BOTÓN HAMBURGUESA (solo se ve en móvil) -->
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- MENÚ MÓVIL DESPLEGABLE -->
+      <nav class="mobile-nav" id="mobileNav">
+        <a href="inicio-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
+        <a href="vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🚗</span> Vehículos</a>
+        <a href="inicio-vehiculos.html#servicios" class="mobile-nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
+<a href="comunidad-vehiculos.html" class="mobile-nav-link active"><span class="nav-emoji">👥</span> Comunidad</a>
+        <a href="blog-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">📰</span> Blog</a>
+        <a href="nosotros-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
+        <a href="vender-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🤝</span> Vender</a>
+      </nav>
+    </header>
+
+    <!-- ================= HERO / BANNER SUPERIOR CON PLAZA DE LA BANDERA ================= -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1 class="hero-title" style="font-size: 52px; font-weight: 800; color: #fff; margin-bottom: 12px; font-family: var(--font-display, sans-serif);">La Comunidad</h1>
+        <p class="hero-subtitle" style="font-size: 16px; color: #d4d4d8; display: inline-block; padding: 0; background: transparent; backdrop-filter: none; border: none;">
+          Conecta con los mejores profesionales, descubre oportunidades.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= CONTENEDOR GENERAL ================= -->
+    <div class="main-page-wrapper">
+
+      <!-- CONTENIDO SUPERPUESTO: PESTAÑAS + BANNER + PANEL LATERAL -->
+      <div class="community-layout-overlap">
+        
+        <!-- ÁREA CENTRAL DE CONTENIDO -->
+        <div class="community-content-area">
+          
+          <!-- Pestañas de Navegación -->
+          <div class="community-tabs">
+            <button class="tab-btn active" id="btnPublicaciones" onclick="cambiarPestana('publicaciones')">Solicitud de Renta</button>
+            <button class="tab-btn" id="btnSolicitudes" onclick="cambiarPestana('solicitudes')">Solicitud de Compra</button>
+          </div>
+
+          <!-- CONTENEDOR DE VISTAS DINÁMICAS -->
+          <div class="tab-content-container">
+
+            <!-- VISTA 1: PUBLICACIONES -->
+            <div class="tab-pane active" id="panePublicaciones">
+              <!-- Banner Informativo / Solicitud original -->
+              <div class="request-banner">
+                <div style="max-width: 550px;">
+                  <h3 style="color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 8px;">¿No encuentras el vehículo de tus sueños?</h3>
+                  <p style="color: #a1a1aa; font-size: 14px; line-height: 1.5;">
+                    Publica tu solicitud con las características que buscas, presupuesto y ubicación. ¡Nuestros agentes te contactarán directamente con las mejores opciones de forma personalizada!
+                  </p>
+                </div>
+                <button type="button" onclick="abrirModalSolicitud('Alquiler')" style="background: #3b82f6; color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4); white-space: nowrap; transition: all 0.3s ease; border: none; cursor: pointer; font-family: 'Inter', sans-serif;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 30px rgba(59, 130, 246, 0.6)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 20px rgba(59, 130, 246, 0.4)';">
+                  <span>+</span> Hacer Solicitud de Renta
+                </button>
+              </div>
+
+              <!-- CONTENEDOR DINÁMICO DE SOLICITUDES DE ALQUILER ACTIVAS / ESTADO VACÍO -->
+              <div id="contenedorSolicitudesActivasAlquiler" style="margin-top: 24px;">
+                <div class="empty-state-card">
+                  Aún no tienes solicitudes de renta activas. ¡Crea una hoy!
+                </div>
+              </div>
+            </div>
+
+            <!-- VISTA 2: SOLICITUDES DE CASAS -->
+            <div class="tab-pane" id="paneSolicitudes">
+              <!-- Banner superior para crear solicitud -->
+              <div class="request-banner" style="margin-bottom: 24px;">
+                <div style="max-width: 550px;">
+                  <h3 style="color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 8px;">¿Buscas tu vehículo ideal?</h3>
+                  <p style="color: #a1a1aa; font-size: 14px; line-height: 1.5;">
+                    Publica tus criterios para que nuestros agentes te recomienden vehículos a tu medida.
+                  </p>
+                </div>
+                <button type="button" onclick="abrirModalSolicitud('Venta')" style="background: #3b82f6; color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4); white-space: nowrap; transition: all 0.3s ease; border: none; cursor: pointer; font-family: 'Inter', sans-serif;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 30px rgba(59, 130, 246, 0.6)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 20px rgba(59, 130, 246, 0.4)';">
+                  <span>+</span> Crear Solicitud
+                </button>
+              </div>
+
+              <!-- CONTENEDOR DINÁMICO DE SOLICITUDES DE COMPRA ACTIVAS / ESTADO VACÍO -->
+              <div id="contenedorSolicitudesActivasCompra">
+                <div class="empty-state-card">
+                  Aún no tienes solicitudes de compra activas. ¡Crea una hoy!
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- BARRA LATERAL DERECHA (AGENTES RECOMENDADOS) -->
+        <aside class="recommended-sidebar">
+          <h3>
+            <span>👔</span> Agentes Recomendados
+          </h3>
+          
+          <div id="recommendedAgentsContainer">
+            <!-- Los agentes se renderizarán dinámicamente aquí ordenados por seguidores (Top 5) -->
+          </div>
+
+          <div class="agent-search-box-container">
+            <input
+              type="text"
+              id="inputBuscarAgentes"
+              placeholder="🔍 Buscar otro agente para seguir..."
+              oninput="window.buscarAgentes()"
+            >
+          </div>
+          <div id="resultadosBusquedaAgentes" style="display:none;"></div>
+        </aside>
+
+      </div>
+
+    </div> <!-- FIN DEL CONTENEDOR GENERAL -->
+
+    <!-- ================= MODAL: NUEVA SOLICITUD DE BÚSQUEDA ================= -->
+    <div class="solicitud-modal-overlay" id="solicitudModalOverlay">
+      <div class="solicitud-modal-box">
+        <div class="solicitud-modal-header">
+          <h3 id="solicitudModalTitulo">Nueva Solicitud de Búsqueda</h3>
+          <button type="button" class="solicitud-modal-close" onclick="cerrarModalSolicitud()">×</button>
+        </div>
+
+        <form id="solicitudForm" onsubmit="return false;">
+          <div class="solicitud-form-grid">
+            <div class="solicitud-field">
+              <label for="solZona">Ubicación / Zona *</label>
+              <input type="text" id="solZona" placeholder="Ej. Bella Vista, Santo Domingo" required>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solNombre">Nombre y Apellido *</label>
+              <input type="text" id="solNombre" placeholder="Ej. Juan Pérez" required>
+            </div>
+
+            <div class="solicitud-field full-width">
+              <label for="solAgente">¿A qué agente quieres enviarle esta solicitud? *</label>
+              <select id="solAgente" required>
+                <option value="" disabled selected>Selecciona un agente...</option>
+                <option value="cualquiera">Cualquier agente disponible</option>
+              </select>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solTipoInmueble">Tipo de Vehículo *</label>
+              <select id="solTipoInmueble" required><option value="Cualquiera">Cualquiera</option><option value="Carro">Carro</option><option value="Jeepeta">Jeepeta</option><option value="Camioneta">Camioneta</option><option value="Motor">Motor</option><option value="Camión">Camión</option><option value="Minivan">Minivan</option><option value="Autobús">Autobús</option></select>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solPresupuesto">Presupuesto Máximo *</label>
+              <input type="number" id="solPresupuesto" placeholder="Ej. 150000" min="0" required>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solMoneda">Moneda *</label>
+              <select id="solMoneda" required>
+                <option value="USD">USD ($)</option>
+                <option value="DOP">DOP (RD$)</option>
+              </select>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solAño mínimo">Año mínimo *</label>
+              <select id="solAño mínimo" required>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5+">5+</option>
+              </select>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solBanos">Transmisión *</label>
+              <select id="solBanos" required><option value="Cualquiera">Cualquiera</option><option value="Automática">Automática</option><option value="Mecánica">Mecánica</option></select>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solTelefono">Número de Teléfono *</label>
+              <input type="tel" id="solTelefono" inputmode="tel" placeholder="Ej. 809-555-1234" required>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solNacionalidad">Nacionalidad *</label>
+              <input type="text" id="solNacionalidad" placeholder="Ej. Dominicana" required>
+            </div>
+
+            <div class="solicitud-field">
+              <label for="solUrgencia">¿Buscas con calma o de inmediato? *</label>
+              <select id="solUrgencia" required>
+                <option value="" disabled selected>Selecciona una opción...</option>
+                <option value="Con calma">Con calma</option>
+                <option value="De inmediato">De inmediato</option>
+              </select>
+            </div>
+
+            <div class="solicitud-field full-width">
+              <label for="solDescripcion">Descripción de tu Búsqueda *</label>
+              <textarea id="solDescripcion" placeholder="Describe detalladamente lo que buscas (ej. bajo millaje, a gas, color blanco, etc.)" required></textarea>
+            </div>
+          </div>
+
+          <div class="solicitud-modal-actions">
+            <button type="button" class="solicitud-btn-cancel" onclick="cerrarModalSolicitud()">Cancelar</button>
+            <button type="button" class="solicitud-btn-submit" id="btnCrearSolicitud" onclick="enviarSolicitudBusqueda()">Crear Solicitud</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+      <div class="footer-container">
+        
+        <!-- Columna 1: Marca y Redes -->
+        <div class="footer-col footer-brand-col">
+          <h2 class="footer-brand-title">Compra tu vehículo en <span class="highlight-red">RD</span></h2>
+          <p class="footer-brand-desc">
+Tu aliado para comprar, vender, alquilar y cuidar tu vehículo en República Dominicana.
+</p>
+          <div class="footer-socials">
+            <a href="#" class="social-icon" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" class="social-icon" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.378 14.5 5 15.5 5H18V0h-3.808C10.59 0 9 1.581 9 4.615V8z"/></svg>
+            </a>
+            <a href="#" class="social-icon" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.124-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+            </a>
+            <a href="#" class="social-icon" aria-label="TikTok">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.6a6.34 6.34 0 0 0 10.86 4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.06z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Columna 2: Navegación Rápida -->
+        <div class="footer-col">
+          <h3 class="footer-col-title">Navegación Rápida</h3>
+          <ul class="footer-links">
+            <li><a href="inicio-vehiculos.html">Inicio</a></li>
+            <li><a href="nosotros-vehiculos.html">Acerca de Nosotros</a></li>
+            <li><a href="vehiculos.html">Vehículos</a></li>
+          </ul>
+        </div>
+
+        <!-- Columna 3: Nuestros Servicios -->
+        <div class="footer-col">
+          <h3 class="footer-col-title">Nuestros Servicios</h3>
+          <ul class="footer-links">
+            <li><a href="inicio-vehiculos.html#servicios">Venta de vehículos</a></li><li><a href="inicio-vehiculos.html#servicios">Alquiler de vehículos</a></li><li><a href="inicio-vehiculos.html#servicios">Limpieza y lavado</a></li><li><a href="inicio-vehiculos.html#servicios">Mantenimiento</a></li>
+          </ul>
+        </div>
+
+        <!-- Columna 4: Contacto Directo -->
+        <div class="footer-col">
+          <h3 class="footer-col-title">Contacto Directo</h3>
+          <ul class="footer-contact-list">
+            <li>
+              <span class="contact-icon">📍</span>
+              <span>Ubicación: República Dominicana, Santo Domingo Este, La Ureña, C. El Sol</span>
+            </li>
+            <li>
+              <span class="contact-icon">📞</span>
+              <span>Teléfono: +1 (849) 857-2321</span>
+            </li>
+            <li>
+              <span class="contact-icon">✉️</span>
+              <span>Correo electrónico:<br><a href="mailto:Danieldecena63@gmail.com" class="footer-email">Danieldecena63@gmail.com</a></span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Barra Inferior (Copyright y Políticas) -->
+      <div class="footer-bottom">
+        <div class="footer-bottom-container">
+          <p>© 2026 Compra tu vehículo en RD. Todos los derechos reservados.</p>
+          <div class="footer-legal-links">
+            <a href="#">Política de Privacidad</a>
+            <a href="#">Términos de Servicio</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- SCRIPT DE FIREBASE, SESIÓN Y SEGUIDORES -->
+    <script type="module">
+      // Muestra un aviso en pantalla propio de la página en vez de alert()
+      // nativo, para que se vea siempre aunque el WebView de la app no
+      // soporte los diálogos de JavaScript.
+      let avisoPropioTimeout = null;
+      function mostrarAviso(mensaje, tipo = 'info') {
+        const toast = document.getElementById('avisoPropioToast');
+        if (!toast) { window.alert(mensaje); return; }
+        toast.textContent = mensaje;
+        toast.classList.remove('exito', 'error');
+        if (tipo === 'exito') toast.classList.add('exito');
+        if (tipo === 'error') toast.classList.add('error');
+        toast.classList.add('mostrar');
+        if (avisoPropioTimeout) clearTimeout(avisoPropioTimeout);
+        avisoPropioTimeout = setTimeout(() => {
+          toast.classList.remove('mostrar');
+        }, 4000);
+      }
+      window.mostrarAviso = mostrarAviso;
+
+      import { auth, db } from './firebase-config.js';
+      import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+      import { doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      window.cambiarPestana = function(pestana) {
+        const btnPub = document.getElementById('btnPublicaciones');
+        const btnSol = document.getElementById('btnSolicitudes');
+        const panePub = document.getElementById('panePublicaciones');
+        const paneSol = document.getElementById('paneSolicitudes');
+
+        if (pestana === 'publicaciones') {
+          btnPub.classList.add('active');
+          btnSol.classList.remove('active');
+          panePub.classList.add('active');
+          paneSol.classList.remove('active');
+        } else {
+          btnSol.classList.add('active');
+          btnPub.classList.remove('active');
+          paneSol.classList.add('active');
+          panePub.classList.remove('active');
+        }
+      }
+
+      // Lista de agentes: ya no es fija. Se llena automáticamente con TODOS los
+      // usuarios que tengan rol "agente", "agentepro", "admin" o "superadmin" en
+      // Firestore. Un admin/superadmin que publica propiedades es, de cara al
+      // público, un agente más (igual que en agente.html), así que también debe
+      // poder aparecer y ser seguido aquí.
+      let agentsList = [];
+
+      // Cuentas de uso personal/pruebas del dueño del sitio: nunca deben
+      // aparecer en la comunidad pública, aunque tengan rol admin/superadmin.
+      // Se comparan por nombre (en minúsculas, sin espacios extra).
+      const NOMBRES_EXCLUIDOS_COMUNIDAD = ['onlybladi', 'prueba'];
+
+      // Trae de Firestore a todos los usuarios con esos roles y arma agentsList
+      // con sus datos reales (nombre, foto). Se llama al cargar la página; luego
+      // escucharSeguidoresAgentes() mantiene los contadores en vivo.
+      async function cargarAgentesDesdeFirestore() {
+        try {
+          const consultaAgentes = query(
+            collection(db, "usuarios"),
+            where("rol", "in", ["agente", "agentepro", "admin", "superadmin"])
+          );
+          const snap = await getDocs(consultaAgentes);
+
+          agentsList = [];
+          snap.forEach(docSnap => {
+            const data = docSnap.data();
+            const nombreAgente = data.nombres || data.nombre || 'Agente sin nombre';
+
+            if (NOMBRES_EXCLUIDOS_COMUNIDAD.includes(nombreAgente.trim().toLowerCase())) {
+              return; // cuenta personal/de prueba: no se agrega a la lista pública
+            }
+
+            agentsList.push({
+              uid: docSnap.id,
+              name: nombreAgente,
+              avatar: data.fotoPerfil || data.foto || null,
+              followers: 0,
+              followerUids: [],
+              isFollowing: false
+            });
+          });
+
+          renderAgents(auth.currentUser);
+          renderSelectorAgentesSolicitud();
+          escucharSeguidoresAgentes();
+        } catch (error) {
+          console.error("Error al cargar la lista de agentes:", error);
+        }
+      }
+
+      // Llena el <select> del modal de solicitud con la lista real de agentes
+      // (misma fuente que "Agentes Recomendados"), para que el usuario elija a
+      // quién le quiere enviar su solicitud. Se conserva la selección previa
+      // del usuario si ya había elegido un agente antes de que la lista se
+      // actualizara (ej. cambios en vivo de seguidores).
+      function renderSelectorAgentesSolicitud() {
+        const select = document.getElementById('solAgente');
+        if (!select) return;
+
+        const valorPrevio = select.value;
+        const agentesOrdenados = [...agentsList].sort((a, b) => a.name.localeCompare(b.name));
+
+        select.innerHTML = `
+          <option value="" disabled ${!valorPrevio ? 'selected' : ''}>Selecciona un agente...</option>
+          <option value="cualquiera">Cualquier agente disponible</option>
+          ${agentesOrdenados.map(agent => `<option value="${agent.uid}">${agent.name}</option>`).join('')}
+        `;
+
+        if (valorPrevio && [...select.options].some(o => o.value === valorPrevio)) {
+          select.value = valorPrevio;
+        }
+      }
+
+      // ===== SEGUIDORES EN TIEMPO REAL (FIRESTORE, ya no localStorage) =====
+      // Cada "seguir" se guarda como un documento en la colección "agentesSeguidores"
+      // con id `${agentUid}_${followerUid}`. Esto hace que el conteo sea real
+      // (de todas las personas que dieron seguir) y visible para cualquiera que
+      // entre a la página, no solo para quien dio clic.
+      function escucharSeguidoresAgentes() {
+        agentsList.forEach(agent => {
+          const q = query(collection(db, "agentesSeguidores"), where("agentUid", "==", agent.uid));
+          onSnapshot(q, (snapshot) => {
+            agent.followers = snapshot.size;
+            agent.followerUids = snapshot.docs.map(d => d.data().followerUid);
+            renderAgents(auth.currentUser);
+          });
+        });
+      }
+
+      function renderAgents(currentUser) {
+        const container = document.getElementById('recommendedAgentsContainer');
+        if (!container) return;
+
+        agentsList.forEach(agent => {
+          agent.isFollowing = currentUser ? agent.followerUids.includes(currentUser.uid) : false;
+        });
+
+        // Solo se muestran los 5 agentes con más seguidores en el panel principal.
+        const top5 = [...agentsList].sort((a, b) => b.followers - a.followers).slice(0, 5);
+
+        if (top5.length === 0) {
+          container.innerHTML = `<p style="color:#a1a1aa; font-size:13px;">Todavía no hay agentes registrados.</p>`;
+          return;
+        }
+
+        let htmlContent = '';
+        top5.forEach((agent, index) => {
+          let medalEmoji = '';
+          if (index === 0) medalEmoji = '⭐';
+          else if (index === 1) medalEmoji = '🥈';
+          else if (index === 2) medalEmoji = '🥉';
+
+          htmlContent += construirTarjetaAgente(agent, medalEmoji);
+        });
+
+        container.innerHTML = htmlContent;
+
+        // Si el usuario tiene una búsqueda activa, la refrescamos también
+        // (por si cambiaron los seguidores o alguien subió/bajó del Top 5).
+        const inputBusqueda = document.getElementById('inputBuscarAgentes');
+        if (inputBusqueda && inputBusqueda.value.trim() !== '') {
+          window.buscarAgentes();
+        }
+      }
+
+      // Genera el HTML de una tarjeta de agente (reutilizado por el Top 5 y por
+      // los resultados del buscador) con avatar, nombre, seguidores y botón Seguir.
+      function construirTarjetaAgente(agent, medalEmoji = '') {
+        const followerText = `${agent.followers} ${agent.followers === 1 ? 'seguidor' : 'seguidores'}`;
+
+        let avatarInner = '';
+        if (agent.avatar) {
+          avatarInner = `<img src="${agent.avatar}" alt="Avatar" class="user-avatar-small" onerror="this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=${agent.uid}'">`;
+        } else {
+          avatarInner = `<div class="user-avatar-small">+</div>`;
+        }
+
+        return `
+          <div class="recommended-user-item" onclick="window.irAlPerfilAgente('${agent.uid}')" style="cursor:pointer;">
+            <div class="user-info-left">
+              <div class="avatar-wrapper">
+                ${avatarInner}
+                ${medalEmoji ? `<span class="rank-badge">${medalEmoji}</span>` : ''}
+              </div>
+              <div class="user-details">
+                <h4>${agent.name}</h4>
+                <span>${followerText}</span>
+              </div>
+            </div>
+            <button class="follow-btn ${agent.isFollowing ? 'following' : ''}" onclick="event.stopPropagation(); toggleFollow('${agent.uid}', this)">
+              ${agent.isFollowing ? 'Siguiendo' : 'Seguir'}
+            </button>
+          </div>
+        `;
+      }
+
+      // Buscador: muestra agentes que coincidan con el texto y que NO estén ya
+      // en el Top 5 (esos ya se ven arriba), para que el usuario pueda seguir a
+      // cualquier agente y ayudarlo a subir posiciones.
+      window.buscarAgentes = function() {
+        const inputBusqueda = document.getElementById('inputBuscarAgentes');
+        const resultados = document.getElementById('resultadosBusquedaAgentes');
+        if (!inputBusqueda || !resultados) return;
+
+        const textoBusqueda = inputBusqueda.value.trim().toLowerCase();
+
+        if (textoBusqueda === '') {
+          resultados.style.display = 'none';
+          resultados.innerHTML = '';
+          return;
+        }
+
+        resultados.style.display = 'block';
+
+        const top5Uids = [...agentsList].sort((a, b) => b.followers - a.followers).slice(0, 5).map(a => a.uid);
+
+        const coincidencias = agentsList
+          .filter(agent => !top5Uids.includes(agent.uid))
+          .filter(agent => agent.name.toLowerCase().includes(textoBusqueda))
+          .sort((a, b) => b.followers - a.followers);
+
+        if (coincidencias.length === 0) {
+          resultados.innerHTML = `<p style="color:#a1a1aa; font-size:13px;">No se encontraron agentes con ese nombre (o ya está en el Top 5).</p>`;
+          return;
+        }
+
+        resultados.innerHTML = coincidencias.map(agent => construirTarjetaAgente(agent)).join('');
+      }
+
+      // Lleva al perfil público del agente (agente.html) al hacer clic en su
+      // tarjeta dentro de "Agentes Recomendados". Los usuarios de relleno
+      // ("Nuevo usuario", sin UID real todavía) no son clicables.
+      window.irAlPerfilAgente = function(uid) {
+        window.location.href = `agente.html?uid=${uid}`;
+      }
+
+      window.toggleFollow = async function(agentUid, btnElement) {
+        const currentUser = auth.currentUser;
+        if (!currentUser) {
+          mostrarAviso("Debes iniciar sesión para seguir a un agente.", "error");
+          window.location.href = 'login.html';
+          return;
+        }
+
+        const agent = agentsList.find(a => a.uid === agentUid);
+        if (!agent) {
+          mostrarAviso("Este agente todavía no está disponible para seguir.", "error");
+          return;
+        }
+
+        if (agent.uid === currentUser.uid) {
+          mostrarAviso("No puedes seguirte a ti mismo.", "error");
+          return;
+        }
+
+        btnElement.disabled = true;
+
+        const followDocId = `${agent.uid}_${currentUser.uid}`;
+        const followRef = doc(db, "agentesSeguidores", followDocId);
+
+        try {
+          const followSnap = await getDoc(followRef);
+          if (followSnap.exists()) {
+            await deleteDoc(followRef);
+          } else {
+            await setDoc(followRef, {
+              agentUid: agent.uid,
+              followerUid: currentUser.uid,
+              timestamp: serverTimestamp()
+            });
+          }
+          // El listener en tiempo real (onSnapshot) actualiza el contador
+          // y el botón de todos los que tengan la página abierta, no solo el tuyo.
+        } catch (error) {
+          console.error("Error al actualizar el seguimiento:", error);
+          mostrarAviso("No se pudo actualizar el seguimiento. Inténtalo de nuevo.", "error");
+        } finally {
+          btnElement.disabled = false;
+        }
+      }
+
+      // ===== ESCUCHADOR EN TIEMPO REAL DE SOLICITUDES ACTIVAS =====
+      // Llena dos listas separadas: alquiler y compra, según el tipoOferta
+      // guardado en el "perfil de búsqueda" de cada solicitud.
+      function escucharSolicitudesUsuario(userId) {
+        const contenedorAlquiler = document.getElementById('contenedorSolicitudesActivasAlquiler');
+        const contenedorCompra = document.getElementById('contenedorSolicitudesActivasCompra');
+        if (!contenedorAlquiler || !contenedorCompra) return;
+
+        const vacioHtml = (texto) => `<div class="empty-state-card">${texto}</div>`;
+
+        const q = query(collection(db, "mensajes"), where("userId", "==", userId));
+        onSnapshot(q, async (snapshot) => {
+          if (snapshot.empty) {
+            contenedorAlquiler.innerHTML = vacioHtml('Aún no tienes solicitudes de renta activas. ¡Crea una hoy!');
+            contenedorCompra.innerHTML = vacioHtml('Aún no tienes solicitudes de compra activas. ¡Crea una hoy!');
+            return;
+          }
+
+          const solicitudesMap = new Map();
+          snapshot.forEach(docSnap => {
+            const data = docSnap.data();
+            if (data.propertyId && data.propertyId.startsWith('solicitud_veh_')) {
+              solicitudesMap.set(data.propertyId, {
+                propertyId: data.propertyId,
+                propertyTitle: data.propertyTitle || 'Solicitud de Búsqueda',
+                propertyPrice: data.propertyPrice || 'A convenir',
+                timestamp: data.timestamp
+              });
+            }
+          });
+
+          if (solicitudesMap.size === 0) {
+            contenedorAlquiler.innerHTML = vacioHtml('Aún no tienes solicitudes de renta activas. ¡Crea una hoy!');
+            contenedorCompra.innerHTML = vacioHtml('Aún no tienes solicitudes de compra activas. ¡Crea una hoy!');
+            return;
+          }
+
+          let htmlAlquiler = '';
+          let htmlCompra = '';
+
+          for (let [propId, sol] of solicitudesMap.entries()) {
+            let estadoConversacion = 'activa';
+            let tipoOfertaSolicitud = 'Alquiler'; // valor por defecto para solicitudes creadas antes de separar los tipos
+            try {
+              const [convDoc, perfilDoc] = await Promise.all([
+                getDoc(doc(db, "conversaciones", `${userId}_${propId}`)),
+                getDoc(doc(db, "perfilesBusqueda", propId))
+              ]);
+              if (convDoc.exists()) {
+                estadoConversacion = convDoc.data().estado || 'activa';
+              }
+              if (perfilDoc.exists() && perfilDoc.data().tipoOferta) {
+                tipoOfertaSolicitud = perfilDoc.data().tipoOferta;
+              }
+            } catch (e) {
+              console.error("Error al consultar datos de la solicitud:", e);
+            }
+
+            if (estadoConversacion === 'finalizada') {
+              continue;
+            }
+
+            const tarjetaHtml = `
+              <div class="solicitud-activa-card">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                  <div style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid rgba(59, 130, 246, 0.3);">
+                    🏠
+                  </div>
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
+                      <h4 style="color: #fff; font-size: 16px; font-weight: 700; margin: 0;">${sol.propertyTitle}</h4>
+                      <span style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;">Búsqueda Activa</span>
+                    </div>
+                    <p style="color: #a1a1aa; font-size: 13px; margin: 0;">Presupuesto: <strong style="color: #10b981;">${sol.propertyPrice}</strong></p>
+                  </div>
+                </div>
+                <button onclick="window.location.href='mensajes.html?propiedadId=${encodeURIComponent(propId)}'" style="background: #3b82f6; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background 0.2s;">
+                  Ver Chat
+                </button>
+              </div>
+            `;
+
+            if (tipoOfertaSolicitud === 'Venta') {
+              htmlCompra += tarjetaHtml;
+            } else {
+              htmlAlquiler += tarjetaHtml;
+            }
+          }
+
+          contenedorAlquiler.innerHTML = htmlAlquiler || vacioHtml('Aún no tienes solicitudes de renta activas. ¡Crea una hoy!');
+          contenedorCompra.innerHTML = htmlCompra || vacioHtml('Aún no tienes solicitudes de compra activas. ¡Crea una hoy!');
+        });
+      }
+
+      // ===== MODAL: NUEVA SOLICITUD DE BÚSQUEDA =====
+      // Guarda con qué tipo de oferta se abrió el modal (Alquiler o Venta),
+      // ya que ese campo se quitó del formulario: ahora queda fijo según el
+      // botón/pestaña desde donde el usuario lo abrió.
+      let tipoOfertaFijo = 'Alquiler';
+
+      window.abrirModalSolicitud = function(tipo) {
+        if (!auth.currentUser) {
+          mostrarAviso("Debes iniciar sesión para crear una solicitud de búsqueda.", "error");
+          setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+          return;
+        }
+        tipoOfertaFijo = tipo === 'Venta' ? 'Venta' : 'Alquiler';
+        document.getElementById('solicitudModalTitulo').textContent =
+          tipoOfertaFijo === 'Venta' ? 'Nueva Solicitud de Compra' : 'Nueva Solicitud de Renta';
+        document.getElementById('solicitudModalOverlay').classList.add('active');
+        // Bloquea el scroll del fondo mientras el modal está abierto,
+        // para evitar conflictos de toque/scroll en móvil.
+        document.body.style.overflow = 'hidden';
+      }
+
+      window.cerrarModalSolicitud = function() {
+        document.getElementById('solicitudModalOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('solicitudModalOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'solicitudModalOverlay') {
+          cerrarModalSolicitud();
+        }
+      });
+
+      window.enviarSolicitudBusqueda = async function() {
+        const user = auth.currentUser;
+        if (!user) {
+          mostrarAviso("Debes iniciar sesión para crear una solicitud de búsqueda.", "error");
+          setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+          return;
+        }
+
+        const zona = document.getElementById('solZona').value.trim();
+        const nombre = document.getElementById('solNombre').value.trim();
+        const agenteSeleccionado = document.getElementById('solAgente').value;
+        const tipoOferta = tipoOfertaFijo;
+        const tipoInmueble = document.getElementById('solTipoInmueble').value;
+        const presupuesto = document.getElementById('solPresupuesto').value.trim();
+        const moneda = document.getElementById('solMoneda').value;
+        const habitaciones = document.getElementById('solAño mínimo').value;
+        const banos = document.getElementById('solBanos').value;
+        const telefono = document.getElementById('solTelefono').value.trim();
+        const nacionalidad = document.getElementById('solNacionalidad').value.trim();
+        const urgencia = document.getElementById('solUrgencia').value;
+        const descripcion = document.getElementById('solDescripcion').value.trim();
+
+        if (!zona || !nombre || !agenteSeleccionado || !presupuesto || !telefono || !nacionalidad || !urgencia || !descripcion) {
+          mostrarAviso("Por favor completa todos los campos obligatorios, incluyendo el agente al que quieres enviar tu solicitud.", "error");
+          return;
+        }
+
+        // Si eligió "Cualquier agente disponible" no hay un uid específico;
+        // en caso contrario buscamos su nombre para guardarlo junto al perfil.
+        const esCualquierAgente = agenteSeleccionado === 'cualquiera';
+        const agentIdElegido = esCualquierAgente ? null : agenteSeleccionado;
+        const agentNombreElegido = esCualquierAgente
+          ? 'Cualquier agente disponible'
+          : (agentsList.find(a => a.uid === agenteSeleccionado)?.name || 'Agente');
+
+        const btnCrear = document.getElementById('btnCrearSolicitud');
+        btnCrear.disabled = true;
+        btnCrear.textContent = 'Enviando...';
+
+        try {
+          const solicitudId = `solicitud_veh_${Date.now()}`;
+          const mensajeCompleto =
+            `📋 Nueva Solicitud de Búsqueda\n\n` +
+            `👤 Nombre y Apellido: ${nombre}\n` +
+            `🎯 Agente elegido: ${agentNombreElegido}\n` +
+            `📍 Ubicación/Zona: ${zona}\n` +
+            `🏷️ Tipo de Oferta: ${tipoOferta}\n` +
+            `🏠 Tipo de Vehículo: ${tipoInmueble}\n` +
+            `💰 Presupuesto Máximo: ${presupuesto} ${moneda}\n` +
+            `📅 Año mínimo: ${habitaciones}\n` +
+            `⚙️ Transmisión: ${banos}\n` +
+            `📞 Teléfono: ${telefono}\n` +
+            `🌎 Nacionalidad: ${nacionalidad}\n` +
+            `⏱️ Urgencia: ${urgencia}\n\n` +
+            `📝 Descripción:\n${descripcion}`;
+
+          // 1) "Perfil de Búsqueda": documento con TODOS los detalles de la
+          // solicitud, estructurados (no solo texto), para que el agente
+          // asignado pueda abrir el perfil completo del cliente y ayudarlo a
+          // buscar la propiedad, en vez de tener que leerlo todo del chat.
+          await setDoc(doc(db, "perfilesBusqueda", solicitudId), {
+            solicitudId: solicitudId,
+            userId: user.uid,
+            nombreSolicitante: nombre,
+            telefono: telefono,
+            nacionalidad: nacionalidad,
+            zona: zona,
+            tipoOferta: tipoOferta,
+            tipoInmueble: tipoInmueble,
+            presupuesto: presupuesto,
+            moneda: moneda,
+            habitaciones: habitaciones,
+            banos: banos,
+            urgencia: urgencia,
+            descripcion: descripcion,
+            agentId: agentIdElegido,
+            agentNombre: agentNombreElegido,
+            estado: 'pendiente',
+            createdAt: serverTimestamp()
+          });
+
+          // 2) Mensaje en el chat, ahora enlazado al agente elegido y al
+          // perfil de búsqueda completo (perfilBusquedaId) para que, desde el
+          // panel de mensajes, se pueda abrir el perfil con un clic.
+          await addDoc(collection(db, "mensajes"), {
+            userId: user.uid,
+            propertyId: solicitudId,
+            propertyTitle: `Solicitud: ${zona}`,
+            propertyImage: 'assets/puerto-marina.png',
+            propertyPrice: `${presupuesto} ${moneda}`,
+            nombreSolicitante: nombre,
+            telefono: telefono,
+            nacionalidad: nacionalidad,
+            urgencia: urgencia,
+            agentId: agentIdElegido,
+            agentNombre: agentNombreElegido,
+            perfilBusquedaId: solicitudId,
+            mensaje: mensajeCompleto,
+            sender: 'user',
+            leidoPorUsuario: true,
+            timestamp: serverTimestamp()
+          });
+
+          cerrarModalSolicitud();
+          document.getElementById('solicitudForm').reset();
+          mostrarAviso(`¡Tu solicitud fue enviada a ${agentNombreElegido}! Podrás ver la conversación en tus Mensajes.`, "exito");
+          setTimeout(() => {
+            window.location.href = `mensajes.html?propiedadId=${encodeURIComponent(solicitudId)}`;
+          }, 1200);
+        } catch (error) {
+          console.error("Error al crear la solicitud:", error);
+          // Se muestra el código/motivo real que da Firebase (ej. "permission-denied"
+          // si las reglas de seguridad de Firestore no dejan escribir en la colección),
+          // para poder diagnosticar la causa exacta en vez de adivinar.
+          const motivo = error && error.code ? ` (${error.code})` : '';
+          mostrarAviso(`No se pudo enviar la solicitud${motivo}. Inténtalo de nuevo.`, "error");
+        } finally {
+          btnCrear.disabled = false;
+          btnCrear.textContent = 'Crear Solicitud';
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        onAuthStateChanged(auth, async (user) => {
+          await cargarAgentesDesdeFirestore();
+
+          if (user) {
+            escucharSolicitudesUsuario(user.uid);
+          }
+        });
+      });
+    </script>
+
+    <!-- Campanita de notificaciones y menú de perfil -->
+    <script type="module" src="notifications.js"></script>
+
+    <!-- Menú hamburguesa (móvil) -->
+    <script>
+      const menuToggle = document.getElementById('menuToggle');
+      const mobileNav = document.getElementById('mobileNav');
+
+      menuToggle.addEventListener('click', () => {
+        const isOpen = mobileNav.classList.toggle('open');
+        menuToggle.classList.toggle('active');
+        menuToggle.setAttribute('aria-expanded', isOpen);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileNav.classList.remove('open');
+          menuToggle.classList.remove('active');
+          menuToggle.setAttribute('aria-expanded', false);
+        });
+      });
+    </script>
+
+    <!-- Asistente de IA -->
+    <script type="module" src="asistente.js"></script>
+
+    <script type="module" src="presencia.js"></script>
+</body>
+</html>
