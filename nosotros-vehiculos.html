@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre Nosotros | Compra tu vehículo en RD</title>
+   <link rel="icon" type="image/x-icon" href="assets/icono.ico?v=2">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=stylesheet" rel="stylesheet">
+    <!-- Hoja de Estilos -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+      /* Fondo general de la página unificado con la imagen de la bandera/nosotros */
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: url('assets/mi-nosotros.jpg') no-repeat center center fixed;
+        background-size: cover;
+        min-height: 100vh;
+      }
+
+      /* Capa oscura general para mantener legibilidad en toda la pantalla */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: rgba(11, 11, 14, 0.82);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* Asegurar que todo el contenido esté por encima de la capa oscura */
+      header, .hero, .main-page-wrapper, footer {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Hero integrado a pantalla completa de arriba a abajo idéntico a comunidad-vehiculos.html */
+      .hero {
+        position: relative;
+        min-height: 380px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        overflow: hidden;
+        background: transparent !important;
+        padding-top: 90px;
+        padding-bottom: 40px;
+      }
+
+      .hero::before {
+        display: none;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        padding: 0 24px;
+      }
+
+      /* Corrección para alinear perfectamente los elementos del header */
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      #authContainer {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      /* Contenedor general sin espacios ni franjas */
+      .main-page-wrapper {
+        position: relative;
+        background: transparent;
+        padding-top: 20px;
+        padding-bottom: 60px;
+      }
+
+      .about-container-overlap {
+        position: relative;
+        z-index: 2;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px 40px 20px;
+      }
+
+      /* Estilo idéntico de tarjetas con desenfoque y efecto hover profesional */
+      .about-card, .feature-box, .testimonial-card-custom {
+        background: rgba(18, 18, 20, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      }
+
+      .about-card:hover, .feature-box:hover, .testimonial-card-custom:hover {
+        transform: translateY(-4px);
+        border-color: rgba(59, 130, 246, 0.4);
+        box-shadow: 0 25px 50px rgba(59, 130, 246, 0.15), 0 20px 40px rgba(0,0,0,0.6);
+      }
+
+      .about-card {
+        padding: 40px;
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      .about-title {
+        font-size: 38px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 20px;
+        font-family: var(--font-display, sans-serif);
+      }
+
+      .about-title span {
+        color: #3b82f6;
+      }
+
+      .about-description {
+        color: #d4d4d8;
+        font-size: 16px;
+        line-height: 1.7;
+        max-width: 850px;
+        margin: 0 auto;
+      }
+
+      .about-description span {
+        color: #60a5fa;
+        font-weight: 600;
+      }
+
+      .about-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .about-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .feature-box {
+        padding: 35px 25px;
+      }
+
+      .feature-icon-wrapper {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        transition: transform 0.3s ease;
+      }
+
+      .feature-box:hover .feature-icon-wrapper {
+        transform: scale(1.08);
+      }
+
+      .feature-box h3 {
+        color: #fff;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      .feature-box p {
+        color: #a1a1aa;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+      }
+
+      .testimonials-section-title {
+        text-align: center;
+        margin: 60px 0 30px 0;
+      }
+
+      .testimonials-tag {
+        display: inline-block;
+        background: rgba(59, 130, 246, 0.15);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .testimonials-section-title h2 {
+        color: #fff;
+        font-size: 36px;
+        font-weight: 800;
+        margin: 0;
+        font-family: var(--font-display, sans-serif);
+      }
+
+      .testimonial-card-custom {
+        padding: 35px 25px 25px 25px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .quote-badge {
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36px;
+        height: 36px;
+        background: #3b82f6;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+      }
+
+      .stars {
+        color: #f59e0b;
+        font-size: 16px;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+
+      .testimonial-text {
+        color: #d4d4d8;
+        font-size: 14px;
+        font-style: italic;
+        line-height: 1.7;
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 16px;
+      }
+
+      /* Círculo del perfil y avatares perfectamente redondos e idénticos a comunidad-vehiculos.html */
+      .author-avatar {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        border-radius: 50% !important;
+        object-fit: cover !important;
+        border: 2px solid #3b82f6 !important;
+        display: block;
+      }
+
+      .author-info h4 {
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0 0 2px 0;
+      }
+
+      .author-info span {
+        color: #60a5fa;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .cta-card {
+        background: linear-gradient(135deg, rgba(30, 27, 75, 0.85) 0%, rgba(15, 23, 42, 0.9) 100%);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        margin-top: 50px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      }
+
+      .cta-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(59, 130, 246, 0.4);
+        box-shadow: 0 20px 45px rgba(59, 130, 246, 0.2), 0 15px 35px rgba(0,0,0,0.4);
+      }
+
+      .cta-card h2 {
+        color: #fff;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 12px;
+        font-family: var(--font-display, sans-serif);
+      }
+
+      .cta-card p {
+        color: #a1a1aa;
+        font-size: 16px;
+        max-width: 600px;
+        margin: 0 auto 30px auto;
+        line-height: 1.6;
+      }
+
+      .cta-button {
+        background: #3b82f6;
+        color: #fff;
+        padding: 14px 32px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        display: inline-block;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        transition: all 0.3s ease;
+      }
+
+      .cta-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(59, 130, 246, 0.6);
+      }
+
+      /* Navegación y Enlaces idénticos a comunidad-vehiculos.html */
+
+
+
+
+      .login-btn {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        border-color: rgba(59, 130, 246, 0.6);
+      }
+
+      @keyframes ringBell {
+        0% { transform: rotate(0deg); }
+        20% { transform: rotate(15deg); }
+        40% { transform: rotate(-15deg); }
+        60% { transform: rotate(10deg); }
+        80% { transform: rotate(-10deg); }
+        100% { transform: rotate(0deg); }
+      }
+
+      .bell-ringing {
+        animation: ringBell 1s infinite ease-in-out;
+        display: inline-block;
+      }
+
+      .notification-dropdown {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 50px;
+        background: #18181b;
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px;
+        width: 300px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        z-index: 1000;
+        overflow: hidden;
+      }
+
+      .notification-item {
+        padding: 12px 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        cursor: pointer;
+        transition: background 0.2s;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .notification-item:hover {
+        background: rgba(255,255,255,0.05);
+      }
+
+      /* Estilos idénticos para el contenedor y círculo del perfil de usuario */
+      .profile-dropdown-container {
+        position: relative;
+        display: inline-block;
+      }
+
+      #profileBtn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 8px 4px 4px;
+        border-radius: 999px;
+        transition: background 0.2s ease;
+      }
+
+      #profileBtn:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .about-container-overlap {
+        animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+        opacity: 0;
+        animation-fill-mode: forwards;
+      }
+
+      @media(max-width: 900px) {
+        .about-grid-2, .about-grid-3, .testimonials-grid-custom {
+          grid-template-columns: 1fr !important;
+        }
+      }
+    </style>
+</head>
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <script>try{localStorage.setItem('modoSitio','carros');}catch(e){}</script>
+
+
+    <!-- ================= TRADUCTOR DE PÁGINA (Google Translate oculto) ================= -->
+    <div id="google_translate_element" style="display:none;"></div>
+    <style>
+      /* Oculta la barra superior por defecto de Google Translate */
+      .goog-te-banner-frame.skiptranslate { display: none !important; }
+      body { top: 0px !important; }
+      .goog-tooltip, .goog-tooltip:hover { display: none !important; }
+      .goog-text-highlight { background: none !important; box-shadow: none !important; }
+
+      /* Selector de idioma con banderitas */
+      .lang-switcher {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .lang-flag {
+        width: 26px;
+        height: 26px;
+        line-height: 1;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+        border-radius: 50%;
+        opacity: 0.55;
+        overflow: hidden;
+        transition: opacity 0.2s, box-shadow 0.2s, transform 0.15s;
+      }
+      .lang-flag img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        display: block;
+      }
+      .lang-flag:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+      .lang-flag.active {
+        opacity: 1;
+        box-shadow: 0 0 0 2px #ef4444;
+      }
+
+      /* En teléfono el selector de idioma se ve mal (se amontona junto al
+         botón de menú), así que se quita del todo en móvil y solo se
+         muestra en pantallas de escritorio/tablet. */
+      @media (max-width: 768px) {
+        .lang-switcher {
+          display: none !important;
+        }
+      }
+    </style>
+    <script>
+      function googleTranslateElementInit() {
+        new google.translate.TranslateElement(
+          { pageLanguage: 'es', includedLanguages: 'en,es,ht', autoDisplay: false },
+          'google_translate_element'
+        );
+        const idiomaGuardado = localStorage.getItem('idiomaSitio');
+        if (idiomaGuardado && idiomaGuardado !== 'es') {
+          cambiarIdiomaPagina(idiomaGuardado, false);
+        } else {
+          marcarBanderaActiva('es');
+        }
+      }
+
+      function cambiarIdiomaPagina(lang, guardar = true) {
+        if (guardar) localStorage.setItem('idiomaSitio', lang);
+        let intentos = 0;
+        const intervalo = setInterval(() => {
+          const combo = document.querySelector('.goog-te-combo');
+          intentos++;
+          if (combo) {
+            combo.value = lang;
+            combo.dispatchEvent(new Event('change', { bubbles: true }));
+            clearInterval(intervalo);
+            marcarBanderaActiva(lang);
+          } else if (intentos > 15) {
+            clearInterval(intervalo);
+            /* Respaldo para Safari/iOS: cuando el widget de Google Translate
+               no carga el combo (bloqueado por ITP u otras restricciones),
+               se usa la cookie googtrans + recarga, que es el método que
+               sí funciona de forma consistente en iPhone. */
+            aplicarTraduccionPorCookie(lang);
+          }
+        }, 200);
+      }
+
+      function aplicarTraduccionPorCookie(lang) {
+        const host = location.hostname;
+        if (lang === 'es') {
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + host + ';';
+        } else {
+          document.cookie = 'googtrans=/es/' + lang + '; path=/;';
+          document.cookie = 'googtrans=/es/' + lang + '; path=/; domain=' + host + ';';
+        }
+        location.reload();
+      }
+
+      function marcarBanderaActiva(lang) {
+        document.querySelectorAll('.lang-flag').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+      }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <!-- ================= HEADER ================= -->
+    <header class="site-header">
+      <div class="header-inner">
+        
+        <!-- LOGO PRINCIPAL -->
+        <a href="inicio-vehiculos.html" class="brand">
+          <img src="assets/mi-carro.png" alt="Compra tu vehículo en RD" class="brand-logo">
+        </a>
+
+        <!-- NAVEGACIÓN PRINCIPAL (desktop) -->
+        <nav class="main-nav" id="mainNav">
+          <a href="inicio-vehiculos.html" class="nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
+          <a href="vehiculos.html" class="nav-link"><span class="nav-emoji">🚗</span> Vehículos</a>
+          <a href="inicio-vehiculos.html#servicios" class="nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
+<a href="comunidad-vehiculos.html" class="nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
+          <a href="blog-vehiculos.html" class="nav-link"><span class="nav-emoji">📰</span> Blog</a>
+          <a href="nosotros-vehiculos.html" class="nav-link active"><span class="nav-emoji">ℹ️</span> Nosotros</a>
+          <a href="vender-vehiculos.html" class="nav-link"><span class="nav-emoji">🤝</span> Vender</a>
+        </nav>
+
+        <!-- BOTÓN LOGIN + HAMBURGUESA -->
+        <div class="header-right">
+          <div id="authContainer">
+            <a href="login.html" class="login-btn">
+              <span>🔐</span> <span>Iniciar sesión</span>
+            </a>
+          </div>
+
+          <!-- Selector de idioma (banderitas) -->
+          <div class="lang-switcher" id="langSwitcher" translate="no">
+            <button type="button" class="lang-flag active" data-lang="es" title="Español" onclick="cambiarIdiomaPagina('es')"><img src="assets/DO.png" alt="Español"></button>
+            <button type="button" class="lang-flag" data-lang="en" title="English" onclick="cambiarIdiomaPagina('en')"><img src="assets/estados-unidos.png" alt="English"></button>
+            <button type="button" class="lang-flag" data-lang="ht" title="Kreyòl Ayisyen" onclick="cambiarIdiomaPagina('ht')"><img src="assets/haiti.png" alt="Kreyòl"></button>
+          </div>
+
+          <!-- BOTÓN HAMBURGUESA (solo se ve en móvil) -->
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- MENÚ MÓVIL DESPLEGABLE -->
+      <nav class="mobile-nav" id="mobileNav">
+        <a href="inicio-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🏠</span> Inicio</a>
+        <a href="vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🚗</span> Vehículos</a>
+        <a href="inicio-vehiculos.html#servicios" class="mobile-nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
+<a href="comunidad-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
+        <a href="blog-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">📰</span> Blog</a>
+        <a href="nosotros-vehiculos.html" class="mobile-nav-link active"><span class="nav-emoji">ℹ️</span> Nosotros</a>
+        <a href="vender-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🤝</span> Vender</a>
+      </nav>
+    </header>
+
+    <!-- ================= HERO / BANNER SUPERIOR ================= -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1 class="hero-title" style="font-size: 52px; font-weight: 800; color: #fff; margin-bottom: 12px; font-family: var(--font-display, sans-serif);">Sobre <span style="color: #3b82f6;">Nosotros</span></h1>
+        <p class="hero-subtitle" style="font-size: 16px; color: #d4d4d8; display: inline-block; padding: 0; background: transparent; backdrop-filter: none; border: none;">
+          Comprometidos en hacer realidad el sueño de tu vehículo ideal en la República Dominicana.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= CONTENEDOR GENERAL ================= -->
+    <div class="main-page-wrapper">
+
+      <div class="about-container-overlap">
+
+        <!-- SOBRE NOSOTROS -->
+        <div class="about-card">
+          <h2 class="about-title" style="font-size: 28px; margin-bottom: 12px;">Nuestra <span>Historia</span></h2>
+          <p class="about-description">
+            En <span>Compra tu vehículo en RD</span>, nos dedicamos a transformar el desafío de encontrar el vehículo perfecto en la República Dominicana en una experiencia sencilla y gratificante.
+          </p>
+        </div>
+
+        <!-- MISIÓN Y VISIÓN -->
+        <div class="about-grid-2">
+          <div class="feature-box">
+            <div class="feature-icon-wrapper" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">🎯</div>
+            <h3>Nuestra Misión</h3>
+            <p>Facilitar y hacer transparente el proceso de compra, venta y renta de vehículos en República Dominicana.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon-wrapper" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">👁️</div>
+            <h3>Nuestra Visión</h3>
+            <p>Ser la plataforma de vehículos líder y más confiable de la República Dominicana, reconocida por nuestra innovación.</p>
+          </div>
+        </div>
+
+        <!-- PILARES -->
+        <div class="about-grid-3">
+          <div class="feature-box">
+            <div class="feature-icon-wrapper" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;">🏠</div>
+            <h3>Amplia Selección</h3>
+            <p>Extensa base de datos de carros, jeepetas, motores y camiones en venta y renta en toda RD.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon-wrapper" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">🔍</div>
+            <h3>Búsqueda Intuitiva</h3>
+            <p>Filtros avanzados por ubicación, precio y características para encontrar exactamente lo que buscas.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon-wrapper" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">ℹ️</div>
+            <h3>Información Confiable</h3>
+            <p>Descripciones detalladas, galerías de fotos y ubicaciones precisas garantizadas.</p>
+          </div>
+        </div>
+
+        <!-- SECCIÓN DE TESTIMONIOS -->
+        <div class="testimonials-section-title">
+          <div class="testimonials-tag">Historias de Éxito</div>
+          <h2>Lo que dicen nuestros clientes</h2>
+        </div>
+
+        <div class="testimonials-grid-custom" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 40px; position: relative; z-index: 5;">
+          
+          <!-- Testimonio María -->
+          <div class="testimonial-card-custom">
+            <div class="quote-badge">“</div>
+            <div>
+              <div class="stars">★★★★★</div>
+              <p class="testimonial-text">"Encontré la jeepeta perfecta para mi familia gracias a Compra tu vehículo en RD. ¡Excelente servicio y acompañamiento en todo momento!"</p>
+            </div>
+            <div class="testimonial-author">
+              <img src="assets/foto-maria.jpg" alt="María Pérez" class="author-avatar" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'">
+              <div class="author-info">
+                <h4>María Pérez</h4>
+                <span>Cliente Verificado</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonio Carlos -->
+          <div class="testimonial-card-custom">
+            <div class="quote-badge">“</div>
+            <div>
+              <div class="stars">★★★★★</div>
+              <p class="testimonial-text">"El proceso de renta fue muy sencillo y rápido. La plataforma es muy intuitiva. ¡Recomiendo esta página a todos!"</p>
+            </div>
+            <div class="testimonial-author">
+              <img src="assets/foto-carloss.jpg" alt="Carlos Rodríguez" class="author-avatar" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80'">
+              <div class="author-info">
+                <h4>Carlos Rodríguez</h4>
+                <span>Cliente Verificado</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonio Ana -->
+          <div class="testimonial-card-custom">
+            <div class="quote-badge">“</div>
+            <div>
+              <div class="stars">★★★★★</div>
+              <p class="testimonial-text">"La variedad de vehículos y la facilidad de búsqueda hicieron que encontrar mi carro ideal fuera muy fácil."</p>
+            </div>
+            <div class="testimonial-author">
+              <img src="assets/foto-ana.jpg" alt="Ana Gómez" class="author-avatar" onerror="this.src='https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80'">
+              <div class="author-info">
+                <h4>Ana Gómez</h4>
+                <span>Cliente Verificado</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CTA FINAL -->
+        <div class="cta-card">
+          <h2>¿Listo para encontrar tu vehículo ideal?</h2>
+          <p>Explora nuestra amplia selección de vehículos o contáctanos directamente para recibir asesoría personalizada.</p>
+          <a href="vehiculos.html" class="cta-button">Explorar Vehículos</a>
+        </div>
+
+      </div>
+    </div> <!-- FIN DEL CONTENEDOR GENERAL -->
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site-footer">
+      <div class="footer-container">
+        
+        <!-- Columna 1: Marca y Redes -->
+        <div class="footer-col footer-brand-col">
+          <h2 class="footer-brand-title">Compra tu vehículo en <span class="highlight-red">RD</span></h2>
+          <p class="footer-brand-desc">
+Tu aliado para comprar, vender, alquilar y cuidar tu vehículo en República Dominicana.
+</p>
+          <div class="footer-socials">
+            <a href="#" class="social-icon" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" class="social-icon" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.378 14.5 5 15.5 5H18V0h-3.808C10.59 0 9 1.581 9 4.615V8z"/></svg>
+            </a>
+            <a href="#" class="social-icon" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.124-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+            </a>
+            <a href="#" class="social-icon" aria-label="TikTok">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 3 15.6a6.34 6.34 0 0 0 10.86 4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.06z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Columna 2: Navegación Rápida -->
+        <div class="footer-col">
+          <h3 class="footer-col-title">Navegación Rápida</h3>
+          <ul class="footer-links">
+            <li><a href="inicio-vehiculos.html">Inicio</a></li>
+            <li><a href="nosotros-vehiculos.html">Acerca de Nosotros</a></li>
+            <li><a href="vehiculos.html">Vehículos</a></li>
+          </ul>
+        </div>
+
+        <!-- Columna 3: Nuestros Servicios -->
+        <div class="footer-col">
+          <h3 class="footer-col-title">Nuestros Servicios</h3>
+          <ul class="footer-links">
+            <li><a href="inicio-vehiculos.html#servicios">Venta de vehículos</a></li><li><a href="inicio-vehiculos.html#servicios">Alquiler de vehículos</a></li><li><a href="inicio-vehiculos.html#servicios">Limpieza y lavado</a></li><li><a href="inicio-vehiculos.html#servicios">Mantenimiento</a></li>
+          </ul>
+        </div>
+
+        <!-- Columna 4: Contacto Directo -->
+        <div class="footer-col">
+          <h3 class="footer-col-title">Contacto Directo</h3>
+          <ul class="footer-contact-list">
+            <li>
+              <span class="contact-icon">📍</span>
+              <span>Ubicación: República Dominicana, Santo Domingo Este, La Ureña, C. El Sol</span>
+            </li>
+            <li>
+              <span class="contact-icon">📞</span>
+              <span>Teléfono: +1 (849) 857-2321</span>
+            </li>
+            <li>
+              <span class="contact-icon">✉️</span>
+              <span>Correo electrónico:<br><a href="mailto:Danieldecena63@gmail.com" class="footer-email">Danieldecena63@gmail.com</a></span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Barra Inferior (Copyright y Políticas) -->
+      <div class="footer-bottom">
+        <div class="footer-bottom-container">
+          <p>© 2026 Compra tu vehículo en RD. Todos los derechos reservados.</p>
+          <div class="footer-legal-links">
+            <a href="#">Política de Privacidad</a>
+            <a href="#">Términos de Servicio</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- SCRIPT DE FIREBASE Y NAVBAR DINÁMICO IDÉNTICO AL DE COMUNIDAD -->
+    <script type="module">
+      import { auth, db } from './firebase-config.js';
+      import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+      import { doc, getDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const authContainer = document.getElementById('authContainer');
+        if (!authContainer) return;
+
+        const savedTheme = localStorage.getItem('site_theme') || 'dark';
+        if (savedTheme === 'light') {
+          document.body.classList.add('light-mode');
+        } else if (savedTheme === 'system') {
+          if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+            document.body.classList.add('light-mode');
+          }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          if (!user) return;
+
+          let displayName = user.email.split('@')[0];
+          let avatarSrc = 'assets/onlybladi-avatar.png';
+
+          try {
+            const docSnap = await getDoc(doc(db, "usuarios", user.uid));
+            if (docSnap.exists()) {
+              const data = docSnap.data();
+              if (data.nombres) displayName = data.nombres;
+              else if (data.nombre) displayName = data.nombre;
+              if (data.fotoPerfil) avatarSrc = data.fotoPerfil;
+            }
+          } catch (e) {
+            console.error("Error al cargar perfil en navbar:", e);
+          }
+
+          const q = query(collection(db, "mensajes"), where("userId", "==", user.uid));
+          
+          onSnapshot(q, (snapshot) => {
+            const conversationsMap = new Map();
+            
+            snapshot.forEach(docSnap => {
+              const data = docSnap.data();
+              const propId = data.propertyId || 'general';
+              const timeA = data.timestamp?.toMillis ? data.timestamp.toMillis() : 0;
+              
+              if (!conversationsMap.has(propId)) {
+                conversationsMap.set(propId, {
+                  propertyId: propId,
+                  propertyTitle: data.propertyTitle || 'Consulta de Vehículo',
+                  propertyImage: data.propertyImage || 'assets/puerto-marina.png',
+                  lastMessage: data.mensaje || data.text || '',
+                  sender: data.sender || 'user',
+                  leido: data.leidoPorUsuario || false,
+                  timestamp: timeA
+                });
+              } else {
+                const existing = conversationsMap.get(propId);
+                if (timeA >= existing.timestamp) {
+                  existing.lastMessage = data.mensaje || data.text || '';
+                  existing.sender = data.sender || 'user';
+                  existing.leido = data.leidoPorUsuario || false;
+                  existing.timestamp = timeA;
+                }
+              }
+            });
+
+            const convs = Array.from(conversationsMap.values());
+            const unreadConvs = convs.filter(c => c.sender && c.sender !== 'user' && !c.leido);
+            
+            renderGlobalNavbar(authContainer, user.uid, displayName, avatarSrc, unreadConvs, savedTheme);
+          });
+        });
+      });
+
+      function renderGlobalNavbar(container, userId, displayName, avatarSrc, unreadConvs, savedTheme) {
+        const clearedAt = parseInt(sessionStorage.getItem(`notifications_cleared_at_${userId}`) || '0', 10);
+        const visibleUnread = unreadConvs.filter(c => c.timestamp > clearedAt);
+        const hasUnread = visibleUnread.length > 0;
+
+        container.innerHTML = `
+          <div style="position: relative; display: inline-block;">
+            <button id="notificationBellBtn" style="background: none; border: none; cursor: pointer; font-size: 20px; padding: 6px; position: relative;">
+              <span id="bellIconSpan" class="${hasUnread ? 'bell-ringing' : ''}">🔔</span>
+            </button>
+            <div id="notificationDropdown" class="notification-dropdown">
+              <div style="padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); font-weight: 700; font-size: 13px; color: #fff; display: flex; justify-content: space-between; align-items: center;">
+                <span>Notificaciones de Mensajes</span>
+                ${visibleUnread.length > 0 ? '<button id="markAllReadBtn" style="background:none; border:none; color:#3b82f6; font-size:11px; cursor:pointer; font-weight:600;">Marcar leídos</button>' : ''}
+              </div>
+              <div id="notificationListContent" style="max-height: 250px; overflow-y: auto;">
+                ${
+                  visibleUnread.length === 0
+                  ? '<div style="padding: 20px; text-align: center; color: #71717a; font-size: 12px;">No hay mensajes nuevos</div>'
+                  : visibleUnread.map(c => `
+                      <div class="notification-item" data-prop="${c.propertyId}" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.04);">
+                        <img src="${c.propertyImage}" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover;" onerror="this.src='assets/puerto-marina.png'">
+                        <div style="overflow: hidden;">
+                          <div style="font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.propertyTitle}</div>
+                          <div style="font-size: 11px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.lastMessage}</div>
+                        </div>
+                      </div>
+                    `).join('')
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-dropdown-container" style="position: relative; display: inline-block;">
+            <button id="profileBtn" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 4px 8px 4px 4px; border-radius: 999px;">
+              <img src="${avatarSrc}" alt="Avatar" style="width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #ef4444;" onerror="this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=${userId}'">
+              <span style="color: #fff; font-weight: 600; font-size: 15px;">${displayName}</span>
+            </button>
+            <div id="profileMenu" class="profile-menu">
+              <button class="profile-menu-item" onclick="window.location.href='perfil.html'">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                Ir al Perfil
+              </button>
+              <button class="profile-menu-item" onclick="window.location.href='mensajes.html'">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                Mensajes
+              </button>
+
+              <div class="profile-menu-divider"></div>
+              <div class="profile-menu-section-title">ASPECTO FÍSICO</div>
+
+              <div class="profile-theme-selector">
+                <button class="theme-btn ${savedTheme === 'light' ? 'active' : ''}" data-theme="light" title="Claro">☀️</button>
+                <button class="theme-btn ${savedTheme === 'system' ? 'active' : ''}" data-theme="system" title="Sistema">💻</button>
+                <button class="theme-btn ${savedTheme === 'dark' ? 'active' : ''}" data-theme="dark" title="Oscuro">🌙</button>
+              </div>
+
+              <div class="profile-menu-divider"></div>
+              <button id="cerrarSesionBtn" class="profile-menu-item" style="color: #ef4444;">
+                <span style="font-size: 16px;">⎋</span> Cerrar Sesión
+              </button>
+            </div>
+          </div>
+        `;
+
+        const notificationBellBtn = document.getElementById('notificationBellBtn');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        
+        if (notificationBellBtn && notificationDropdown) {
+          notificationBellBtn.addEventListener('mouseenter', () => { 
+            notificationDropdown.style.display = 'block'; 
+          });
+          
+          notificationBellBtn.parentElement.addEventListener('mouseleave', () => { 
+            notificationDropdown.style.display = 'none'; 
+          });
+        }
+
+        const markAllReadBtn = document.getElementById('markAllReadBtn');
+        if (markAllReadBtn) {
+          markAllReadBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sessionStorage.setItem(`notifications_cleared_at_${userId}`, Date.now().toString());
+            const bellIconSpan = document.getElementById('bellIconSpan');
+            if (bellIconSpan) bellIconSpan.classList.remove('bell-ringing');
+            notificationDropdown.style.display = 'none';
+            const listContent = document.getElementById('notificationListContent');
+            if(listContent) listContent.innerHTML = '<div style="padding: 20px; text-align: center; color: #71717a; font-size: 12px;">No hay mensajes nuevos</div>';
+            if(markAllReadBtn) markAllReadBtn.style.display = 'none';
+          });
+        }
+
+        const notificationItems = container.querySelectorAll('.notification-item');
+        notificationItems.forEach(item => {
+          item.addEventListener('click', () => {
+            sessionStorage.setItem(`notifications_cleared_at_${userId}`, Date.now().toString());
+            const propId = item.getAttribute('data-prop');
+            window.location.href = `mensajes.html?propiedadId=${propId}`;
+          });
+        });
+
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+        if (profileBtn && profileMenu) {
+          profileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileMenu.classList.toggle('show');
+          });
+          document.addEventListener('click', (e) => {
+            if (!profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+              profileMenu.classList.remove('show');
+            }
+          });
+        }
+
+        const themeBtns = container.querySelectorAll('.theme-btn');
+        themeBtns.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const theme = btn.getAttribute('data-theme');
+            themeBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (theme === 'light') {
+              document.body.classList.add('light-mode');
+              localStorage.setItem('site_theme', 'light');
+            } else if (theme === 'dark') {
+              document.body.classList.remove('light-mode');
+              localStorage.setItem('site_theme', 'dark');
+            } else if (theme === 'system') {
+              localStorage.setItem('site_theme', 'system');
+              if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+                document.body.classList.add('light-mode');
+              } else {
+                document.body.classList.remove('light-mode');
+              }
+            }
+          });
+        });
+
+        const cerrarBtn = document.getElementById('cerrarSesionBtn');
+        if (cerrarBtn) {
+          cerrarBtn.addEventListener('click', async (event) => {
+            event.stopPropagation();
+            try {
+              await signOut(auth);
+              localStorage.removeItem('sesion_activa');
+              localStorage.removeItem('usuario_activo');
+              sessionStorage.clear();
+              alert("Has cerrado sesión correctamente.");
+              window.location.href = 'index.html';
+            } catch (error) {
+              console.error("Error al cerrar sesión:", error);
+            }
+          });
+        }
+      }
+    </script>
+
+    <!-- Menú hamburguesa (móvil) -->
+    <script>
+      const menuToggle = document.getElementById('menuToggle');
+      const mobileNav = document.getElementById('mobileNav');
+
+      menuToggle.addEventListener('click', () => {
+        const isOpen = mobileNav.classList.toggle('open');
+        menuToggle.classList.toggle('active');
+        menuToggle.setAttribute('aria-expanded', isOpen);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileNav.classList.remove('open');
+          menuToggle.classList.remove('active');
+          menuToggle.setAttribute('aria-expanded', false);
+        });
+      });
+    </script>
+
+    <script type="module" src="presencia.js"></script>
+</body>
+</html>
