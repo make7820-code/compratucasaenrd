@@ -407,6 +407,8 @@
         .articulo-blog-card { flex-direction: column; }
         .articulo-blog-imagen { width: 100%; height: 180px; }
       }
+      .dos-logos { display:flex; align-items:center; gap:8px; }
+      .dos-logos .brand-logo { max-height:56px; width:auto; max-width:26vw; }
     </style>
 </head>
 <body data-notif-modo="vehiculos">
@@ -529,9 +531,12 @@
       <div class="header-inner">
         
         <!-- LOGO PRINCIPAL -->
+        <div class="dos-logos">
         <a href="inicio-vehiculos.html" class="brand">
           <img src="assets/mi-carro.png" alt="Compra tu vehículo en RD" class="brand-logo">
         </a>
+        <a href="index.html" class="brand" title="Ir a Viviendas"><img src="assets/mi-logo.png" alt="Ir a Viviendas" class="brand-logo"></a>
+        </div>
 
         <!-- NAVEGACIÓN PRINCIPAL (desktop) -->
         <nav class="main-nav" id="mainNav">
@@ -539,7 +544,8 @@
           <a href="vehiculos.html" class="nav-link"><span class="nav-emoji">🚗</span> Vehículos</a>
           <a href="inicio-vehiculos.html#servicios" class="nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
 <a href="comunidad-vehiculos.html" class="nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
-          <a href="blog-vehiculos.html" class="nav-link active"><span class="nav-emoji">📰</span> Blog</a>
+          <a href="blog-vehiculos.html" class="nav-link active"><span class="nav-emoji">📰</span> Blog Vehículos</a>
+          <a href="blog.html" class="nav-link"><span class="nav-emoji">🏘️</span> Blog Casas</a>
           <a href="nosotros-vehiculos.html" class="nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
           <a href="vender-vehiculos.html" class="nav-link"><span class="nav-emoji">🤝</span> Vender</a>
         </nav>
@@ -575,7 +581,8 @@
         <a href="vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🚗</span> Vehículos</a>
         <a href="inicio-vehiculos.html#servicios" class="mobile-nav-link"><span class="nav-emoji">🔧</span> Servicios</a>
 <a href="comunidad-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">👥</span> Comunidad</a>
-        <a href="blog-vehiculos.html" class="mobile-nav-link active"><span class="nav-emoji">📰</span> Blog</a>
+        <a href="blog-vehiculos.html" class="mobile-nav-link active"><span class="nav-emoji">📰</span> Blog Vehículos</a>
+          <a href="blog.html" class="mobile-nav-link"><span class="nav-emoji">🏘️</span> Blog Casas</a>
         <a href="nosotros-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">ℹ️</span> Nosotros</a>
         <a href="vender-vehiculos.html" class="mobile-nav-link"><span class="nav-emoji">🤝</span> Vender</a>
       </nav>
@@ -592,7 +599,7 @@
             BLOG & NOTICIAS
           </p>
 
-          <h1 class="hero-title" style="font-size: 52px; font-weight: 800; color: #fff; margin-bottom: 12px; font-family: var(--font-display, sans-serif);">Historias que Inspiran <span style="color: #38bdf8;">Tu Próximo Hogar</span></h1>
+          <h1 class="hero-title" style="font-size: 52px; font-weight: 800; color: #fff; margin-bottom: 12px; font-family: var(--font-display, sans-serif);">Historias que Inspiran <span style="color: #38bdf8;">Tu Próximo Vehículo</span></h1>
           
           <p class="hero-subtitle" style="font-size: 16px; color: #d4d4d8; background: rgba(18, 18, 20, 0.7); display: inline-block; padding: 10px 24px; border-radius: 30px; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;">
             Descubre tendencias automotrices, consejos de expertos, y las últimas novedades del mercado en República Dominicana.
@@ -605,7 +612,7 @@
           </div>
 
           <!-- Botón de gestión, solo visible para admin/superadmin -->
-          <a href="admin-blog.html" id="btnGestionBlog" style="display:none; margin-top: 16px; align-items: center; gap: 8px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 10px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 700; text-decoration: none; backdrop-filter: blur(8px); transition: all 0.2s ease;">
+          <a href="admin-blog.html?seccion=vehiculos" id="btnGestionBlog" style="display:none; margin-top: 16px; align-items: center; gap: 8px; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 10px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 700; text-decoration: none; backdrop-filter: blur(8px); transition: all 0.2s ease;">
             ✍️ Gestionar Blog
           </a>
 
@@ -636,46 +643,87 @@
           
           <div class="recommended-user-item">
             <div class="user-info-left">
-              <div class="user-avatar-small">RD</div>
-              <div class="user-details">
-                <h4>Mercado Automotriz</h4>
-                <span id="conteo-cat-mercado">0 artículos</span>
-              </div>
+              <div class="user-avatar-small">📈</div>
+              <div class="user-details"><h4>Mercado Automotriz</h4><span id="conteo-cat-0">0 artículos</span></div>
             </div>
             <button class="follow-btn btn-filtro-categoria" data-categoria="Mercado Automotriz">Ver</button>
           </div>
-
           <div class="recommended-user-item">
             <div class="user-info-left">
-              <div class="user-avatar-small" style="color: #34d399; background: rgba(52, 211, 153, 0.15);">💡</div>
-              <div class="user-details">
-                <h4>Consejos de Compra</h4>
-                <span id="conteo-cat-consejos">0 artículos</span>
-              </div>
+              <div class="user-avatar-small">💡</div>
+              <div class="user-details"><h4>Consejos de Compra</h4><span id="conteo-cat-1">0 artículos</span></div>
             </div>
             <button class="follow-btn btn-filtro-categoria" data-categoria="Consejos de Compra">Ver</button>
           </div>
-
           <div class="recommended-user-item">
             <div class="user-info-left">
-              <div class="user-avatar-small" style="color: #f43f5e; background: rgba(244, 63, 94, 0.15);">🏗️</div>
-              <div class="user-details">
-                <h4>Nuevos Proyectos</h4>
-                <span id="conteo-cat-proyectos">0 artículos</span>
-              </div>
+              <div class="user-avatar-small">🚘</div>
+              <div class="user-details"><h4>Nuevos Modelos</h4><span id="conteo-cat-2">0 artículos</span></div>
             </div>
-            <button class="follow-btn btn-filtro-categoria" data-categoria="Nuevos Proyectos">Ver</button>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="Nuevos Modelos">Ver</button>
           </div>
-
           <div class="recommended-user-item">
             <div class="user-info-left">
-              <div class="user-avatar-small" style="color: #fbbf24; background: rgba(251, 191, 36, 0.15);">⚖️</div>
-              <div class="user-details">
-                <h4>Legal y Financiamiento</h4>
-                <span id="conteo-cat-legal">0 artículos</span>
-              </div>
+              <div class="user-avatar-small">🔧</div>
+              <div class="user-details"><h4>Mantenimiento</h4><span id="conteo-cat-3">0 artículos</span></div>
+            </div>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="Mantenimiento">Ver</button>
+          </div>
+          <div class="recommended-user-item">
+            <div class="user-info-left">
+              <div class="user-avatar-small">🧽</div>
+              <div class="user-details"><h4>Limpieza y Lavado</h4><span id="conteo-cat-4">0 artículos</span></div>
+            </div>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="Limpieza y Lavado">Ver</button>
+          </div>
+          <div class="recommended-user-item">
+            <div class="user-info-left">
+              <div class="user-avatar-small">🔑</div>
+              <div class="user-details"><h4>Alquiler de Vehículos</h4><span id="conteo-cat-5">0 artículos</span></div>
+            </div>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="Alquiler de Vehículos">Ver</button>
+          </div>
+          <div class="recommended-user-item">
+            <div class="user-info-left">
+              <div class="user-avatar-small">🤝</div>
+              <div class="user-details"><h4>Venta de Vehículos</h4><span id="conteo-cat-6">0 artículos</span></div>
+            </div>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="Venta de Vehículos">Ver</button>
+          </div>
+          <div class="recommended-user-item">
+            <div class="user-info-left">
+              <div class="user-avatar-small">⚡</div>
+              <div class="user-details"><h4>Eléctricos e Híbridos</h4><span id="conteo-cat-7">0 artículos</span></div>
+            </div>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="Eléctricos e Híbridos">Ver</button>
+          </div>
+          <div class="recommended-user-item">
+            <div class="user-info-left">
+              <div class="user-avatar-small">🏍️</div>
+              <div class="user-details"><h4>Motocicletas</h4><span id="conteo-cat-8">0 artículos</span></div>
+            </div>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="Motocicletas">Ver</button>
+          </div>
+          <div class="recommended-user-item">
+            <div class="user-info-left">
+              <div class="user-avatar-small">🛡️</div>
+              <div class="user-details"><h4>Seguros</h4><span id="conteo-cat-9">0 artículos</span></div>
+            </div>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="Seguros">Ver</button>
+          </div>
+          <div class="recommended-user-item">
+            <div class="user-info-left">
+              <div class="user-avatar-small">⚖️</div>
+              <div class="user-details"><h4>Legal y Financiamiento</h4><span id="conteo-cat-10">0 artículos</span></div>
             </div>
             <button class="follow-btn btn-filtro-categoria" data-categoria="Legal y Financiamiento">Ver</button>
+          </div>
+          <div class="recommended-user-item">
+            <div class="user-info-left">
+              <div class="user-avatar-small">📰</div>
+              <div class="user-details"><h4>General</h4><span id="conteo-cat-11">0 artículos</span></div>
+            </div>
+            <button class="follow-btn btn-filtro-categoria" data-categoria="General">Ver</button>
           </div>
 
           <div class="recommended-user-item" id="btnVerTodosCategorias" style="display:none;">
@@ -797,10 +845,18 @@ Tu aliado para comprar, vender, alquilar y cuidar tu vehículo en República Dom
       });
 
       const CONTEO_IDS = {
-        'Mercado Automotriz': 'conteo-cat-mercado',
-        'Consejos de Compra': 'conteo-cat-consejos',
-        'Nuevos Proyectos': 'conteo-cat-proyectos',
-        'Legal y Financiamiento': 'conteo-cat-legal'
+        'Mercado Automotriz': 'conteo-cat-0',
+        'Consejos de Compra': 'conteo-cat-1',
+        'Nuevos Modelos': 'conteo-cat-2',
+        'Mantenimiento': 'conteo-cat-3',
+        'Limpieza y Lavado': 'conteo-cat-4',
+        'Alquiler de Vehículos': 'conteo-cat-5',
+        'Venta de Vehículos': 'conteo-cat-6',
+        'Eléctricos e Híbridos': 'conteo-cat-7',
+        'Motocicletas': 'conteo-cat-8',
+        'Seguros': 'conteo-cat-9',
+        'Legal y Financiamiento': 'conteo-cat-10',
+        'General': 'conteo-cat-11'
       };
 
       let articulosBlog = [];
@@ -816,7 +872,7 @@ Tu aliado para comprar, vender, alquilar y cuidar tu vehículo en República Dom
             where("publicado", "==", true)
           );
           const snap = await getDocs(q);
-          articulosBlog = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => a.seccion === 'vehiculos');
+          articulosBlog = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => a.seccion === 'vehiculos' || a.seccion === 'ambos');
 
           // Ordenar por fecha (más reciente primero) aquí en el navegador,
           // para no depender de un índice compuesto en Firestore.
