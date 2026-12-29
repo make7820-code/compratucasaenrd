@@ -1,10 +1,10 @@
 // Vista previa (WhatsApp, Facebook, etc.) con la primera foto del vehículo.
 // Va en la raíz del proyecto. Los visitantes normales ven la página como siempre.
-export const config = { matcher: ['/detalle-vehiculo.html', '/detalle-vehiculo', '/agente-vehiculos.html', '/agente-vehiculos', '/agente.html', '/agente', '/og-foto'] };
+export const config = { matcher: '/((?!assets/|api/).*)' };
 
 const PROYECTO = 'compratucasaenrd-11e1a';
 const API_KEY = 'AIzaSyDJjporsjk6QnY5HaHAU-8QfeCJvDsayyc'; // clave pública de la web
-const ROBOTS = /whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|skypeuripreview|pinterest|googlebot|bingbot/i;
+const ROBOTS = /whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|skypeuripreview|pinterest/i;
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const texto = (c) => c?.stringValue ?? c?.integerValue ?? c?.doubleValue ?? '';
@@ -30,15 +30,20 @@ export default async function middleware(request) {
   const esFoto = url.pathname === '/og-foto';
   if (!esFoto && !ROBOTS.test(request.headers.get('user-agent') || '')) return; // persona: sigue normal
 
+  const ruta = url.pathname.replace(/^\//, '').replace(/\.html$/, '');
+  // Solo páginas: los archivos (.js, .css, imágenes) pasan sin tocarse
+  if (!esFoto && ruta.includes('.')) return;
   const uid = url.searchParams.get('uid'); // perfil de agente
   const id = url.searchParams.get('id');
-  const esAgente = esFoto ? !!uid : url.pathname.startsWith('/agente');
-  const f = await (esAgente ? leer('usuarios', uid) : leerVehiculo(id)).catch(() => null);
+  const esAgente = esFoto ? !!uid : ruta === 'agente' || ruta === 'agente-vehiculos';
+  const esDetalle = esFoto ? !esAgente : ruta === 'detalle-vehiculo';
+  const f = esAgente ? await leer('usuarios', uid).catch(() => null)
+    : esDetalle ? await leerVehiculo(id).catch(() => null) : null;
   let foto = f && (esAgente ? f.fotoPerfil?.stringValue : primeraFoto(f));
   if (!/^(https?:\/\/|data:image\/)/i.test(foto || '')) foto = null;
 
   if (esFoto) {
-    if (!foto) return Response.redirect(new URL('/assets/mi-carro.png', url), 302);
+    if (!foto) return Response.redirect(new URL('/assets/mi-carro.png', url), 302) /* sin foto */;
     if (!foto.startsWith('data:')) return Response.redirect(foto, 302);
     // Foto guardada como texto: se convierte en imagen
     const m = foto.match(/^data:(image\/(?:jpeg|jpg|png|webp|gif));base64,(.+)$/is);
@@ -47,10 +52,10 @@ export default async function middleware(request) {
     return new Response(bytes, { headers: { 'content-type': m[1], 'cache-control': 'public, max-age=3600' } });
   }
 
-  if (!f) return;
+  if (!f) return general(url, ruta);
 
   if (esAgente) {
-    const casas = url.pathname.startsWith('/agente.') || url.pathname === '/agente';
+    const casas = ruta === 'agente';
     const agente = texto(f.nombres) || texto(f.nombreUsuario) || 'Agente';
     const sitio = casas ? 'Compra tu casa en RD' : 'Compra tu coche en RD';
     return vista(url, `${agente} - ${sitio}`,
@@ -65,6 +70,18 @@ export default async function middleware(request) {
   const lugar = texto(f.ubicacion) || [texto(f.sector), texto(f.provincia)].filter(Boolean).join(', ');
   return vista(url, `${titulo} - ${precio}`, [lugar, 'Compra tu coche en RD'].filter(Boolean).join(' · '),
     `${url.origin}/og-foto?id=${encodeURIComponent(id)}`);
+}
+
+// Resto de las páginas: el logo de la sección (casas o carros)
+function general(url, ruta) {
+  const carros = /vehiculo|carro/i.test(ruta);
+  const sitio = carros ? 'Compra tu coche en RD' : 'Compra tu casa en RD';
+  const pagina = ruta.replace(/-vehiculos?$/, '').replace(/-/g, ' ').replace('vehiculo', 'vehículo').replace('detalle', 'Vehículo');
+  const titulo = !pagina || /^(index|inicio)$/.test(pagina) ? sitio
+    : `${pagina[0].toUpperCase()}${pagina.slice(1)} | ${sitio}`;
+  return vista(url, titulo,
+    carros ? 'Compra, vende o alquila vehículos en República Dominicana' : 'Compra, vende o alquila propiedades en República Dominicana',
+    `${url.origin}/assets/${carros ? 'mi-carro' : 'mi-logo'}.png`);
 }
 
 // Página mínima que leen WhatsApp y las redes
