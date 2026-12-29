@@ -81,7 +81,7 @@ function general(url, ruta) {
     : `${pagina[0].toUpperCase()}${pagina.slice(1)} | ${sitio}`;
   return vista(url, titulo,
     carros ? 'Compra, vende o alquila vehículos en República Dominicana' : 'Compra, vende o alquila propiedades en República Dominicana',
-    `${url.origin}/assets/${carros ? 'mi-carro' : 'mi-logo'}.png`);
+    `${url.origin}/assets/${carros ? 'mi-carro.png' : 'logo%20aplicacion.jpg'}`);
 }
 
 // Página mínima que leen WhatsApp y las redes
